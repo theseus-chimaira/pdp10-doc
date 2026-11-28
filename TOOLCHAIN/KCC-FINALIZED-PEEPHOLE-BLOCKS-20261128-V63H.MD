@@ -55,6 +55,7 @@ KGEN exceeds 65536 by 8482 words before dynamic memory.
   relocated rules, skip slots and register/address overlap.
 - KPCODE transport bytes 60956622 -> 61808582 (+1.40 percent);
   assembly instruction lines unchanged at 442122.
+- Integrated versus split phase identity gate: all 80 cases passed.
 - All five native DXRs build. No native compiler guest execution or
   peak dynamic RAM measurement. Installed bootstrap unchanged.
 
