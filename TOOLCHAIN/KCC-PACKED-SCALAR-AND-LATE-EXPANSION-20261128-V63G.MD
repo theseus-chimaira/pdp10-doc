@@ -62,6 +62,7 @@ No additional KPCODE version is needed for this output-side change.
 - v63f against v63e: 236/236 assembly identities and 12 passing
   PDP-6 runs; eight pre-existing parser rejections. Direct optimizer
   and output tests also pass on the combined source.
+- Combined source also passes the 80-case phase-byte-identity gate.
 - All five native DXRs build. No native compiler guest execution or
   peak stack/heap measurements have been made.
 
