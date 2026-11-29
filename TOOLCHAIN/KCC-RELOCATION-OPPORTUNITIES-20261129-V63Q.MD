@@ -125,6 +125,12 @@ removes CCTYPE from native KGEN entirely. KGEN 62387 words,
 947 above 60K. KPARSE 60993. Fix the independently reproduced
 local pointer-to-VLA declaration capture bug before further sizing.
 See KCC-VLA-ADDRESS-WORDS-20261129-V64Y.MD.
+v64z corrects declaration-time capture for automatic and static
+variably modified pointers. v65a eliminates both native KGEN hash
+tables and composite-type construction. All phases below 60K:
+KPARSE 61056, KGEN 61172. Static milestone met; actual runtime
+RAM and native compilation remain open. See
+KCC-VLA-CAPTURE-AND-GENERATOR-TABLES-20261129-V65A.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
