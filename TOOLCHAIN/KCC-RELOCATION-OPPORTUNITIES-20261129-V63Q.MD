@@ -4,21 +4,27 @@ Persistent design roadmap, not a patch handoff. Baseline c0ed08c,
 KPT7/KIR3/KPCODED. See KCC-FUNCTION-SUMMARIES-20261129-V63Q.MD.
 
 Static DXR image plus BSS: KCPP 32220, KPARSE 64890, KGEN 70450,
-KOPT 29257 words. The 64K milestone excludes load base, kernel,
-heap and stack. Temporary parser growth is acceptable during
-redistribution to KCPP; it is not evidence of native bootability.
-Measure net savings and dynamic RAM separately. Preserve integrated
-builds, modes, ABI and target semantics. Correct defects first.
+KOPT 29257 words. These historical figures exclude stack and other
+runtime allocations. The current memory policy below supersedes
+earlier size milestones. Measure net savings and dynamic RAM
+separately. Preserve integrated builds, modes, ABI and target
+semantics. Correct defects first.
 
 ## Current memory and relocation policy (2026-11-29)
 
 Applies to every native compiler phase, including KCC:
 
-- Soft upper limit: 57344 (56K) 36-bit words.
-- Hard upper limit: 61440 (60K) 36-bit words.
-- Measure static DXR image plus BSS; separately account for load
-  base, kernel reservation, heap, stack and peak process RAM.
-  Static compliance alone does not demonstrate guest usability.
+- Preferred static image plus BSS limit: 57344 (56K) 36-bit words,
+  leaving 8192 words within the total 64K budget.
+- Hard static image plus BSS limit: 61440 (60K) 36-bit words,
+  leaving at least 4096 words within the total 64K budget.
+- The combined static image, BSS and stack must not exceed
+  65536 (64K) 36-bit words. This overall budget is unchanged.
+  The 56K and 60K limits are static footprint targets, not
+  replacements for the 64K combined limit.
+- Account separately for heap, load base, kernel reservation
+  and peak process RAM; static compliance does not demonstrate
+  that the full runtime working set fits in the available memory.
 - Existing larger phases are outstanding violations to resolve,
   not exceptions to the final hard limit. Temporary development
   builds may be measured above the limit.
