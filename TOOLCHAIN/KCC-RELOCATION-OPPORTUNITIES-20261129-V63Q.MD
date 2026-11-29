@@ -89,8 +89,11 @@ v64p shares the incoming ABI map and relocates tail reloads,
 saving 83 further KGEN words. KGEN is now 68152 words.
 See KCC-ABI-TAIL-RELOCATION-20261129-V64P.MD. The parallel-copy
 experiment increased native code size substantially; preserve
-allocator-visible copies for now. Next transfer initializer layout
+allocator-visible copies for now. v64q transferred initializer layout
 state while keeping tree traversal and literal ownership in KGEN.
+KGEN is now 67856 words, 6416 above 60K. See
+KCC-INIT-LAYOUT-RELOCATION-20261129-V64Q.MD. Constant address
+interpretation and aggregate traversal remain open.
 
 ### B. Static initializer interpretation (2838 words)
 
