@@ -120,6 +120,11 @@ v64x specializes synthesized VLA integer conversions; KGEN
 62841 words, 1401 above 60K. A pre-existing wide-bound VLA
 execution defect was reproduced; fix it before further sizing.
 See KCC-VLA-INTEGER-CONVERSIONS-20261129-V64X.MD.
+V64y fixes wide VLA allocation/stride, normalizes bound words, and
+removes CCTYPE from native KGEN entirely. KGEN 62387 words,
+947 above 60K. KPARSE 60993. Fix the independently reproduced
+local pointer-to-VLA declaration capture bug before further sizing.
+See KCC-VLA-ADDRESS-WORDS-20261129-V64Y.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
