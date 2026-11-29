@@ -23,7 +23,7 @@ No KPTA, KIR3 or KPCODED format change.
 | KPARSE | 60462 | 60443 | -19 |
 | KGEN | 70450 | 70450 | 0 |
 | KOPT | 29257 | 29257 | 0 |
-| Total | 199142 | 199073 | -69 |
+| Total | 200142 | 200073 | -69 |
 
 No positive KCPP growth; both phases shrink. Cumulative KPARSE
 reduction since v63t 4076 words. Static headroom 5093 words;
