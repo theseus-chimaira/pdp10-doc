@@ -80,10 +80,13 @@ v64m completed polymorphic scalar loads/stores (298 net KGEN
 words, 75 additional KOPT words) and corrected AC16 preservation
 in the parser summary. See
 KCC-PACKED-ACCESS-RELOCATION-20261129-V64M.MD.
-KGEN is now 68447 words, 7007 above the hard static limit.
-Group A is complete for the surveyed routines. Next fixed ABI
-expansion and static initializer interpretation; preserve the
-layout state and allocation contracts.
+Group A is complete for the surveyed routines.
+v64n relocated fixed incoming/outgoing ABI stack expansion,
+removing another 212 KGEN words and the 256-entry generator
+array. KGEN is now 68235 words, 6795 above the hard static limit.
+See KCC-ABI-RESTACK-RELOCATION-20261129-V64N.MD.
+Next static initializer interpretation and the remaining fixed
+ABI expansion; preserve layout state and allocation contracts.
 
 ### B. Static initializer interpretation (2838 words)
 
