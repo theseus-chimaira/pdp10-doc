@@ -28,13 +28,11 @@ Applies to every native compiler phase, including KCC:
 - Existing larger phases are outstanding violations to resolve,
   not exceptions to the final hard limit. Temporary development
   builds may be measured above the limit.
-- The KPARSE-to-KCPP capacity pass is complete (v64g). Current
-  work is KGEN-to-KPARSE semantic relocation. The user explicitly
-  permits intermediate parser growth beyond its former 1173-word
-  margin below the hard static ceiling while relocating functionality.
-  Measure all changes; do not treat intermediate over-limit sizes
-  as final compliance. The 56K/60K static targets and overall 64K
-  combined budget remain unchanged.
+- The KPARSE-to-KCPP capacity pass is complete (v64g).
+  Current priority is KGEN-to-KOPT A-E. KPARSE semantic relocation
+  is deferred while its static headroom remains small.
+  The 56K/60K static targets and overall 64K combined budget
+  remain unchanged.
 - Prioritize cheap relocations and dead-code elimination. Measure
   added KCPP words divided by removed KPARSE words. Request user
   approval before committing a relocation approaching or exceeding
@@ -71,6 +69,16 @@ arithmetic and accesses. Investigate eliminating operand
 stack anchoring across internal joins. Preserve S=1, native
 byte pointers, null, void-pointer round trips, volatility and
 AC16 clobber contracts. Medium-high difficulty.
+
+v64k completed the representation-dependent cast and comparison
+canonicalization relocation (612 net KGEN words, 224 additional
+KOPT words). See KCC-POINTER-CAST-RELOCATION-20261129-V64K.MD.
+v64l completed representation-dependent pointer addition and
+subtraction (473 net KGEN words, 348 additional KOPT words).
+See KCC-POINTER-ARITHMETIC-RELOCATION-20261129-V64L.MD.
+KGEN is now 68745 words, 7305 above the hard static limit.
+Packed load/store depth routines remain open. Next examine these,
+then static initializer interpretation and fixed ABI expansion.
 
 ### B. Static initializer interpretation (2838 words)
 
@@ -165,7 +173,7 @@ and a Q_FOR flag in KIR4. The duplicate conditional shape
 recursion is removed from KGEN. Label presence and statement termination completed in v64i:
 KIR5 flags, linear suffix scans, corrected alternate-entry
 termination and function-local parser ownership. See
-KCC-STATEMENT-FACTS-20261129-V64I.MD. Induction is next.
+KCC-STATEMENT-FACTS-20261129-V64I.MD. Induction remains a deferred semantic candidate.
 
 Induction matching requires more than a function-wide flag:
 identify the selected loop and base expression and IV symbol.
@@ -198,11 +206,11 @@ Further candidates: context-independent attribute syntax scanning
 and literal decoding using bounded producer records. No claimed
 net savings until native measurements.
 
-Priority now: move remaining semantic analyses from KGEN to KPARSE;
-then continue KGEN-to-KOPT A-E and restore final phase size limits.
+Priority now: KGEN-to-KOPT A-E and restoration of phase size limits.
+Resume KGEN-to-KPARSE semantic analyses only with parser capacity.
 
 KCC/KCPP executable merger completed in v64j: 35106-word
 merged frontend, no first RUN/WAIT, KCPP compatibility copy,
 retained KPT boundary. See
-KCC-MERGED-FRONTEND-20261129-V64J.MD. Induction recognition
-is the next semantic relocation.
+KCC-MERGED-FRONTEND-20261129-V64J.MD. The current backend
+relocation priority supersedes the earlier induction plan.
