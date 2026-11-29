@@ -110,6 +110,9 @@ v64u removed redundant KIR reconstruction storage and unused
 node constructors. KGEN 65423 words, 3983 above 60K; static
 image below 64K but runtime budget not satisfied. See
 KCC-KIR-NODE-ARENA-20261129-V64U.MD.
+v64v specialized native backend I/O and argument storage.
+KGEN 64417 words, 2977 above 60K; KOPT 28410. See
+KCC-BACKEND-RUNTIME-20261129-V64V.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
