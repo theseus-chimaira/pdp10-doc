@@ -116,6 +116,10 @@ KCC-BACKEND-RUNTIME-20261129-V64V.MD.
 v64w finalized pointer/scalar initializer emission in KOPT and
 pruned native-only dead helpers. KGEN 64104 words, 2664 above
 60K; KOPT 28547. See KCC-STATIC-EMISSION-20261129-V64W.MD.
+v64x specializes synthesized VLA integer conversions; KGEN
+62841 words, 1401 above 60K. A pre-existing wide-bound VLA
+execution defect was reproduced; fix it before further sizing.
+See KCC-VLA-INTEGER-CONVERSIONS-20261129-V64X.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
