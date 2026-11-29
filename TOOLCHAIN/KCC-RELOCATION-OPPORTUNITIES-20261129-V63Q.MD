@@ -162,9 +162,10 @@ v64h (see KCC-PARSER-LOOP-PROOFS-20261129-V64H.MD). The old
 loop-entry evaluator was in CCEVALGEN, not the parser build.
 It is replaced by a bounded target-width-aware parser proof
 and a Q_FOR flag in KIR4. The duplicate conditional shape
-recursion is removed from KGEN. The next candidate is label
-presence and statement termination: CCBIND already has labchk.
-Preserve labels in dead branches, switch cases and gotos.
+recursion is removed from KGEN. Label presence and statement termination completed in v64i:
+KIR5 flags, linear suffix scans, corrected alternate-entry
+termination and function-local parser ownership. See
+KCC-STATEMENT-FACTS-20261129-V64I.MD. Induction is next.
 
 Induction matching requires more than a function-wide flag:
 identify the selected loop and base expression and IV symbol.
@@ -199,3 +200,7 @@ net savings until native measurements.
 
 Priority now: move remaining semantic analyses from KGEN to KPARSE;
 then continue KGEN-to-KOPT A-E and restore final phase size limits.
+
+KCC/KCPP executable merger is a promising separate candidate:
+remove first RUN/WAIT and separate driver residency, retaining
+the KPT boundary. See v64i assessment. Not implemented.
