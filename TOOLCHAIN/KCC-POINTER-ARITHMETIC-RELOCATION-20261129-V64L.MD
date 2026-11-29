@@ -55,3 +55,9 @@ Final hosted/guest evidence HOME/tmp/kcc-pointer-arith-v64l.oowd6yz8.
 Archive SHA256:
 107df13a4ef80334a68dbdd0efa52d5ab5be41b05048f0000f29bec0e177a7e5.
 Full native compiler execution under DAIMOS remains unverified.
+
+The complete development archive was installed into PDP10_PREFIX
+(/home/theseus/cross); all five installed DXRs matched the staged
+files and passed dxrcheck. The previous bootstrap was backed up in
+HOME/tmp/kcc-bootstrap-before-v64l.SM3vdW/local.tar.gz.
+This installation does not signify 60K static compliance.
