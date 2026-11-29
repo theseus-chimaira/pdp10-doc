@@ -113,6 +113,9 @@ KCC-KIR-NODE-ARENA-20261129-V64U.MD.
 v64v specialized native backend I/O and argument storage.
 KGEN 64417 words, 2977 above 60K; KOPT 28410. See
 KCC-BACKEND-RUNTIME-20261129-V64V.MD.
+v64w finalized pointer/scalar initializer emission in KOPT and
+pruned native-only dead helpers. KGEN 64104 words, 2664 above
+60K; KOPT 28547. See KCC-STATIC-EMISSION-20261129-V64W.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
