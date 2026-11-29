@@ -201,6 +201,8 @@ net savings until native measurements.
 Priority now: move remaining semantic analyses from KGEN to KPARSE;
 then continue KGEN-to-KOPT A-E and restore final phase size limits.
 
-KCC/KCPP executable merger is a promising separate candidate:
-remove first RUN/WAIT and separate driver residency, retaining
-the KPT boundary. See v64i assessment. Not implemented.
+KCC/KCPP executable merger completed in v64j: 35106-word
+merged frontend, no first RUN/WAIT, KCPP compatibility copy,
+retained KPT boundary. See
+KCC-MERGED-FRONTEND-20261129-V64J.MD. Induction recognition
+is the next semantic relocation.
