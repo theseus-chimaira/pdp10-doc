@@ -94,6 +94,11 @@ state while keeping tree traversal and literal ownership in KGEN.
 KGEN is now 67856 words, 6416 above 60K. See
 KCC-INIT-LAYOUT-RELOCATION-20261129-V64Q.MD. Constant address
 interpretation and aggregate traversal remain open.
+v64r reused streaming diagnostics and eliminated unused backend
+token tables. KGEN is 66176 words, 4736 above the hard 60K limit;
+KOPT is 29353 words. See KCC-BACKEND-DIAGNOSTICS-20261129-V64R.MD
+for the refreshed native function-size survey. Prioritize KPCODE
+symbol-map lifetime and cheaper shared arithmetic dispatch.
 
 ### B. Static initializer interpretation (2838 words)
 
