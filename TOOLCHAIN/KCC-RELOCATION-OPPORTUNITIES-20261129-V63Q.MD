@@ -106,6 +106,10 @@ KCC-SYMBOL-SCOPES-20261129-V64S.MD.
 v64t consolidated arithmetic dispatch, scalar normalization and
 packed update paths: KGEN 65642 words, 4202 above 60K. See
 KCC-SCALAR-ARITHMETIC-20261129-V64T.MD.
+v64u removed redundant KIR reconstruction storage and unused
+node constructors. KGEN 65423 words, 3983 above 60K; static
+image below 64K but runtime budget not satisfied. See
+KCC-KIR-NODE-ARENA-20261129-V64U.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
