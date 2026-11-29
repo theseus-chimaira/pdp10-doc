@@ -99,6 +99,10 @@ token tables. KGEN is 66176 words, 4736 above the hard 60K limit;
 KOPT is 29353 words. See KCC-BACKEND-DIAGNOSTICS-20261129-V64R.MD
 for the refreshed native function-size survey. Prioritize KPCODE
 symbol-map lifetime and cheaper shared arithmetic dispatch.
+v64s scoped KPCODE symbol identities to external definitions
+and removed the unused non-debug KGEN mnemonic table. KGEN
+is 65946 words, 4506 above 60K; KOPT is 29416. See
+KCC-SYMBOL-SCOPES-20261129-V64S.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
