@@ -10,6 +10,33 @@ redistribution to KCPP; it is not evidence of native bootability.
 Measure net savings and dynamic RAM separately. Preserve integrated
 builds, modes, ABI and target semantics. Correct defects first.
 
+## Current memory and relocation policy (2026-11-29)
+
+Applies to every native compiler phase, including KCC:
+
+- Soft upper limit: 57344 (56K) 36-bit words.
+- Hard upper limit: 61440 (60K) 36-bit words.
+- Measure static DXR image plus BSS; separately account for load
+  base, kernel reservation, heap, stack and peak process RAM.
+  Static compliance alone does not demonstrate guest usability.
+- Existing larger phases are outstanding violations to resolve,
+  not exceptions to the final hard limit. Temporary development
+  builds may be measured above the limit.
+- Current work is restricted to KPARSE-to-KCPP redistribution
+  and parser footprint reductions until opportunities are exhausted
+  or approximately 5000 words of headroom below 65536 are available.
+  Prefer the soft limit where achievable.
+- Prioritize cheap relocations and dead-code elimination. Measure
+  added KCPP words divided by removed KPARSE words. Request user
+  approval before committing a relocation approaching or exceeding
+  0.5. Do not revert previously accepted relocations merely because
+  they exceed this new threshold.
+
+At v63t (9e0c37d), KPARSE is 64519 words and KGEN is 70450.
+KPARSE must lose at least 3079 words for the hard limit, or
+7175 for the soft limit. KGEN must lose 9010 or 13106 words
+respectively. KGEN work is deferred during the current parser pass.
+
 ## KGEN to KOPT: A-E
 
 Measured gross function spans, not predicted net savings.
