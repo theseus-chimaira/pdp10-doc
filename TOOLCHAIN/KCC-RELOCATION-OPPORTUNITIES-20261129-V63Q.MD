@@ -85,8 +85,12 @@ v64n relocated fixed incoming/outgoing ABI stack expansion,
 removing another 212 KGEN words and the 256-entry generator
 array. KGEN is now 68235 words, 6795 above the hard static limit.
 See KCC-ABI-RESTACK-RELOCATION-20261129-V64N.MD.
-Next static initializer interpretation and the remaining fixed
-ABI expansion; preserve layout state and allocation contracts.
+v64p shares the incoming ABI map and relocates tail reloads,
+saving 83 further KGEN words. KGEN is now 68152 words.
+See KCC-ABI-TAIL-RELOCATION-20261129-V64P.MD. The parallel-copy
+experiment increased native code size substantially; preserve
+allocator-visible copies for now. Next transfer initializer layout
+state while keeping tree traversal and literal ownership in KGEN.
 
 ### B. Static initializer interpretation (2838 words)
 
