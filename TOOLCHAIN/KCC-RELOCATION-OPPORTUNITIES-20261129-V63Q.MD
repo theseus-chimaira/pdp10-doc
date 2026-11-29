@@ -1,0 +1,167 @@
+# Native KCC relocation opportunities (v63q baseline)
+
+Persistent design roadmap, not a patch handoff. Baseline c0ed08c,
+KPT7/KIR3/KPCODED. See KCC-FUNCTION-SUMMARIES-20261129-V63Q.MD.
+
+Static DXR image plus BSS: KCPP 32220, KPARSE 64890, KGEN 70450,
+KOPT 29257 words. The 64K milestone excludes load base, kernel,
+heap and stack. Temporary parser growth is acceptable during
+redistribution to KCPP; it is not evidence of native bootability.
+Measure net savings and dynamic RAM separately. Preserve integrated
+builds, modes, ABI and target semantics. Correct defects first.
+
+## KGEN to KOPT: A-E
+
+Measured gross function spans, not predicted net savings.
+The v63q survey reassembled temporary label aliases and verified
+text/data identity. CCCODE did not pass this alias comparison,
+so its function sizes are not quoted.
+
+### A. Pointer operations (2236 words)
+
+| Routine | Words |
+| --- | ---: |
+| gcastptr | 1026 |
+| gmaybitsub | 322 |
+| gmaybitadjust | 291 |
+| gmaybitstoredepth | 233 |
+| gptrcanoncmp | 188 |
+| gmaybitloaddepth | 176 |
+
+Extend existing P_PTRCNV/P_SUBBP/P_ADJBP and packed scalar
+emitters. Keep classification, evaluation and physical AC
+allocation in KGEN. Move finalized representation branches,
+arithmetic and accesses. Investigate eliminating operand
+stack anchoring across internal joins. Preserve S=1, native
+byte pointers, null, void-pointer round trips, volatility and
+AC16 clobber contracts. Medium-high difficulty.
+
+### B. Static initializer interpretation (2838 words)
+
+| Routine/group | Words |
+| --- | ---: |
+| gizptr | 730 |
+| gizlist | 533 |
+| gizconst | 383 |
+| gizpacked | 372 |
+| gizbytes | 214 |
+| gizpackedscalar | 148 |
+| gizfieldbits_v61i | 127 |
+| Remaining related functions (survey grouping) | 331 |
+
+Final output and bit runs already relocated. Transfer resolved
+sizes, offsets, values and symbol references without a second
+general type system or full KIR graph. Include local statics,
+compiler-generated literals, relocations, symbol differences,
+nested aggregates, padding and bit fragments. Prefer streaming.
+Constant address resolution may instead move to KPARSE; do not
+count it twice. High difficulty.
+
+### C. ABI expansion (1626 words)
+
+| Routine | Words |
+| --- | ---: |
+| gccabi_direct_reg_args | 740 |
+| gfp_intcast_call | 332 |
+| gccabi_load_args | 278 |
+| gccabi_arg_prologue | 212 |
+| gccabi_normalize_dimode_regs | 64 |
+
+Start with fixed physical prologue rearrangement, pair normalization
+and parallel register copies. Keep evaluation, spills, register
+allocation, calls and tail eligibility in KGEN. Preserve hidden
+result pointers, overlapping registers, split pairs and stack
+argument order. Medium-high difficulty.
+
+### D. Arithmetic/conversions (3368 words)
+
+| Routine | Words |
+| --- | ---: |
+| gincdec | 1366 |
+| garithop | 584 |
+| gcastr | 546 |
+| gdimodedivmod | 311 |
+| gdimodezero | 252 |
+| grotate | 191 |
+| gintwiden | 118 |
+
+Mixed allocator/type/evaluation/emission code: move only fixed
+operand sequences. Preserve skip slots, carry, exact widths,
+volatile accesses and pre/post values. Investigate increment/
+decrement and integer conversions first. Medium-high difficulty.
+
+### E. Remaining optimizer
+
+CCOPT (arithmetic/stack), CCJSKP (jump/skip), CCCSE (CSE),
+CCCREG (register renaming) and remaining CCCODE logic.
+Do not transfer whole modules: allocator-dependent transformations
+modify live AC identities, stack state and label references.
+Extend finalized-block optimization only with explicit liveness,
+alias, skip and label contracts. Very high difficulty.
+
+Suggested order: A conversion/canonicalization, pointer arithmetic,
+pointer load/store; C fixed ABI; B static initializers; D remaining
+arithmetic/conversions; E finalized peepholes. Re-measure after each
+change. Gross sizes must not be added as expected net savings.
+
+## KGEN to KPARSE: semantic annotations
+
+Compute facts on the final optimized tree before KIR serialization;
+preserve integrated/split behavior and optgen. Backend-generated
+or mutated trees must not consume stale annotations. Prefer
+opcode-specific flags or bounded IDs over host pointers.
+
+| Candidate | Gross words | Notes |
+| --- | ---: | --- |
+| Loop entry proof | 374 | istrue 16, value 261, lookup 97 |
+| Label presence and termination | 172 | labchk 128, stmtends_v32 44 |
+| Conditional merge validation | 141 | gternary_normal_expr 103, gternary_normal_ok 38 |
+| Induction recognition | 836 | indref 121, indfindref 75, indbodywrites 141, indbodyhazards 162, indloopmatch 225, indscan 97, fn_has_indloop 15 |
+| Pure expression equivalence/absolute value | 345 | gsamepureexpr 149, gsamepure 27, gabszero 11, gabsquery_id 158 |
+| Direct tail eligibility | 81 | gccabi_direct_tail_ok |
+| Aggregate initializer runtime classification | 55 | izruntime |
+
+The loop-entry evaluator already exists in KPARSE; gfor is its
+only consumer in KGEN. Transport an entry-test fact and remove
+the evaluator from CCEVALGEN if no references remain. Audit
+division/modulo by zero, unknown operands and target widths.
+No new defect is established by this survey.
+
+CCBIND already has labchk. Preserve labels in dead branches,
+switch cases and gotos. CCDECL already computes NF_QUERYNORMAL;
+validate after bindopt and before serialization to remove redundant
+KGEN recursion. Keep checks for newly synthesized expressions.
+
+Induction matching requires more than a function-wide flag:
+identify the selected loop and base expression and IV symbol.
+Reuse existing tree traversal, reject hazardous and address-taken
+cases, retain physical AC selection in KGEN. Gross size updated
+from v63n (854) to v63q (836). Absolute-value recognition needs
+both branch orientation and proof of equal side-effect-free lvalues.
+gsamepure also serves assignment and arithmetic lowering; only
+remove it after all consumers are covered. Tail eligibility depends
+on current function ABI and NF_RETEXPR timing; keep late checks
+where necessary. Runtime aggregate classification can move before
+initializer lowering but synthesized initializers need fallback.
+
+## KPARSE to KCPP: capacity for semantic analysis
+
+Integer and float conversion, alignment prefixes are already
+upstream. Character/string event and fixed-width wire experiments
+were rejected (see KCC-KPT7-COMPACT-INTEGER-20261128-V63M.MD).
+Do not repeat without improved memory evidence.
+
+Next examine GNU attribute name recognition and reserved-word
+classification. Keep parser context, symbol/type attachment,
+size conflicts and misplaced-attribute diagnostics in KPARSE.
+Preserve raw tokens inside ignored attributes, deferred diagnostics,
+source positions, macros, quoted identifiers and language modes.
+Keyword transfer must avoid breaking SC_RW users and must preserve
+spelling where raw PP consumers need it. Assess removal of eager
+keyword SYMBOL allocation as a separate lifetime/ownership change.
+Further candidates: context-independent attribute syntax scanning
+and literal decoding using bounded producer records. No claimed
+net savings until native measurements.
+
+Priority now: free parser space through KCPP transfers; move
+duplicated semantic analyses; continue KGEN-to-KOPT A-E.
