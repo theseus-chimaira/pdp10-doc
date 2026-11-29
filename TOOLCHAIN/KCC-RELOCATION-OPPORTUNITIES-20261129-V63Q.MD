@@ -103,6 +103,9 @@ v64s scoped KPCODE symbol identities to external definitions
 and removed the unused non-debug KGEN mnemonic table. KGEN
 is 65946 words, 4506 above 60K; KOPT is 29416. See
 KCC-SYMBOL-SCOPES-20261129-V64S.MD.
+v64t consolidated arithmetic dispatch, scalar normalization and
+packed update paths: KGEN 65642 words, 4202 above 60K. See
+KCC-SCALAR-ARITHMETIC-20261129-V64T.MD.
 
 ### B. Static initializer interpretation (2838 words)
 
