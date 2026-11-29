@@ -28,10 +28,13 @@ Applies to every native compiler phase, including KCC:
 - Existing larger phases are outstanding violations to resolve,
   not exceptions to the final hard limit. Temporary development
   builds may be measured above the limit.
-- Current work is restricted to KPARSE-to-KCPP redistribution
-  and parser footprint reductions until opportunities are exhausted
-  or approximately 5000 words of headroom below 65536 are available.
-  Prefer the soft limit where achievable.
+- The KPARSE-to-KCPP capacity pass is complete (v64g). Current
+  work is KGEN-to-KPARSE semantic relocation. The user explicitly
+  permits intermediate parser growth beyond its former 1173-word
+  margin below the hard static ceiling while relocating functionality.
+  Measure all changes; do not treat intermediate over-limit sizes
+  as final compliance. The 56K/60K static targets and overall 64K
+  combined budget remain unchanged.
 - Prioritize cheap relocations and dead-code elimination. Measure
   added KCPP words divided by removed KPARSE words. Request user
   approval before committing a relocation approaching or exceeding
@@ -41,7 +44,7 @@ Applies to every native compiler phase, including KCC:
 At v63t (9e0c37d), KPARSE is 64519 words and KGEN is 70450.
 KPARSE must lose at least 3079 words for the hard limit, or
 7175 for the soft limit. KGEN must lose 9010 or 13106 words
-respectively. KGEN work is deferred during the current parser pass.
+respectively. These are historical figures from before the parser capacity pass.
 
 ## KGEN to KOPT: A-E
 
@@ -154,16 +157,14 @@ opcode-specific flags or bounded IDs over host pointers.
 | Direct tail eligibility | 81 | gccabi_direct_tail_ok |
 | Aggregate initializer runtime classification | 55 | izruntime |
 
-The loop-entry evaluator already exists in KPARSE; gfor is its
-only consumer in KGEN. Transport an entry-test fact and remove
-the evaluator from CCEVALGEN if no references remain. Audit
-division/modulo by zero, unknown operands and target widths.
-No new defect is established by this survey.
-
-CCBIND already has labchk. Preserve labels in dead branches,
-switch cases and gotos. CCDECL already computes NF_QUERYNORMAL;
-validate after bindopt and before serialization to remove redundant
-KGEN recursion. Keep checks for newly synthesized expressions.
+Loop entry and conditional shape validation are completed in
+v64h (see KCC-PARSER-LOOP-PROOFS-20261129-V64H.MD). The old
+loop-entry evaluator was in CCEVALGEN, not the parser build.
+It is replaced by a bounded target-width-aware parser proof
+and a Q_FOR flag in KIR4. The duplicate conditional shape
+recursion is removed from KGEN. The next candidate is label
+presence and statement termination: CCBIND already has labchk.
+Preserve labels in dead branches, switch cases and gotos.
 
 Induction matching requires more than a function-wide flag:
 identify the selected loop and base expression and IV symbol.
@@ -196,5 +197,5 @@ Further candidates: context-independent attribute syntax scanning
 and literal decoding using bounded producer records. No claimed
 net savings until native measurements.
 
-Priority now: free parser space through KCPP transfers; move
-duplicated semantic analyses; continue KGEN-to-KOPT A-E.
+Priority now: move remaining semantic analyses from KGEN to KPARSE;
+then continue KGEN-to-KOPT A-E and restore final phase size limits.
