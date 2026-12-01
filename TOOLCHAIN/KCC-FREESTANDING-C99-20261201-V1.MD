@@ -471,3 +471,68 @@ DAS 0be5de8 and testkit 1e4818d5 preserve 63-character names through DASIR3.
 failures remain. The 44 original/replay assembly files are byte-identical.
 See DAS-LONG-IDENTIFIERS-20261201-V1.MD for evidence, native budget
 failures and the staged installation boundary.
+
+## v66n 63-character identifier identity
+
+KCC 3ff06bb, testkit ef0b8924, repaired DAS 0be5de8. C99's 63-character
+internal/macro minimum now supported, and external names through 63
+characters are preserved for GAS/DOBJ. Expand IDENTSIZE from 32 to 64
+including NUL in integrated parser and KCPP symbols. Strict C99/GNU99
+reports identifiers exceeding the implementation limit; historical
+modes retain their truncation diagnostic beyond that limit. No claim
+of UCN decoding or arbitrary identifier length. Legacy six-character
+assembler mapping is unchanged. For 63-character file-scope static
+names the ordinary '$' prefix would exceed DAS/DOBJ's name limit.
+Assign a module-local serial to Smaplab at first internal declaration;
+emit $$I followed by the serial in octal, disjoint from ordinary
+prefixed C identifiers and numeric %L labels. Same alias may occur
+in separate objects, where it is local. Source spelling and __func__
+remain intact. KIR graph records already transport Smaplab; KPCODED
+v28 appends it to the full-length internal symbol record. No public
+object-format or external-name mangling change.
+
+KIRL v11 (legacy dialects), KIRM v12 (ISO inline prepass). Short symbol
+records stay at 54 words and global records at 44; long records have
+86 and 76 words respectively. New readers accept legacy KIR9/KIRX
+short records only; actual v66m short streams replay byte-identically.
+Old readers reject new headers. Reject unterminated KIR names and
+long records under old headers; KPCODED v27 short streams accepted.
+The extra source symbol storage is eight target words per allocation;
+compact name storage and peak RAM reduction are deferred as requested.
+
+Verification: original identifier limit KCC 22/22 (22 former compile
+failures fixed) and GCC 44/44; new namespace source KCC 22/22, GCC
+44/44. Real separate-unit identity links KCC 22/22 and GCC 44/44:
+63-character external names differing in final character, same local
+static spelling in two separate objects, distinct function addresses.
+Phase identity 96/96, prior inline 24/24 and identifier linkage 24/24
+through hosted integrated/core/full variants. Strict overlength diagnostic,
+three malformed/legacy-long stream controls and actual old binary
+producer/consumer compatibility checks pass. Existing symbol ABI test
+updated to assert full spelling instead of obsolete truncation. No
+GCC implementation modification. Shared strict C99 manifest v2 has
+44 sources, 2904 cells, v1 remains historical. +22 KCC/+44 GCC cells;
+all previous matrix rows preserved in the increment. Result manifests
+PDP10-C99-IDENTIFIERS-20261201-v66n.tsv and
+PDP10-C99-IDENTIFIER-LINKAGE-20261201-v66n.tsv. Replay fingerprints:
+KCC 3bf86c21b13e8d55c257e2545a7347e973c6af689137f1bd33275c389ecd333a;
+GCC driver b0c163097119684db4c7b45729d9f164f11f3f7dbc48248830fcbb8399070c4a;
+cc1 9bb2df806dcd3961eb7d470a4a3d315ef2cb2a5a59bd98efdfad9b171f0ce0c5.
+Guard 728/750 after exact retry of one missing-GCC executable failure
+caused by concurrent installation; the only remaining 22 are the
+already recorded strict base_vla.c compilation failures. Raw guard
+727 pass/22 compile_fail/1 infrastructure run_fail retained. Private
+GCC driver pinned for subsequent KCC p10run checks. Policy 282/282,
+60 contracts and 673 rejected controls. Concurrent GCC changes merged
+without overwriting; inventory and ownership clean.
+
+Native image+BSS decimal words (previous v66m -> v66n): KCC/KCPP
+35895 -> 35922 (+27), KPARSE 63856 -> 63919 (+63), KGEN 61063 ->
+61197 (+134), KOPT 29909 -> 30016 (+107). BSS deltas respectively
++8, +1, +25, +16; all five DXRs validate. Static 64K headroom is not
+peak heap/stack proof. Native execution and size work remain open.
+73 staged files match tested private prefix, no shared installation
+while GCC work proceeds. Raw local evidence:
+$HOME/tmp/kcc-identifiers-v66n-20261201-v1.zAC7FX.
+Next repair: strict address-of-array in base_vla.c, trigraphs and
+missing C99 constraint diagnoses, then remaining feature/limit work.
