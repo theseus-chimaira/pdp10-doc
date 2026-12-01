@@ -910,3 +910,7 @@ installed. Full memory optimization remains a separate increment.
 Host install: 73 staged entries verified, only bin/kcc replaced.
 SHA256 d80fc4779aa9cc2d2e525bf4047d51d7e533c2a3a0694a1fcec6a34848d88d95.
 Rollback backup: /home/theseus/tmp/kcc-install-v66u-20261201-v1.FCcXTS.
+
+Installed focused replay 264/264. Testkit 226808ed records the partial fresh
+PDP-6 native optimized replay: 1167/2374 completed, 1109 pass and 58
+compile-only, no failures. 1207 cells unfinished; full matrix remains open.
