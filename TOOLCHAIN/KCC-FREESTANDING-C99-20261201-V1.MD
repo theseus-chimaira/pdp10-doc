@@ -853,3 +853,60 @@ restrict compatibility, standard pragmas, headers and translation-limit
 boundaries), complete compiler matrix replay, classification of remaining
 unsupported portable tests and historical oracle cleanup. Native memory
 optimization and guest execution remain separate work.
+
+## v66u: additional translation limits, restrict, and oracle retirement
+
+KCC f0e89fd; testkit cleanup 5e3aeb7a and shared tests ad2095a0.
+Twelve new shared sources exercise individual limits in C99 5.2.4.1
+and qualified type compatibility. Nine limit sources cover 12 nested
+pointer/array/function declarator modifiers and 63 parentheses,
+4095 external identifiers, 511 block identifiers, 4095 macro names,
+1023 switch cases, 1023 structure members and enumerators, 63 nested
+structure definitions, 4095 wide characters after concatenation, and
+15 nested include files. Three restrict fixtures check positive and
+negative qualified pointer compatibility. These are individual tests,
+not the standard's single-program combined-limit obligation.
+
+Baseline KCC 154/264, GCC 528/528. The KCC candidate passes 264/264;
+all 1892 expanded shared KCC cells pass (86 sources, 22 profiles).
+Both compiler columns remain active (5676 total shared cells).
+No GCC implementation changes. Historical v66g active failures
+55/55; 132 invalid originals have verified replacements, preserving
+GCC registrations and original evidence. Five obsolete codegen
+fixtures and 13 frozen admission scripts removed; two host harness
+checks repaired. Inventory and ownership audits pass. Of 128 excluded
+KCC portable cells replayed, 124 admitted; four retain native floating
+representation exclusions. 1490 remaining unsupported cells across
+77 sources are classified and hash-pinned. No additional required
+C99 feature was identified in that exclusion inventory. The active
+KCC matrix now contains 45458 cells.
+
+Compiler changes: MAXCASE 1023, KPCODED30 (up to 2051 record words),
+older compatible readers retain the 2048-word cap. Preserve restrict
+as a qualifier in type compatibility, but do not infer alias freedom.
+C99 repeated qualifiers accepted. Include contexts are allocated on
+active depth; quoted headers resolve using the physical including
+file, independent of logical #line names. Literal arena blocks grow
+without moving committed literal references. The previous fixed pool
+could not hold the 4095-character wide concatenation. Default ABI and
+C-SIX representation are unchanged.
+
+Verification: shared and new focused manifests
+PDP10-C99-KCC-REPLAY-20261201-v66u.tsv and
+PDP10-C99-LIMIT-RESTRICT-REPLAY-20261201-v66u.tsv; exact residual
+PDP10-KCC-V66G-RESIDUAL-REPLAY-20261201-v66u.tsv. Policy 282/282,
+673 rejected controls; full hosted phase gate passes with 138 assembly
+comparisons and existing multi-unit/diagnostic gates. All five native
+DXRs validate structurally. Image+BSS words: KCC/KCPP 36872 (-356),
+KPARSE 64535 (-685), KGEN 61350 (+72), KOPT 30102 (+12).
+KPARSE nominal headroom is 1001 words, not measured heap/stack fit.
+
+Remaining acceptance: fresh complete KCC matrix replay, deeper
+standard header and pragma semantics review, combined translation
+limits and native guest execution/peak RAM. The registered suite alone
+is not proof of full ISO C99 conformance. Native guest phases are not
+installed. Full memory optimization remains a separate increment.
+
+Host install: 73 staged entries verified, only bin/kcc replaced.
+SHA256 d80fc4779aa9cc2d2e525bf4047d51d7e533c2a3a0694a1fcec6a34848d88d95.
+Rollback backup: /home/theseus/tmp/kcc-install-v66u-20261201-v1.FCcXTS.

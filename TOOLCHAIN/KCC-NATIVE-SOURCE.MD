@@ -83,3 +83,14 @@ KIRL/KIRM 13/14 and KPCODED29 transport the new representation. Older
 ASCII streams remain readable; incompatible downgraded UCN streams are
 rejected. Use a matching set of compiler phases. Hosted split-phase and
 C-SIX source checks pass; native guest execution has not been demonstrated.
+
+### v66u: allocation and stream changes
+
+KPCODED30 carries switch records up to 2051 words for 1023 cases;
+compatible older streams retain their 2048-word bound. Use matching
+compiler phases. Literal arenas and include frames allocate dynamically;
+committed string references remain valid until declaration reset.
+Quoted includes use the physical including file, not its logical
+#line name. C-SIX source representation and nine-bit ABI unchanged.
+Hosted phase identity passes; native execution and peak memory are
+not yet established.
