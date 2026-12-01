@@ -62,3 +62,21 @@ and incomplete backend handling. Exact failure selection, stdlib
 isolation and all ownership/inventory audits passed.
 Evidence: HOME/tmp/p10-overall-counter-v1.LeLOGrkO.
 Full matrix execution was not performed. GCC O3 remains excluded.
+
+## Terminal redraw correction
+
+Testkit 1db6143d explicitly returns to column zero before each progress
+row, independent of ONLCR output translation, and queries the
+progress stream's own terminal dimensions. On a detected resize the
+old frame is left in scrollback rather than erased using stale row
+positions. If terminal geometry is unavailable, complete lines are
+written without cursor-up operations. Redirected output remains
+plain text. The matrix and checkpoint accounting are unchanged.
+
+A real PTY regression reproduced the original missing carriage
+return with LF-only output. The corrected renderer passed the
+PTY regression on Alpine and Debian, including redirected stdout,
+a width override, a diagnostic between redraws, and terminal resize.
+The runner accounting suite passed, and the ten-cell all-backend
+GCC O2 smoke sweep passed. Evidence:
+HOME/tmp/p10-progress-terminal-v1.OhyvCngU.
