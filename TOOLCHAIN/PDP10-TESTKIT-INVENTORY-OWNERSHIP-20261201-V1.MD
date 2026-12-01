@@ -55,3 +55,23 @@ checkout daimos-tools was supplied through PDP10_TOOLS_REPO; DAS_ROOT and
 KCC_REPO also identified the real sibling repositories. The shared installed
 compiler was not replaced. Current v66g policy checks require the matching
 compiler rather than the older shared installation.
+
+## GCC integration, later on 2026-12-01
+
+Testkit 4fd91e0f integrates the local GCC repair regressions and shared
+C99 matrix through 97e64a1a. The freestanding selector maintains
+compiler-specific math dependencies and console adapters. Five helper
+scripts gained explicit ownership; three need prior evidence directories
+and remain manual, two deterministic source generators run in check mode.
+Inventory: 2659 sources, 591 special entries, 779 scripts, zero ownership
+or inventory errors. All 43 shared C99 sources remain scheduled.
+
+Four target-width adaptations are separate versioned GCC regression
+sources, not replacements of the immutable upstream originals. Their
+176 focused cells pass. See GCC-RUNTIME-ORACLES-20261130-V2.MD.
+The merge checks executed 82 selected cells (77 pass, five known B11
+failures), then the exact eight-cell B11 queue (eight failures, five
+overlapping the preceding selection). Host member-selection, generated
+oracle and phase ownership controls passed. Exact replay records:
+pdp10-testkit/manifests/PDP10-GCC-CONSOLIDATION-REPLAY-20261201-v1.tsv.
+No full matrix run or compiler installation was performed.
