@@ -68,3 +68,25 @@ Evidence: $HOME/tmp/kcc-policy-v66g.IaP1JOUM.
 Compiler SHA256 528d15210763ef07fe8d12f99e1868fd0c0e88faa176e09ac75f592bd8712f1b.
 local.tar.gz SHA256 64217a4909af10c521f2f6d08d57d66e19c598e3102e58edef7de912b34b0ba1.
 Manifest: pdp10-testkit/manifests/PDP10-POLICY-REPLAY-20261201-v66g.tsv.
+
+## Shared installation and verification (2026-12-01)
+
+KCC e7ee1d7 was rebuilt from a clean source archive and installed under
+PDP10_PREFIX=/home/theseus/cross. The compiler SHA256 exactly matches the
+previously validated v66g binary. All 70 installed files were verified;
+17 changed and 53 were already identical. Matching target headers,
+runtime and freestanding libraries were installed; the GCC installation
+and native bootstrap were not changed.
+
+The shared installed compiler passed 282/282 policy cells (60 contracts,
+673 rejected mutations/mode mismatches) and 132/132 runtime cells (five
+native target ports and the instrumentation test). The remaining historical
+110 original runtime failures in errors.md represent five target-model
+oracles with independently passing ports, not demonstrated compiler defects.
+The original evidence and classifications remain unchanged. The current
+committed testkit 6d3cb814 schedules 42998 KCC cells across 22 profiles;
+22156 are semantic. No full current sweep or new native memory result is
+claimed.
+
+Installation backup and logs:
+`$HOME/tmp/kcc-install-v66g-20261201-v1.UW7ZPv`.
