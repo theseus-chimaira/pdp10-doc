@@ -135,3 +135,45 @@ and ongoing GCC work.
 
 Evidence: $HOME/tmp/kcc-c99-audit-20261201-v1.HZBZ0q and
 $HOME/tmp/kcc-c99-headers-v66i-20261201-v1.Ln4a2y.
+
+## Portable unsupported scope replay (v66i)
+
+Testkit 3ed57f7b; unchanged KCC 3adb42c. All 18 previously PDP-6-only
+regression sources, the fully excluded short-bitfield array test and
+two GCC-only conversion stage wrappers were replayed. 442 cells:
+416 pass, 24 link_fail and two run_fail; all 36 prior active controls
+passed. Re-enable only complete optimization pairs (matrix columns).
+Exactly 189 original KCC columns/378 cells now execute their unchanged
+assertions. All original sources and all GCC matrix fields unchanged.
+
+The 24 conversion wrapper failures are invalid KCC registrations:
+conversion.c hides the called stage functions behind #if __GNUC__.
+Retain those original wrappers for GCC and their KCC exclusions; do not
+fake GNU predefined macros. ISO long-long conversion verification
+remains a separate valid requirement.
+
+The two KI10/KS10 unoptimized pdp10-dec-double-signbit-v1.c failures
+are explained by DMOVN clearing the unused low-word bit 0. Optimized
+literal encodings happen to copy the high-word sign there. DEC's
+1982 Processor Reference, section 1.4 (floating point numbers) and
+2.2 (DMOVN), distinguishes the fixed-point sign copy from floating
+point's ignored operand bit and zero result bit:
+https://bitsavers.trailing-edge.com/pdf/dec/pdp10/1982_ProcRefMan.pdf
+The software D-format sign-copy oracle is retained on all 18 software
+profiles; native KI10/KS10 (four cells including the two optimized
+passes) keep its exclusion. The new native-only
+kcc-native-df-negation-v66j.c tests all 71 value bits, a low-fraction
+borrow, negative/positive round trips, zero and both ignored operand
+bit encodings. Four cells pass. No compiler or simulator change.
+
+KCC unsupported census 2008 -> 1630; active 43108 -> 43490 (+382).
+Inventory passes with zero errors. Exact 410-row evidence manifest:
+PDP10-KCC-PORTABLE-SCOPE-REPLAY-20261201-v66i.tsv in pdp10-testkit.
+Original 406 excluded cells and four new tests retain observed statuses
+and source hashes, not fabricated passes. Evidence directory:
+$HOME/tmp/kcc-portable-scope-v66i-20261201-v1.mkH42O.
+No new compiler defect proven, no new full sweep, and no new native
+memory measurements (compiler unchanged). Next: further portable
+scope review and the digraphs implementation; retain nonportable ISA
+and explicitly excluded GNU features. The stale-test purge remains
+separate, and shared KCC is still v66g.
