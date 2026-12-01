@@ -36,3 +36,29 @@ Raw p10run ownership, script ownership and test inventory audits pass.
 The full existing sweep was only planned, not executed or reset.
 
 Evidence: HOME/tmp/restart-baseline-v1.eeRK6un2.
+
+## Overall all-emulator progress
+
+Testkit 8b114345 computes the aggregate selection before launching any
+backend, using the same matrix selection function as the child runner.
+The overall total is 251110 cells across seven backends, including
+138201 SIMH cells. The parent retains counts rather than cell lists
+and validates each child's selected count. During execution, overall
+processed cells include previously completed stages, intentionally
+skipped checkpoints in the current stage and newly processed cells.
+The local execution bar counts only new attempts. A processed cell
+need not be a passing cell. Aborted stages are conservatively not
+credited in the final aggregate; their checkpoints remain intact.
+Unexpected setup exceptions return 2 rather than the completed-test
+failure status 1. Terminal output uses two progress rows; redirected
+logs use plain lines. No change to checkpoint identity, matrix,
+optimization profiles, compiler behavior or backend coverage.
+
+The full dry run verified the unchanged total and all seven stage
+counts. A real ten-cell GCC O2 smoke sweep passed on all backends;
+restart executed zero cells and reached 100 percent again.
+The accounting regression checks aggregate offsets, skipped cells,
+and incomplete backend handling. Exact failure selection, stdlib
+isolation and all ownership/inventory audits passed.
+Evidence: HOME/tmp/p10-overall-counter-v1.LeLOGrkO.
+Full matrix execution was not performed. GCC O3 remains excluded.
