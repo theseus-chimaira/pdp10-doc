@@ -177,3 +177,54 @@ memory measurements (compiler unchanged). Next: further portable
 scope review and the digraphs implementation; retain nonportable ISA
 and explicitly excluded GNU features. The stale-test purge remains
 separate, and shared KCC is still v66g.
+
+## v66j digraphs and macro rescan increment
+
+KCC 63553a1; pdp10-testkit 737a58e1. C99 6.4.6 alternative punctuators
+<: :> <% %> %: %:%: are implemented in the raw preprocessor lexer.
+Keep their original token spelling until macro expansion is complete;
+stringization and token pasting operate on spelling, not canonical
+punctuation. Both directive scanning paths (including skipped groups
+and text -E output) recognize %:. Maximal munch handles %:%: and
+restores a lone trailing percent when the fourth character is not a
+colon. Explicit C89 mode does not recognize digraphs; the default
+legacy and GNU modes accept them, as does strict C99. Literals and
+comments are not reinterpreted. No persistent token fields added.
+Append PP-only token numbers without changing existing token/node IDs;
+normalize before emitting cooked KPT tokens. The split parser, backend
+and optimizer do not compile in the spelling-only token table entries.
+KPT/KIR/KPCODE record formats and existing op numbers are unchanged.
+
+The historical upstream paste2.c uncovered two independent older
+macro defects. F() supplies one empty argument if F declares a
+parameter, zero if it declares none. Reset argument-tail bookkeeping
+between arguments. Pasted names must be rescanned with the full
+active hideset, including the replacing macro; remove the obsolete
+premature classification that omitted it and recursively expanded the
+active macro. Initial paste2.c replay 22 compile failures, final
+22 pass; no changes to that source or its assertions. No broader GNU
+macro extension compliance claim.
+
+Verification: new strict C99 digraph fixture 22/22; three unchanged
+imported sources c99-digraph-1.c, digraphs.c and paste2.c admitted in
+all 22 KCC profiles, passing in the runner's default mode. Final
+selected preprocessor/header guard includes all 88 new cells and 162
+existing cells: 250/250 pass. Registered text test covers all six
+spellings, %:% lookahead, line splicing, inactive conditional groups,
+preprocessed source recompilation, explicit C89 boundary and three
+invalid replacement-list controls. Policy 282/282, 60 contracts and
+673 negative controls. Phase gate 88/88 (strict full-pipeline byte
+identity in unoptimized mode; existing optimized normalization
+contract), including strict C99 fixture. Inventory and script
+ownership zero errors. Active KCC cells 43490 -> 43578; GCC unchanged.
+
+Native image+BSS words: KCC/KCPP 35622 (+142 each), KPARSE 63086,
+KGEN 60764, KOPT 29881 unchanged. No BSS growth. All five DXRs validate;
+15 existing native warnings unchanged. Staged 73-file installation
+byte-identical to tested prefix. Hosted compiler SHA256:
+5b24ba03fbfefa0d394f14544790f616febb7601864f3f0b085638a3588014b9.
+Evidence: $HOME/tmp/kcc-digraph-v66j-20261201-v1.KrUQhn.
+No full matrix, shared installation or native peak RAM claim.
+Next implementation: _Pragma, then qualified/static array parameters.
+The separate original-oracle retirement and stale-test purge remain
+uncommitted; preserve the active GCC worktree.
