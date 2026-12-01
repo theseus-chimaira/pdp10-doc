@@ -280,3 +280,60 @@ No full matrix, shared installation or native peak RAM claim.
 Next: qualified/static array parameters and prototype [*]. Then ISO
 inline linkage, UCN and translation-limit verification. Separate
 stale-test purge and original-oracle retirement remain uncommitted.
+
+## v66l qualified/static array parameters and prototype [*]
+
+KCC faf1571, testkit a2e0356c. C99 6.7.5.2 and 6.7.5.3: recognize bracket
+qualifiers and static only on the outermost parameter array. Adjust
+const/volatile onto the parameter pointer, not the element. Restrict
+remains accepted without assuming additional alias optimizations.
+Static specifies the caller minimum extent; no extra runtime bounds
+check or ABI storage is introduced. Evaluate variable bounds at entry
+using existing VLA machinery. Preserve dynamic inner extents for stride
+and sizeof; distinguish a dereferenced expression from standalone [*].
+Diagnose missing or duplicate static, nonpositive constant extent,
+misplaced qualifiers and prototype-only [*] in definitions.
+
+A canonical TF_VLA_STAR array flag represents unspecified prototype
+extent without executable metadata or invented size. Function signature
+normalization converts runtime dimensions to prototype-only extents;
+parameter symbols in definitions keep their real types and bounds.
+Array compatibility allows fixed, unspecified and VLA extents with
+compatible elements. A composite constant extent takes precedence;
+otherwise preserve a real runtime extent and its metadata. Shared
+TYPE/SYMBOL structure layouts unchanged; new flag transported in the
+existing KIR field, not a new record format. Matching compiler phases
+are required. The initial hosted split build exposed an allocator
+availability mismatch; corrected full-evaluator variant ownership
+without adding allocator code to the native helper-only KGEN.
+
+Verification: 66 new KCC cells (one semantic, two negative sources),
+88/88 focused including existing VLA entry fixture. Final guard
+552/552, policy 282/282 with 60 contracts and 673 rejected controls,
+phase gate 92/92. Registered host check: 11 accepted declarations,
+13 constraint and two explicit C89 rejections. Inventory and script
+ownership zero issues. Existing matrix rows unchanged, active KCC
+43622 -> 43688, GCC untouched.
+
+Native image+BSS words: KCC/KCPP 35895 unchanged, KPARSE 63479 (+393),
+KGEN 60788 (+24), KOPT 29881 unchanged. No BSS growth. All five DXRs
+validate; 15 existing warnings unchanged. Nominal KPARSE headroom to
+65536 is 2057 words, excluding heap, stack and OS reservations;
+64K execution is not proven. The 56K static target remains unmet.
+73 staged files match the tested private prefix. Hosted SHA256:
+e5eb39de9c96093d68499284afc0dd528ad3f8ee07a41140d1ef68bd1d64509c.
+Evidence: $HOME/tmp/kcc-array-param-v66l-20261201-v1.9ZdrOz.
+No full sweep, shared installation or native peak RAM claim.
+
+Next: ISO C99 inline linkage (6.7.4), not an inlining optimizer.
+Track all file-scope declarations, resolve external emission at TU end,
+and check the restrictions on inline-only definitions. Investigate
+using the existing KIR global-symbol trailer as a final linkage source
+for a streaming KGEN pass. The existing hosted-only static-inline
+assembly spool may be reusable for the integrated compiler. Avoid
+whole-TU AST retention and new per-symbol words. Validate separate
+translation units, late declarations, external providers and function
+addresses in both optimizer modes. This is a proposed design, not an
+implemented feature; inline implementation is deliberately deferred
+until the user reviews the plan. Then UCN, translation limits and
+remaining header/pragma conformance. Separate purge remains open.
