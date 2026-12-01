@@ -62,3 +62,12 @@ pair; shared prefix not modified. SHA256 das
 68143d981d67ade9e0a56e5255acf96681def12b749d3f64a85c3d64ca928ceb;
 das2 cbc72e582522e2cf627e5a6d86c66f73f9542553c10adffbdd44810890c3ffa1.
 Local evidence: $HOME/tmp/das-long-identifiers-20261201-v1.sFyY9h.
+
+## Installed host pair (2026-12-01)
+
+DAS/DAS2 0be5de8 installed with matching KCC 8c89974. Both binary
+fingerprints match the tested staged pair. Existing GCC assembler
+alias preserved. Installed long identifier gate passes (12 rejection
+cases, two bad streams), and KCC separate-unit linkage 22/22 passes.
+No change to the recorded native memory gate failures. See installed
+v66q checkpoint in KCC-FREESTANDING-C99-20261201-V1.MD.

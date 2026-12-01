@@ -685,3 +685,22 @@ KCC SHA256 ed128436933facc4a2826a4ff9146832670cf867baa6cf2257662b193395e42d.
 Raw local evidence $HOME/tmp/kcc-constraints-v66q-20261201-v1.kobAoE.
 Next: macro argument count and conditional nesting, then UCN identifier
 and narrow literal support. C-SIX storage and decoding unchanged.
+
+## Installed v66q checkpoint (2026-12-01)
+
+Compiler 8c89974 and DAS/DAS2 0be5de8 are installed together in
+$PDP10_PREFIX (/home/theseus/cross). All 81 staged entries verified;
+10 updated/new, 71 unchanged. KCC status revision 566ff04, testkit 3bd79f80.
+Installed replay exactly matches the staged 1364-cell result ledger:
+1276 pass and 88 compile_fail, zero status differences. Installed
+policy 282/282, 60 contracts and 673 rejected controls, exact constraint
+diagnostics 60/60, identifier multi-unit 22/22, DAS long identifier
+phase/spill/DOBJ/link gate pass. No GCC sources or binaries changed.
+Native guest execution, native install and peak RAM not verified.
+Current selected KCC matrix 44894 cells; 1630 unsupported across 85
+sources. Full matrix replay and historical six-source oracle replacement
+and stale-test purge remain open. Removed completed inline tag and
+obsolete computed-goto implementation TODOs; explicit GNU extended
+assembly exclusion remains. Prioritize macro argument count and
+conditional nesting, then UCN and wider C99 verification.
+Evidence and backup: /home/theseus/tmp/kcc-das-install-v66q-20261201-v1.MFvl6L.
