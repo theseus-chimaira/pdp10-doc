@@ -22,3 +22,13 @@ batch adapter builds and executes a smoke DXR with HALT and octal
 Evidence: HOME/tmp/ts10-debian-fix-v1.Y3zISVWR
 (native-build.log, batch-build.log, batch-smoke-v1.log).
 No full guest OS or compiler-matrix certification is claimed.
+
+## DTE20 compiler warning follow-up
+
+TS10 f268867 removes the unused file-local incomplete fncExecute
+array declaration from src/pdp10/dev_dte20.c. No references or
+initializer exist, so assigning a size would retain dead code.
+The translation unit compiles with -Werror on Debian GCC 14.2
+in debug and non-debug configurations, and on Alpine GCC 15.2
+in the normal debug configuration. No device behavior changes.
+Evidence: HOME/tmp/ts10-dte20-warning-v1.Pw3mc91D.
