@@ -337,3 +337,75 @@ addresses in both optimizer modes. This is a proposed design, not an
 implemented feature; inline implementation is deliberately deferred
 until the user reviews the plan. Then UCN, translation limits and
 remaining header/pragma conformance. Separate purge remains open.
+
+## v66m ISO C99 inline linkage
+
+KCC eb4fd62, testkit b842bdf7. C99 6.7.4: in explicit C99 and GNU99
+modes, accumulate file-scope declaration provenance separately from the
+existing SF_INLINE flag. Only a function defined in a translation unit
+whose file-scope declarations all include inline without extern is
+inline-only. Any ordinary or explicit extern file-scope declaration,
+before or after the body, requires external emission. Block-scope
+extern declarations do not promote the body. Internal linkage remains
+unchanged. Calls and addresses use the external provider; no actual
+function-body substitution is required by C99. Legacy modes, including
+the existing GNU89 behavior (not a GNU89 inline-conformance claim),
+retain their previous policy.
+
+Record prohibited modifiable static-duration local definitions and
+references to internal-linkage identifiers before optimization, including
+unevaluated expressions and declarator VLA bounds. Diagnose only after
+all file-scope declarations establish that the body is inline-only.
+Const local static objects are permitted. Function-only specifier checks
+cover variables, typedefs, parameters, members and type names. Empty tag
+declarations with inline remain a diagnostic gap, to be fixed in the
+conformance review; no blanket claim of complete C99 constraints.
+
+The hosted integrated compiler and hosted KCC1 model reuse the existing
+assembly spool and emitted-reference graph. Inline-only candidates are
+never replayed; late-promoted external bodies are roots regardless of
+local references. Native KPARSE emits KIRX (magic KIRX, version word 10)
+for explicit C99/GNU99. KIR record layouts are unchanged. KGEN first
+scans record boundaries and the final global-symbol trailer, retains
+only IDs of omitted definitions and reopens the binary input (the native
+bootstrap does not need random seeking). The normal graph pass still
+validates discarded graphs but skips generation. The KPCODE global
+trailer carries actual emitted-reference marks so discarded bodies do
+not create unused link dependencies. KIR9 version 9 remains accepted
+and single-pass for historical dialects. Older KGEN rejects KIRX; use
+matching compiler phases. The extra sequential pass for KIRX is a
+performance cost, not yet benchmarked. No whole-TU AST retention or
+new per-symbol words. Optional native direct KCC1, which has no file
+spool, diagnoses unresolved inline candidates; the deployed native
+KPARSE/KGEN/KOPT path handles them. Native static-inline reachability
+spooling is unchanged from the existing documented limitation.
+
+Verification: 88 new matrix cells (one semantic source, three negative
+sources), initial focused 154/154, final guard 706/706, policy 282/282
+with 60 contracts and 673 rejected controls. Registered separate-TU test:
+22/22 cross profiles, with two callers and one provider from the same
+header, address identity, block-scope extern references, absent unused
+provider and actual missing/duplicate-provider link failures. The
+extended phase gate passes the original 92/92 identity cases and 24/24
+multi-unit execution cells (hosted integrated, KCPP/KCC1 and complete
+KCPP/KPARSE/KGEN/KOPT, four CPU-native profiles and two optimization
+modes). Six additional single-unit executions exercise late promotion
+with static data. KIRX/KIR9 header checks and two malformed KIR controls
+pass. Each of four hosted paths passes 12 invalid declaration cases,
+11 positive declaration forms and two dialect probes. Existing matrix
+rows unchanged; KCC 43688 -> 43776, GCC untouched. Inventory and script
+ownership zero issues. Compare inline behavior rather than assembly
+byte order because hosted spool and native KIR decisions legitimately
+emit promoted functions in different order.
+
+Native image+BSS words: KCC/KCPP 35895 unchanged, KPARSE 63856 (+377,
+BSS +1), KGEN 61063 (+275, BSS +5), KOPT 29909 (+28, BSS unchanged).
+All five DXRs validate; 15 existing warnings. User explicitly deferred
+size optimization for this increment. The nominal 64K headroom is not
+proof of native execution; no native guest peak RAM measurement.
+Staged 73 files match tested private prefix; hosted SHA256:
+4cc8bacb22f5ea41e056509ba640261e461c01dcd8da81f45844f47feaec9e31.
+Evidence: $HOME/tmp/kcc-inline-v66m-20261201-v1.q3jnnw.
+No shared installation or full matrix sweep claim. Next language work:
+UCN, then remaining translation limits, header/pragma and declaration
+constraint verification. Separate stale-test purge remains open.
