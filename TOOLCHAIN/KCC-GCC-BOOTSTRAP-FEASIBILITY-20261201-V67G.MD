@@ -34,7 +34,8 @@ builds link, all five DXRs in each build pass dxrcheck. The
 instrumented current linker reproduces every DXR byte-for-byte.
 
 The GCC correction is committed as d3e0d6a0; the focused regression
-is committed in testkit 0a8e6c46 and repeated against the staged compiler.
+is committed in testkit 0a8e6c46. The exact staged corrected cc1
+was installed and the installed driver passed all eight regression cases.
 The GCC adaptation experiment is not committed or installed. No full GCC regression sweep was performed. Native
 compiler execution and earlier v65c stream failures have not
 been retested. Link success does not establish a working native

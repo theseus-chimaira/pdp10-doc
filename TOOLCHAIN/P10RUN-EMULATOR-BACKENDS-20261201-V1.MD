@@ -129,3 +129,10 @@ compiler matrix certification. No general discrepancy sweep has been
 performed. The existing raw-p10run caller ownership audit reported
 59 issues in unrelated existing misc scripts; that audit is not green.
 No DAIMOS kernel changes were required.
+
+## Ownership audit follow-up (2026-12-01)
+
+The raw-p10run audit now reports 130 classified callers and zero issues
+(testkit 49c22a1f). Shared runtime parity is restored by the canonical
+freestanding build; see PDP10-COMMON-FREESTANDING-LIBC-20261201-V3.MD.
+The PCjs ASH correction now resides on local master; upstream is unchanged.
