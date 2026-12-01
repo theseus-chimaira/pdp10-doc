@@ -1,5 +1,11 @@
 # KCC DAIMON C99-LITE FUTURE WORK
 
+**Historical plan:** The current target is freestanding ISO C99, not
+C99-lite. See [KCC-FREESTANDING-C99-20261201-V1.MD](KCC-FREESTANDING-C99-20261201-V1.MD)
+for the current scope, measured resource contract and implementation
+order. The June plan below is retained as historical design evidence;
+its earlier feature states and 256KW budget are not current status.
+
 DATE: 2026-06-20
 
 THIS DOCUMENT IS THE FORWARD PLAN FOR ADDING USEFUL MODERN C FEATURES TO KCC

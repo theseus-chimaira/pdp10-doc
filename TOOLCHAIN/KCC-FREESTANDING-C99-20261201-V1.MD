@@ -1,0 +1,137 @@
+# KCC freestanding C99 conformance plan and first implementation
+
+Date: 2026-12-01. Target: ISO/IEC 9899:1999 with TC1-TC3, nine-bit
+C characters, native PDP-6/KA10/KI10/KS10 and supported portable
+profiles. This is a new conformance goal, not a claim that KCC already
+conforms. It supersedes the June C99-LITE roadmap as current policy.
+
+## Scope and resource contract
+
+C99 section 4 paragraph 6 exempts freestanding implementations from
+complex types and requires the seven headers float.h, iso646.h,
+limits.h, stdarg.h, stdbool.h, stddef.h and stdint.h. The remaining
+language requirements still apply. Hosted libraries, Annex F IEC 60559
+floating point and Annex G complex arithmetic are separate targets.
+See WG14 N1256 (https://www.open-std.org/jtc1/sc22/wg14/www/docs/n1256.pdf),
+sections 4, 5.1.1, 5.2.4, 6 and 7.18; DR 248 clarifies the optional
+freestanding sig_atomic_t/wint_t limits
+(https://www.open-std.org/jtc1/sc22/wg14/www/docs/dr_248.htm).
+
+Do not implement complex types, GNU nested functions/trampolines,
+zero-length arrays/empty structures, GNU block-local labels, GNU
+variable-length structure members, initialized flexible array members,
+GNU machine modes or GNU89 inline rules merely for ISO C99. Weak/alias
+linkage, GNU extended assembler and over-alignment remain optional,
+separately justified extensions. No IEEE representation assumptions.
+The legacy seven-bit character mode is not C99-conforming; the target
+for this plan is the standard nine-bit ABI.
+
+RAM first, speed second, disk size third. Preserve streaming compiler
+phases and the existing 64K target. KPARSE/KGEN remain over the 56K
+static target; do not retain full translation units or grow unbounded
+symbol, token, tree or macro buffers. Measure image+BSS before/after
+and eventually native peak heap/stack/buffers for every increment.
+
+## Unsupported-cell audit (v66h baseline)
+
+The 22 legal KCC profiles contain 2,008 explicitly unsupported cells
+across 103 sources (excluding invalid PDP-6 generic-PDP-10 profiles).
+The v60u exclusion manifest covers 54 sources and 1,154 cells:
+
+| Category | Cells |
+| --- | ---: |
+| Nested functions/trampolines | 220 |
+| Complex arithmetic (including GNU-only forms) | 154 |
+| Empty structures/zero arrays | 154 |
+| Extended GNU asm | 154 |
+| Block-local labels | 134 |
+| Weak/alias linkage | 88 |
+| Variable-length structure members | 74 |
+| GNU machine modes | 66 |
+| Over-aligned typedefs | 66 |
+| GNU89 extern inline | 22 |
+| Initialized flexible member | 22 |
+| Other processor, scope, historical exclusions | 854 |
+
+Do not equate unsupported with pass or purge active obligations.
+Eighteen PDP-6-only regression sources have 360 other unsupported
+cells; revalidate independently before reactivation, especially
+ordinary arithmetic, bitfields, strings, wide multiplication/shifts,
+union operations and integer conversion. CPU-specific DEC floating
+representations and compiler-specific builtins need their own oracles.
+Other fully excluded examples include portable short-bitfield array
+writeback (22 cells), worth an independent replay. Preserve GCC
+registrations and the frozen historical failure evidence. The separate
+stale-test purge and target-oracle handover are still pending.
+
+## Strict-mode probes and work order
+
+Independent v66h -Pc99 compile probes accepted _Bool, restrict,
+variadic macros, designated initializers, file and block compound
+literals, flexible members, VLAs, hex floating literals, wide UCN
+literals and trigraphs. Acceptance is not complete semantic validation.
+Concrete failures: digraphs, _Pragma (including macro expansion),
+array parameter static/qualifiers/[*], UCN identifiers, narrow UCN
+literals, va_list multiple declarations, and missing required headers.
+Plain external inline and extern inline both emitted external bodies;
+ISO C99 6.7.4 requires distinct linkage/emission rules and constraints.
+
+P0: complete mandatory headers/predefined macros, run strict header
+and ABI tests, review portable unsupported profiles. P1: digraphs in
+preprocessing and tokenization (including %: and %:%:); _Pragma using
+existing pragma machinery after macro expansion; C99 array parameter
+qualifiers/static bounds and prototype [*]; correct ISO inline linkage
+across translation units without storing whole source. GNU89 inline
+remains a separate non-goal. P2: UCN identifier spelling/normalization,
+source and execution character mapping (including narrow literals),
+translation limits from 5.2.4.1, additional semantic/constraint tests,
+strict C99 all-profile coverage and multitu linking. Retain ASCII source
+files; universal character escapes can be written entirely in ASCII.
+Native guest execution and measured peak memory remain acceptance
+requirements, not inferred from hosted cross compilation. No hosted
+C99 or full C99 compliance claim until the relevant gates pass.
+
+## v66i header increment
+
+KCC 3adb42c, pdp10-testkit b7f41e38.
+
+- Add stdbool.h, iso646.h and stdint.h. Integer least widths are 9,
+  18, 36 and 71 bits; fast widths are 36/36/36/71 bits. Signed and
+  unsigned intmax_t/uintmax_t use the 71-bit arithmetic representation
+  occupying two words. Do not define false exact-width 8/16/32/64 types.
+  Pointer-sized integer types are one word and tested for void-pointer
+  round trips. WCHAR limits follow signed int. Do not invent optional
+  hosted sig_atomic_t/wint_t types. C99 constant macros use promoted
+  types for narrow integers and correct wide suffixes.
+- Complete target limits.h, including unsigned plain char, signed and
+  unsigned narrow limits, long long limits and single-byte execution
+  locale MB_LEN_MAX. CHAR_BIT follows the compiler's __CHAR_BIT__;
+  stdint.h rejects the legacy seven-bit mode. Full multibyte support
+  remains open. Existing float.h is unchanged; independently verify its
+  numerical values and CPU-specific floating-point behavior.
+- Replace size_t, ptrdiff_t and va_list type macros with typedefs;
+  preserve the native variadic stack-slot rounding and va_end argument
+  evaluation rules. Reserved internal _KCC_offsetof is recognized in
+  ANSI modes, not just extension modes. This fixes strict header use.
+- Define __STDC_HOSTED__ = 0 for the target in ANSI modes. Existing
+  __STDC_VERSION__ = 199901L selects the C99 dialect; it is not evidence
+  of conformance. Header/compiler versions must be installed together.
+
+Validation: strict C99 header runtime test 22/22, two existing variadic
+matrix sources 44/44, offsetof 72 rejection checks and 16 split-pipeline
+executions. Existing va_end/variadic companion replay 18/18; historical
+va_end archive audit preserves its original SHA and accepts only the
+reviewed v61j slot rounding and v66i typedef transition. Policy
+282/282, 60 contracts and 673 negative controls; full phase identity
+gate including the strict header fixture passes; inventory zero errors.
+Native DXRs all validate, image+BSS in words:
+KCC/KCPP 35480 (+33 each), KPARSE 63086 (unchanged), KGEN 60764
+(unchanged), KOPT 29881 (unchanged). All 15 existing native build
+warnings remain; no new warning count. Staged installation 73 files,
+byte-identical to the tested private prefix. No shared install or
+native guest execution claim. Compiler and testkit candidates were
+built in isolated worktrees, preserving the separate dirty test purge
+and ongoing GCC work.
+
+Evidence: $HOME/tmp/kcc-c99-audit-20261201-v1.HZBZ0q and
+$HOME/tmp/kcc-c99-headers-v66i-20261201-v1.Ln4a2y.
