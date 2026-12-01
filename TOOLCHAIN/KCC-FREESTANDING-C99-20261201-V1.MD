@@ -463,3 +463,11 @@ raw evidence $HOME/tmp/c99-dual-compiler-20261201-v1.wPCEM0.
 Inventory and script ownership pass. Neither compiler nor DAS sources
 modified. No full matrix replay, native execution or shared installation
 claim. Continue with compiler/assembler correctness before size work.
+
+## DAS identifier collision repair
+
+DAS 0be5de8 and testkit 1e4818d5 preserve 63-character names through DASIR3.
+44 GCC identifier assembly failures now pass; 22 KCC compilation
+failures remain. The 44 original/replay assembly files are byte-identical.
+See DAS-LONG-IDENTIFIERS-20261201-V1.MD for evidence, native budget
+failures and the staged installation boundary.
