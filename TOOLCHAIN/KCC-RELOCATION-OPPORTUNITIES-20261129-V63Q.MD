@@ -44,6 +44,23 @@ KPARSE must lose at least 3079 words for the hard limit, or
 7175 for the soft limit. KGEN must lose 9010 or 13106 words
 respectively. These are historical figures from before the parser capacity pass.
 
+## Explicit text budget (2026-12-01, v67a)
+
+Each phase must also remain within 57344 words of linked text.
+Continue to account for the original static and overall RAM budgets
+above. See KCC-PHASE-BALANCE-20261201-V66V.MD for the v66u baseline
+and first relocation; KCC-FRAME-RELOCATION-20261201-V66W.MD for
+fixed-frame transfers; KCC-INACTIVE-PCODE-OPERANDS-20261201-V66X.MD
+for the addressing-mode-aware optimizer correction; and
+KCC-GENERATOR-COMPACTION-20261201-V66Y.MD for the KGEN milestone.
+
+Latest candidate text: KCC/KCPP 32843, KPARSE 60510 (3166 excess),
+KGEN 55974 (1370 headroom), KOPT 25653. KGEN static 58293, KPARSE
+static 63868. See KCC-GENERATOR-HEADROOM-20261201-V66Z.MD for
+the internal compaction and KCC-FINALIZED-ARITHMETIC-20261201-V67A.MD
+for the arithmetic relocation and corrected wide subtraction fold.
+Native peak runtime memory and timing remain unmeasured.
+
 ## KGEN to KOPT: A-E
 
 Measured gross function spans, not predicted net savings.
@@ -186,6 +203,13 @@ operand sequences. Preserve skip slots, carry, exact widths,
 volatile accesses and pre/post values. Investigate increment/
 decrement and integer conversions first. Medium-high difficulty.
 
+v67a consolidates the finalized signed/unsigned power-of-two
+division/remainder dispatch and pair stores (249 net KGEN text words
+including a wide subtraction correctness fix, +198 KOPT words).
+The constant-exponent recognition, allocation, and negative-divisor
+negation materialization remain in KGEN. Further candidates require
+fresh measurement; do not infer savings from the historical gross table.
+
 ### E. Remaining optimizer
 
 CCOPT (arithmetic/stack), CCJSKP (jump/skip), CCCSE (CSE),
@@ -266,3 +290,46 @@ merged frontend, no first RUN/WAIT, KCPP compatibility copy,
 retained KPT boundary. See
 KCC-MERGED-FRONTEND-20261129-V64J.MD. The current backend
 relocation priority supersedes the earlier induction plan.
+
+Final backend consolidation v67b: KGEN TEXT 55502, static 57821;
+KOPT TEXT 25421, static 29991. Both meet the TEXT budget. Under
+DAIMOS loader alignment their initial allocations are 58K and
+31K, leaving 6K and 33K heap in a hypothetical 64K user process.
+Dynamic memory, stack depth and physical OS residency remain
+separate constraints. See KCC-FINAL-CONSOLIDATION-20261201-V67B.MD.
+
+v67c reaches the revised KGEN total-static target: 56303 words,
+1041 below 56K. The 1K-granularity DAIMOS initial extent is now
+56K, leaving 8K heap at a 64K process budget. Existing synthesis
+node storage is shared with small imported KIR graphs without
+new BSS or a new graph limit. See KCC-STATIC-POOL-20261201-V67C.MD.
+
+## 2026-12-01 v67d parser consolidation
+
+KPARSE total static now 60,520 words (-3,048), TEXT 57,162;
+4,200 more words required for the 55K total-static objective.
+KCC/KCPP and both backend sizes unchanged. No wire relocation
+in this pass. See KCC-PARSER-CONSOLIDATION-20261201-V67D.MD for
+measurements, native evaluator defects corrected and the proposed
+native option/launch and UCN relocation boundaries.
+
+## 2026-12-01 v67e host compatibility cleanup
+
+DOS/Windows host branches removed; native DAIMOS and Unix host
+personalities are mutually exclusive. Removed unused native RAD50
+helpers; KCC/KCPP static 36,610 (-152), other native images
+byte-identical to v67d. KPARSE remains 60,520 static (4,200 over
+55K). See KCC-HOST-COMPATIBILITY-20261201-V67E.MD. The next
+substantial parser reduction still requires consolidation or
+relocation of live code, not deleting disabled host branches.
+
+## 2026-12-01 v67f parser 55K target
+
+KPARSE is now 56,286 total static words (34 below 55K), down
+4,234 from v67e; KCC/KCPP is 37,307 (+697), KGEN/KOPT unchanged.
+Driver and launch configuration ownership moved into KCC/KCPP;
+KPARSE receives a private normalized manifest, and standalone
+arguments are relayed through EXEC. Compact caches, node blocks,
+operator tables and the binary-only runtime finish the reduction.
+No KPT/KIR/KPCODE format change. The experimental UCN transport
+was not retained. See KCC-PARSER-RELOCATION-20261201-V67F.MD.
