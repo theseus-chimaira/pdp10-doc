@@ -135,4 +135,5 @@ No DAIMOS kernel changes were required.
 The raw-p10run audit now reports 130 classified callers and zero issues
 (testkit 49c22a1f). Shared runtime parity is restored by the canonical
 freestanding build; see PDP10-COMMON-FREESTANDING-LIBC-20261201-V3.MD.
-The PCjs ASH correction now resides on local master; upstream is unchanged.
+The PCjs ASH correction is published in theseus-chimaira/pcjs master
+(50b2c469a, including fix 7983cce); upstream is unchanged.

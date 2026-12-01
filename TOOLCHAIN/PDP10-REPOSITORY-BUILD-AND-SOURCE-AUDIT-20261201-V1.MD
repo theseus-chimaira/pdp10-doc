@@ -140,6 +140,9 @@ dead-file-census-v1.json, source-reference-candidates-v1.json,
 gcc-prune-probe-v1). Live prior tools backup:
 HOME/git-recovery/build-ownership-20261201-v1.R8X1T8mt.
 
-PCjs local master contains the KA10 correction and build entry point.
-The upstream repository was not modified; publication requires a
-user-owned fork or repository and authorized GitHub creation access.
+PCjs is published at https://github.com/theseus-chimaira/pcjs.
+Master 50b2c469a includes KA10 ASH fix 7983cce and the build entry
+point. The local sparse checkout tracks origin/master on the fork;
+upstream retains https://github.com/jeffpar/pcjs.git. The original
+upstream repository was not modified. The push was verified against
+the remote master ref.
