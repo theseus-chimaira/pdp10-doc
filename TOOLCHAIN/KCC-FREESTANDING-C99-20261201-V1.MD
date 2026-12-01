@@ -579,3 +579,51 @@ private tested prefix, no shared installation. Candidate compiler SHA256
 Local evidence $HOME/tmp/kcc-array-address-v66o-20261201-v1.OpryS7.
 Next: trigraph phase ordering, then missing compound-literal, restrict
 and inline constraint diagnostics. No GCC source modifications.
+
+## v66p trigraph ordering and C-SIX source identity
+
+KCC 4ff4e0d, testkit 1902a892. The old recursive nextch trigraph lookahead
+mixed phase 1 with phase 2, so a trigraph-generated backslash could
+miss splicing, or splicing could manufacture a new trigraph. Separate
+phase1char (decoded physical source, CRLF normalization, all nine
+trigraphs) from nextch (phase-2 splicing and line accounting). An
+unmatched pair retains the second question mark for overlapping runs;
+use the raw decoder's existing single-character lookahead. Distinct
+phase-1 saved character and translated lexer replay prevent repeated
+translation. Store all lookahead per include and reset on file open;
+include at physical EOF does not replay EOF as a character. No new
+stream protocol or raw CCSRC change. Existing historical nonstandard
+portability modes retain their trigraph enablement policy.
+
+C-SIX/S6REC is syntax-blind storage: uppercase case escapes and @
+punctuation escapes preserve original source spelling, including all
+trigraph characters directly in the SIXBIT repertoire. S6REC record
+ends reconstruct physical LF before translation; a trigraph-generated
+backslash can therefore splice across records just as in ASCII. The
+converter must not expand trigraphs or join source records. Actual
+installed CSIX -e and -e -p match the independent encoder for five
+fixtures; CSIX -d restores exact original ASCII. Five source/dialect
+combinations yield identical KPT and integrated assembly across host
+ASCII, packed ASCII7 and C-SIX (including strict C89/C99 final include
+and strict/GNU99 phase order). Two mixed-format include probes and
+malformed dangling @ rejection pass. This validates hosted decoding
+of native word containers, not native guest execution.
+
+Original strict trigraph fixture KCC 22/22 (22 former compile failures)
+and GCC 44/44; new trigraph ordering fixture KCC 22/22, GCC 44/44.
+Covers nine substitutions, overlap, no trigraph formation after splice,
+multiple backslashes, line provenance and continued comments. Shared
+manifest v4 49 sources/3234 cells; historical manifests unchanged.
+Exact results in PDP10-C99-TRIGRAPHS-20261201-v66p.tsv. Final guard
+860/860 (44 focused KCC trigraph cells included), policy 282/282, 60
+contracts/673 rejected controls, split-phase identity 106/106, inline
+and identifier phase links 24/24 each. Digraph and _Pragma text tests
+pass. Merged inventory and ownership clean. No GCC source modification.
+
+Native image+BSS KCC/KCPP 35922 -> 35983 (+61, image +29, BSS +32);
+KPARSE 63940, KGEN 61210, KOPT 30016 unchanged. All five native DXRs
+validate. Actual guest execution/physical peak RAM remain unverified.
+73 staged files match private tested prefix; shared installation not
+changed. SHA256 KCC 1fd8d9c3656273d185b7e6a970e0b59e101b3d01ec4f9d61d98c00275177e35a.
+Evidence $HOME/tmp/kcc-trigraph-v66p-20261201-v1.rtp30N.
+Next: strict VLA compound-literal, restrict and inline constraints.
