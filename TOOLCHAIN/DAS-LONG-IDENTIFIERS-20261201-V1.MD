@@ -71,3 +71,14 @@ alias preserved. Installed long identifier gate passes (12 rejection
 cases, two bad streams), and KCC separate-unit linkage 22/22 passes.
 No change to the recorded native memory gate failures. See installed
 v66q checkpoint in KCC-FREESTANDING-C99-20261201-V1.MD.
+
+## Installed GCC replay (2026-12-01)
+
+The installed host DAS 0be5de8 and GCC 1a5f5a25 combination
+passes all 44 unchanged GCC C99 long-identifier cells.
+Every generated assembly artifact matches the original failing
+baseline byte for byte. The original 44 raw assembly failures
+are resolved; no further DAS or GCC source change is required
+for this cohort. Native DAS memory gates remain separate.
+Evidence: pdp10-testkit/manifests/
+PDP10-GCC-DAS-INSTALLED-IDENTIFIERS-20261201-v1.tsv.
