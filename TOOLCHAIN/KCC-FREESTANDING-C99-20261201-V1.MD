@@ -536,3 +536,46 @@ while GCC work proceeds. Raw local evidence:
 $HOME/tmp/kcc-identifiers-v66n-20261201-v1.zAC7FX.
 Next repair: strict address-of-array in base_vla.c, trigraphs and
 missing C99 constraint diagnoses, then remaining feature/limit work.
+
+## v66o strict address-of-array and function repair
+
+KCC 0a01b21, testkit 51fa7145. The strict portability level was absent from
+addrapply's standard switch, so strict C89/C99 fell through to the
+historical pre-ANSI rejection. Use the existing standard path for
+function designators and pointer-to-array results; no diagnostic
+suppression. Address-valued subscripts are represented internally by
+pointer addition with an array result type. For unary &, restore the
+underlying pointer type before evaluation and clear the lvalue flag,
+retaining stack reference accounting. This fixes static &a[1]
+initializers and the optimizer's zero-index simplification, which
+previously left an address operation around another address value.
+For static byte-array bases, use the first packed element instead of
+the scalar byte right-justified position. Only ccstmt.c and ccgen.c
+change. No new IR format or optimizer policy.
+
+Original base_vla KCC 22/22 formerly compile_fail. Four new shared
+sources cover array/function addresses, static char/short array and
+row addresses, bit-field and non-lvalue address diagnostics. KCC
+110/110; GCC 132/220: base_vla 44 known compile_fail, new array/function
+fixture 44 run_fail at exit 5 (local char row pointer difference or
+access; GCC root cause not yet identified). Other three fixtures pass
+both compilers. GCC implementation unchanged. New manifest v3 adds
+88 KCC and 176 GCC cells, 48 shared sources and 3168 shared cells.
+Original manifest versions retained. Exact results recorded in
+PDP10-C99-ADDRESS-20261201-v66o.tsv in pdp10-testkit. Inventory and
+script ownership clean. Guard 816/816; policy 282/282 with 673 rejected
+mutations/mode controls. Main phase identity 100/100, 8 further exact
+static packed-array comparisons across four CPU profiles/two modes;
+24 actual integrated/core/full static-byte executions. The latter
+fixture is also added to the persistent phase gate. Inline and
+identifier multi-unit phase checks 24/24 each.
+
+Native image+BSS words: KCC/KCPP 35922 unchanged, KPARSE 63919 ->
+63940 (+21), KGEN 61197 -> 61210 (+13), KOPT 30016 unchanged. BSS
+unchanged throughout; 5/5 native DXRs validate. Native peak RAM and
+native guest execution remain unverified. Staged 73 files match
+private tested prefix, no shared installation. Candidate compiler SHA256
+418d292bd762ed7d017f2f6ae5d7c99902bb31c793b82bd980e2f220f70d594a.
+Local evidence $HOME/tmp/kcc-array-address-v66o-20261201-v1.OpryS7.
+Next: trigraph phase ordering, then missing compound-literal, restrict
+and inline constraint diagnostics. No GCC source modifications.
