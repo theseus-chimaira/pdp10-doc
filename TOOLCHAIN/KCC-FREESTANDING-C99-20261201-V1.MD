@@ -627,3 +627,61 @@ validate. Actual guest execution/physical peak RAM remain unverified.
 changed. SHA256 KCC 1fd8d9c3656273d185b7e6a970e0b59e101b3d01ec4f9d61d98c00275177e35a.
 Evidence $HOME/tmp/kcc-trigraph-v66p-20261201-v1.rtp30N.
 Next: strict VLA compound-literal, restrict and inline constraints.
+
+## v66q strict C99 constraint repairs and full shared replay
+
+KCC 8c89974, testkit 36833693. Reject variable-length array compound literals
+before allocating temporary objects, including typedef and inner VLA
+array dimensions. Reject void and function compound literals at the
+same boundary. Recover by consuming the invalid initializer without
+allocating the forbidden object. Valid incomplete-size array literals
+and fixed-size pointer-to-VLA compound literals remain accepted.
+
+Restrict qualification must designate a pointer to an object or
+incomplete type (including void), not a nonpointer or pointer to a
+function. Base qualifiers on an array typedef apply to its elements.
+For declarators, retain a temporary parser-only bit in incomplete
+pointer chains, validate when the referent becomes known, and discard
+it before completed pointer construction. Nested pointer declarations
+and pointer typedefs are checked at the correct level. No persistent
+record size or IR format change. Restrict is validated, but its full
+qualified-type compatibility semantics remain to be reviewed; it does
+not authorize alias optimizations. Existing legal bracket-qualified
+array parameters remain supported. Diagnose inline tag-only declarations
+at both file and block scope, which previously bypassed declarator
+checks. Existing function, pointer, typedef and parameter rules remain.
+Freestanding main policy unchanged; no new hosted main restriction.
+
+Three original negative fixtures: KCC 66/66. Thirteen new shared
+sources (12 negative and one semantic) add 286 KCC and 572 GCC cells.
+Focused KCC 352/352; all 330 negative cells contain intended diagnostics
+and no ICE. GCC 484/704: 132 unexpected_compile_success for inline
+empty/local tag and typedef declarations, 44 compiler_ice in size_binop
+(fold-const.c:1448) for multidimensional VLA compound literal, 44
+compile_fail on legal restricted array typedef/pointer-to-VLA fixture.
+All shared tests stay active. No GCC source change. Host strict C99
+oracle accepts positive fixture and diagnoses all 15 invalid fixtures.
+Exact evidence PDP10-C99-CONSTRAINTS-20261201-v66q.tsv. New shared
+manifest v5: 62 sources, 4092 cells, previous manifests unchanged.
+
+Full shared KCC replay on final compiler: 1276/1364 pass; exactly 88
+compile_fail cells (22 each): c99-limit-arguments-v1.c,
+c99-limit-nesting-v1.c, c99-ucn-identifier-v1.c, c99-ucn-narrow-v1.c.
+No runtime failures, ICE, timeout or unexpected compile success.
+This is the registered shared C99 subset, not the complete KCC matrix
+or a claim of full C99 conformance. Exact replay manifest
+PDP10-C99-KCC-REPLAY-20261201-v66q.tsv. Guard 1212/1212, policy
+282/282, 60 contracts and 673 rejected controls. Phase identity
+108/108, existing inline and identifier phase links 24/24 each.
+New exact diagnostic test 60/60 cross, 180/180 hosted integrated,
+KCPP/KCC1 and KCPP/KPARSE paths (separate host -O0 parser rebuild);
+registered in the phase gate. Inventory/ownership clean.
+
+Native image+BSS KPARSE 63940 -> 64092 (+152 image words), KCC/KCPP
+35983, KGEN 61210, KOPT 30016 unchanged. BSS unchanged. All five DXRs
+validate; native guest execution and physical peak RAM not verified.
+73 staged files match tested private prefix; no shared installation.
+KCC SHA256 ed128436933facc4a2826a4ff9146832670cf867baa6cf2257662b193395e42d.
+Raw local evidence $HOME/tmp/kcc-constraints-v66q-20261201-v1.kobAoE.
+Next: macro argument count and conditional nesting, then UCN identifier
+and narrow literal support. C-SIX storage and decoding unchanged.
