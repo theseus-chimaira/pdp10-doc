@@ -42,3 +42,7 @@ v65a native evidence HOME/tmp/kcc-native-execution-v65b.eTecfE.
 Staged archive local.tar.gz SHA256:
 f03dc5d659b60784627303e30ea6ff7b0093ac8db0e409463fd54db387003dec.
 The installed bootstrap remains v65a pending GCC validation.
+
+## Test ownership update (2026-12-01)
+
+The standalone suite now resides in `pdp10-testkit/misc/validation/kcc-kir-stream-v65b`. Replay with the original base and candidate revisions passed 196 four-stream identities, 22 PDP-6 executions and seven malformed/truncated record rejections. This does not constitute a new DAIMOS guest boot test.

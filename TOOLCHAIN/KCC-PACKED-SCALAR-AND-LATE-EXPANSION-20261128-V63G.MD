@@ -84,3 +84,5 @@ The semantic static initializer walker still owns KGEN tree/type/symbol
 state, local static allocation, and runtime initialization decisions.
 Only its output fragmentation has been relocated. Packed bit-offset
 aggregate values wider than two words remain unsupported.
+
+Current test location (2026-12-01): `pdp10-testkit/misc/validation/kcc-packed-v63e` (previously `tests/validation/kcc-packed-v63e` in daimos-testkit).

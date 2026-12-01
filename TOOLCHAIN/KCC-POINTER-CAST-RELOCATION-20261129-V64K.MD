@@ -40,3 +40,5 @@ DAIMOS remains unverified.
 Tests: DAIMOS-testkit tests/validation/kcc-pointer-relocate-v64k.
 Evidence: HOME/tmp/kcc-ptrcast-v64k.yeOVt3 and
 HOME/tmp/kcc-pointer-relocate-v64k.zvt7grtp.
+
+Current test location (2026-12-01): `pdp10-testkit/misc/validation/kcc-pointer-relocate-v64k` (previously `tests/validation/kcc-pointer-relocate-v64k` in daimos-testkit).
