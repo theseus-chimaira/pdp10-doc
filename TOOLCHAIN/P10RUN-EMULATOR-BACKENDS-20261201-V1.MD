@@ -137,3 +137,25 @@ The raw-p10run audit now reports 130 classified callers and zero issues
 freestanding build; see PDP10-COMMON-FREESTANDING-LIBC-20261201-V3.MD.
 The PCjs ASH correction is published in theseus-chimaira/pcjs master
 (50b2c469a, including fix 7983cce); upstream is unchanged.
+
+## Default all-backend compiler sweep
+
+Testkit 314ae924 makes all registered backends the default for run-tests.sh.
+Explicit --emulator simh or another backend restricts execution.
+p10run itself still defaults to SIMH. The dispatcher traverses seven
+backends sequentially, with the selected worker count per backend.
+Only semantic cells repeat on alternate backends; codegen, negative
+and diagnostic cells run once. KL10 and KX10 remain excluded.
+Output and restart domains are unchanged. Exact failure-cell replay
+requires an explicit single backend. Narrow existing SIMH-specific
+regressions now select SIMH explicitly.
+
+The full dry-run selection contains 251110 cells: SIMH 138201,
+AAP 13808, PCjs 19771, PDP10-JS 19837, KLH10 19831, KLH10-ITS 19831,
+TS10 19831. All 10 native GCC O2 smoke cells and all 10 native KCC
+optimized smoke cells passed across the registered CPU/backend pairs.
+GCC restart skipped all 10 completed cells in their separate domains.
+Dispatch and exact-replay regressions and all ownership/inventory
+audits passed. No full-matrix execution is claimed.
+
+Evidence: HOME/tmp/p10-default-all-v1.iZTOI1fD.
