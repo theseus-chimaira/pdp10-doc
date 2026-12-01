@@ -800,3 +800,56 @@ D identifier ranges, reversible external ASCII names, and extended
 internal/macro storage without increasing all symbol records. Do not
 truncate encoded names or use hash identity. KIR/KPCODE and linker
 namespaces must be checked before declaring this complete.
+
+## v66t: UCN identifiers and complete registered shared C99 replay
+
+KCC 999fc1f; pdp10-testkit 30f8aff1. The registered v8 shared C99 matrix is
+1628/1628 passing for KCC (74 sources, 22 profiles); this is not a
+claim of complete ISO C99 conformance. The new identifier fixtures pass
+132/132, including the original UCN identifier fixture. Raw UCN spelling
+is retained in preprocessing tokens, with canonical identity based on
+C99 Annex D ranges and lowercase BMP escape keys. Equivalent short and
+long UCN spellings identify the same symbol. Sparse interning preserves
+63-character internal identifiers without increasing ordinary symbol
+records. External keys use reversible ASCII encoding within the
+63-byte assembler name limit; longer external keys are diagnosed. The
+C99 minimum of 31 significant external characters counted by escaped
+spelling is supported. GCC interoperability for UCN external names is
+not established. Internal module-local aliases remain distinct between
+objects. Function-name literals use the execution character mapping.
+
+Private KIRL/KIRM versions are now 13/14; KPCODED is 29. Older ASCII
+streams remain readable, while falsely downgraded UCN streams are
+rejected. All compiler phases must be upgraded together for UCN use.
+There is no C-SIX or DOBJ format change and no default ABI change.
+
+Evidence: PDP10-C99-KCC-REPLAY-20261201-v66t.tsv (1628 passes),
+PDP10-C99-UCN-IDENTIFIERS-20261201-v66t.tsv (KCC 132/132, GCC 132/220),
+PDP10-C99-UCN-LINKAGE-20261201-v1.tsv (KCC cross 22/22, hosted split
+24/24; GCC cross 0/44). GCC's original identifier fixture has 44 compile
+failures; the new identity fixture has 44 compiler ICEs after diagnostics.
+All shared negative identifier cases pass both compilers. GCC sources
+were not modified. The complete GCC shared matrix was not replayed.
+KCC guard 1630/1630, policy 282/282, negative controls 673/673,
+phase comparison 130/130, downgraded stream rejection 2/2; C-SIX source
+conversion and compilation pass. The matching-source noreturn gate
+passes 144 declaration/linkage controls, 16 full split executions and
+two older-version rejection controls.
+
+Native image+BSS words: KCC/KCPP 37228, KPARSE 65220, KGEN 61278,
+KOPT 30090. All five DXRs validate structurally. KPARSE has only 316
+words of nominal address-space headroom, not demonstrated runtime
+capacity. Native execution, peak memory and self-hosting remain
+unverified; size reduction remains deferred by project decision.
+
+Host installation: all 73 staged entries verified; only bin/kcc replaced.
+Installed SHA256 5d6a15bb8d5360a504d9e44c237ed8d41d9f20a3768c09de7ad3e431c876bf4b.
+Installed focused replay 132/132 and cross-unit linkage 22/22 pass.
+Rollback backup and installation logs: /home/theseus/tmp/kcc-install-v66t-20261201-v1.8ZIhgP.
+Native guest phases were not installed.
+
+Remaining work: broader freestanding conformance audit (including
+restrict compatibility, standard pragmas, headers and translation-limit
+boundaries), complete compiler matrix replay, classification of remaining
+unsupported portable tests and historical oracle cleanup. Native memory
+optimization and guest execution remain separate work.

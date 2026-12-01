@@ -72,3 +72,14 @@ LITERALS MAP REPRESENTABLE SCALARS DIRECTLY TO THE SELECTED 7/9-BIT
 BYTE, OTHERWISE TO '?'; WIDE LITERALS RETAIN THE SCALAR. IDENTICAL
 KPT AND ASSEMBLY VERIFIED ACROSS ASCII, PACKED ASCII7 AND C-SIX.
 NO NEW CHARACTER WIDTH OR STORAGE FORMAT. UCN IDENTIFIERS STILL OPEN.
+
+### v66t UCN identifier transport
+
+UCN source spellings are ASCII and survive the existing C-SIX conversion
+without changing its format. The preprocessor preserves token spelling;
+canonical identifier keys are used for symbol identity, with sparse
+long-internal-name storage and reversible external assembler keys.
+KIRL/KIRM 13/14 and KPCODED29 transport the new representation. Older
+ASCII streams remain readable; incompatible downgraded UCN streams are
+rejected. Use a matching set of compiler phases. Hosted split-phase and
+C-SIX source checks pass; native guest execution has not been demonstrated.
