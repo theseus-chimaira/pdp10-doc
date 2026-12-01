@@ -409,3 +409,57 @@ Evidence: $HOME/tmp/kcc-inline-v66m-20261201-v1.q3jnnw.
 No shared installation or full matrix sweep claim. Next language work:
 UCN, then remaining translation limits, header/pragma and declaration
 constraint verification. Separate stale-test purge remains open.
+
+## Shared KCC/GCC C99 conformance gate (2026-12-01)
+
+Testkit 97e64a1a. All new C99 language increments must have shared ISO
+positive/negative fixtures with both compiler matrices enabled, plus
+compiler-specific regression oracles when needed. The initial gate
+contains 43 sources in 25 categories, 30 newly written and 13 reused.
+Strict KCC -Pc99 and GCC -std=iso9899:1999 -pedantic-errors
+-ffreestanding; compiler-installed mandatory headers, without testkit
+substitute headers. KCC-specific numeric model and pragma diagnostics
+remain in their existing regressions, separate from portable fixtures.
+Existing historical evidence is unchanged. The inventory rejects an
+inactive valid profile in the versioned shared manifest and requires
+the registered real multi-unit linker/runner. 11 CPU/architecture
+combinations, two KCC optimization modes and four GCC modes:
+22 + 44 = 66 cells per source. Invalid PDP-6 generic-PDP-10 profiles
+are not activated. 700 KCC and 1772 GCC newly active cells; active KCC
+matrix now 44476. 30 new sources include selected translation limits,
+not every minimum in ISO 5.2.4.1.
+
+Focused replay: KCC 726/946 pass, 154 compile failures and 66
+unexpected acceptances. GCC 1265/1892 pass, 264 compile failures,
+264 unexpected acceptances, 44 ICEs, 11 link failures and 44 raw
+run_fail cells. Those 44 are DAS duplicate symbol failures before
+execution: long distinct internal names are truncated to the same
+assembler name. Total 1991/2838 pass, 847 fail, no incomplete cells.
+Separate-unit links: KCC 22/22, GCC 0/44 (duplicate global shared).
+KCC positive and specific missing/duplicate provider linker checks pass.
+GCC pragma ICE independently reduced to duplicated macro expansion
+of _Pragma. All new portable positive/negative source fixtures were
+also checked with an independent modern host C99 compiler. Generic
+negative matrix results assert rejection, not the exact diagnostic.
+
+KCC defects revealed by strict mode include address-of-array in VLA
+fixtures, trigraph handling, UCN identifier and narrow literal support,
+minimum internal identifier length, macro argument count, conditional
+nesting and rejection of variable-length compound literals, non-pointer
+restrict and empty inline tag declarations. GCC defects/gaps include
+pragma ICE, ISO inline linkage and constraints, strict VLAs and [*],
+missing stdint.h, integer-limit preprocessor evaluation, UCN identifiers
+and Boolean bitfield constraints. Preserve failures, prioritize the DAS
+collision and compiler ICE/semantic bugs; do not lower C99 expectations
+or inject fake headers to produce green cells.
+
+KCC source revision eb4fd62; private hosted compiler SHA256
+4cc8bacb22f5ea41e056509ba640261e461c01dcd8da81f45844f47feaec9e31.
+Installed GCC driver SHA256
+ dfd4f59b9fefef9013b28eae3e6fa1b1ad3603b3fa075a01c83a285dd9104d87;
+cc1 SHA256 f6c6e45aa6c4dfb4bed45649b812626b2dafaba45d6bcb70e186f454d2753513.
+Exact observations in pdp10-testkit/manifests/PDP10-C99-DUAL-*-20261201-v1.tsv;
+raw evidence $HOME/tmp/c99-dual-compiler-20261201-v1.wPCEM0.
+Inventory and script ownership pass. Neither compiler nor DAS sources
+modified. No full matrix replay, native execution or shared installation
+claim. Continue with compiler/assembler correctness before size work.
