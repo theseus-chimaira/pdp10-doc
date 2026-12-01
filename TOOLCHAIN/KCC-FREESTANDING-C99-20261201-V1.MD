@@ -762,3 +762,41 @@ installation evidence /home/theseus/tmp/kcc-install-v66r-20261201-v1.T8TWGv. Raw
 $HOME/tmp/kcc-limits-v66r-20261201-v1.3UsDVu. Next UCN identifiers and
 narrow literals, then broader conformance; full matrix and historical
 oracle cleanup remain open.
+
+## v66s UCN literal conversion
+
+KCC fb0641e, testkit 9774f4af. Share the UCN decoder between C lexer and
+preprocessor character expressions. Validate four/eight hexadecimal
+digits, forbidden basic characters, surrogates and scalar range.
+Narrow execution characters use direct code-point values within the
+configured target byte mask, otherwise the nonzero replacement '?'.
+Wide characters retain their code points. The existing nine-bit ABI
+and legacy seven-bit mode are unchanged. No new 6/16/18-bit char mode;
+C-SIX storage and source decoding unchanged. The literal regression
+round-trips through actual CSIX and has identical token streams and
+assembly for ASCII, packed ASCII7 and C-SIX.
+
+Five new shared fixtures and one KCC execution-mapping fixture;
+focused KCC 176/176, GCC 264/308 (44 policy failures, out-of-range
+UCN warned but accepted; a diagnostic is present, so not by itself
+proof of ISO nonconformance). Exact result ledgers
+PDP10-C99-UCN-LITERALS-20261201-v66s.tsv and
+PDP10-C99-KCC-REPLAY-20261201-v66s.tsv. Shared manifest v7 70 sources,
+4620 cells. Full shared KCC 1518/1540; only 22 UCN identifier compile
+failures. Guard 1498/1498; policy 282/282 with 673 rejected controls;
+phase identity 124/124, linkage suites 24/24 each, constraint 180/180,
+limit 40/40, literal diagnostics and width mapping 40/40. Merged
+inventory and ownership clean. Native image+BSS KCC/KCPP 36201 (+111),
+KPARSE 64140 (+48), KGEN 61260, KOPT 30016; BSS unchanged. All five
+DXRs validate. Native execution and peak RAM unverified.
+73 staged entries verified, only bin/kcc replaced; backup /home/theseus/tmp/kcc-install-v66s-20261201-v1.uDXGtk.
+Installed binary SHA256 321cb26d83b6a8b79b574873ba21d2b690bd58e73457e1c9e91f0aa461a86214.
+
+Remaining UCN identifiers: C99 5.2.4.1 counts an internal or macro UCN
+as one character (63 minimum), but external names as six or ten
+characters (31 minimum). Preserve original spelling for preprocessing
+stringization and canonical scalar sequence for identity. Require Annex
+D identifier ranges, reversible external ASCII names, and extended
+internal/macro storage without increasing all symbol records. Do not
+truncate encoded names or use hash identity. KIR/KPCODE and linker
+namespaces must be checked before declaring this complete.
