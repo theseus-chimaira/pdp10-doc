@@ -704,3 +704,61 @@ obsolete computed-goto implementation TODOs; explicit GNU extended
 assembly exclusion remains. Prioritize macro argument count and
 conditional nesting, then UCN and wider C99 verification.
 Evidence and backup: /home/theseus/tmp/kcc-das-install-v66q-20261201-v1.MFvl6L.
+
+## v66r translation limits and complete call vectors
+
+KCC 9a8f4e8, testkit cac48d4b. C99's 127 macro parameters and 63 nested
+conditional groups now pass. The previous MAXMARG=40 check admitted
+only 39 parameter slots; MAXIFLEVEL=50 admitted 48 groups. MAXMARG=127
+uses the existing signed 8-bit macro count. Variadic macros use one
+slot for __VA_ARGS__, leaving 126 named parameters. Encode substitution
+indices as 1..127 instead of adding ASCII '0'. The old 8-bit formal-name
+prefix length could wrap with many or long parameter names. Store a
+NUL-terminated formal-name prefix, compute its length before expansion,
+and retain the existing 16-bit body length with an explicit 65535-byte
+bound. No persistent symbol-size increase or external stream change.
+Expansion argument descriptors allocate exactly the required number;
+object-like macros allocate none. Release the array before final rescan.
+Formal-name table is transient; allocation failure is fatal, not a
+partially defined macro. Conditional arrays have 64 slots including
+sentinel, with fatal overflow rather than corrupting parent state.
+
+The original combined argument test first compiled but failed execution:
+KGEN's recursive gccabi_collect_args silently dropped the suffix after
+64 arguments. Count the complete left-linked list iteratively, then
+fill a bounded source-order prefix. Bounded memcpy/tail-call clients
+receive the true count; complete ABI clients use four local pointer
+slots with an exact heap vector for larger calls. Release vectors on
+both normal completion and direct-path rejection. The existing mixed-
+width ABI fallback's 256-word block bound is unchanged. No optimization
+policy changes. C-SIX source gate passes; no representation change.
+
+Five focused shared fixtures 330/330, KCC 110/GCC 220. The original
+argument and nesting tests recover 44 KCC cells. Three additional
+fixtures exercise a long formal-name prefix, last-parameter stringize
+and paste, redefinition, variadic and nested expansion, 65/127-argument
+calls, indirect/nested/mixed-width calls, and skipped conditional groups
+at the limit. Shared manifest v6 has 65 sources/4290 cells; older
+versions unchanged. Exact ledgers PDP10-C99-LIMITS-20261201-v66r.tsv
+and PDP10-C99-KCC-REPLAY-20261201-v66r.tsv. Final shared KCC replay
+1386/1430, only 44 compile_fail (UCN identifier/narrow literal, 22 each).
+No ICE, runtime failure or unexpected success. Pre-final guard
+1322/1322 before the allocation-error-path-only change; final policy
+282/282, 60 contracts and 673 rejected controls. Final phase identity
+118/118, inline and identifier multi-unit 24/24 each, exact constraints
+180/180, new overflow diagnostics cross 20/20 and hosted integrated/
+KCPP 40/40. The first phase diagnostic harness erroneously expected
+parser rejection instead of KCPP rejection; corrected and clean full
+phase replay passed. Merged inventory and ownership audits zero errors.
+GCC implementation untouched; concurrent matrix registrations preserved.
+
+Native image+BSS KCC/KCPP 35983 -> 36090 (+107; image +65, BSS +42),
+KPARSE 64092, KGEN 61210 -> 61260 (+50), KOPT 30016. All five DXRs
+validate. Actual native execution and peak memory remain unverified.
+73 staged entries byte-verified, only bin/kcc replaced in shared prefix.
+Installed binary SHA256 b8cb34860982d8b9ad59fb4d79a762c2007bd76e19e2d12e99cce4ff9d0aa28c.
+Installed focused KCC 110/110, overflow diagnostics 20/20. Backup and
+installation evidence /home/theseus/tmp/kcc-install-v66r-20261201-v1.T8TWGv. Raw candidate evidence
+$HOME/tmp/kcc-limits-v66r-20261201-v1.3UsDVu. Next UCN identifiers and
+narrow literals, then broader conformance; full matrix and historical
+oracle cleanup remain open.
