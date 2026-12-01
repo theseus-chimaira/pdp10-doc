@@ -1,0 +1,8 @@
+
+# Additional generated build/test output (v1)
+/build/
+__pycache__/
+*.pyc
+*.tmp
+*.swp
+*~
