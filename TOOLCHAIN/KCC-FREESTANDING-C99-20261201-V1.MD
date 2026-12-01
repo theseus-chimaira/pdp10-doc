@@ -228,3 +228,55 @@ No full matrix, shared installation or native peak RAM claim.
 Next implementation: _Pragma, then qualified/static array parameters.
 The separate original-oracle retirement and stale-test purge remain
 uncommitted; preserve the active GCC worktree.
+
+## v66k _Pragma and shared pragma processing
+
+KCC e4c882f, testkit abfeef0e. C99 6.10.9 _Pragma is handled at the
+final macro-rescan/cooked-token boundary, not during argument prescan.
+This preserves stringization and lets discarded arguments disappear
+without executing their pragmas, while duplicated arguments execute
+in their final positions. Macro-generated operand parentheses and
+strings, pasted operator names, wide strings and ordinary direct
+invocations are supported. Destringize only escaped quote/backslash;
+retain all other escapes for retokenization by the existing PP lexer.
+The resulting tokens are dispatched exactly as pragma contents, not
+as nested preprocessing directives. Conditional skipped groups do not
+execute the operator. Explicit C89 mode leaves the identifier alone.
+Do not treat _Pragma within preprocessing directives as an additional
+nested directive mechanism. No KPT/KIR/KPCODE record change.
+
+The shared pragma dispatcher exposed older defects: include-once
+state was cleared after leading headers had already been consumed;
+move reset into ppinit. Match complete pragma names, not prefixes;
+bound legacy title parsing and reject an empty request_library title.
+Text preprocessing has no assembler output stream, so preserve a valid
+request_library directive instead of crashing. Message diagnostics
+use outmsgs, separate from normal preprocessed output. Retain a
+separating space when removing an operator from text output so adjacent
+punctuators cannot become a different token. The existing include-once
+cache size/name-key policy remains unchanged. This increment does not
+implement new STDC floating-environment or contraction behavior, or
+new transport of legacy compiler-control pragmas through split phases.
+Those are distinct remaining scope items, not evidence that the full
+C99 conformance target has been met.
+
+Verification: 22 strict runtime and 22 invalid-operand matrix cells
+added. Final preprocessor/header guard 316/316; optimization policy
+282/282, 60 contracts and 673 rejected controls; phase gate 90/90.
+Registered text test checks macro side effects, deferred stringization,
+unknown names, ordinary and operator include-once, text round trip,
+C89 and 12 malformed-input cases. Direct and macro-generated once
+also passed an independent integrated versus KCPP/KCC1 assembly
+identity check. Inventory and script ownership zero issues. Existing
+matrix rows byte-identical; active KCC cells 43578 -> 43622. GCC untouched.
+
+Native image+BSS words: KCC/KCPP 35895 (+273 each); KPARSE 63086,
+KGEN 60764, KOPT 29881 unchanged. No BSS increase. All five native
+DXRs validate, 15 existing warnings unchanged. Staged 73-file
+installation identical to tested private prefix. Hosted compiler
+SHA256 670229689f8a40cc5ddb4802f161283087ba5f69512888c875d321fe1cb267d5.
+Evidence: $HOME/tmp/kcc-pragma-v66k-20261201-v1.CQvCAz.
+No full matrix, shared installation or native peak RAM claim.
+Next: qualified/static array parameters and prototype [*]. Then ISO
+inline linkage, UCN and translation-limit verification. Separate
+stale-test purge and original-oracle retirement remain uncommitted.
