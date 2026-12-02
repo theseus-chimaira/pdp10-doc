@@ -431,3 +431,109 @@ Candidate calibration: HOME/tmp/p10run-backend-regression-v1.psp2rdeo
 Candidate arithmetic: HOME/tmp/p10run-backend-regression-v1.s1kgxd2q
 Installed adapter SHA256:
 f642bc35517d5a8055a5a44bee7234976b902af006de8df78432ea1cd7a84582
+
+## Paired Type 161C interleaving and relocation timing
+
+DEC F-67 (162,161C), April 1966, printed p. 3-1 (PDF
+page 24, one-based) and figure 3-2 (PDF page 75) specify
+the interleave switch: substitute MA21 for MA35 in CMA,
+and MA35 for MA21 in module selection. Thus two adjacent
+16K modules alternate on consecutive logical addresses.
+Table 1-1's introduction (printed p. 1-5, PDF page 12)
+specifies 100 ns extra for relocated core accesses and
+no relocation of fast-memory addresses.
+https://bitsavers.trailing-edge.com/pdf/dec/pdp6/F-67_162_161C_Apr66.pdf
+
+Membus has one byte of configuration, one bit for each
+adjacent pair (eight pairs total). interleavemem(bus, mask)
+must be called before loading/running the processor; a
+selected pair requires two distinct 16K modules. Invalid
+masks or incomplete pairs are rejected without changing
+the configuration. Reattaching a module clears the
+associated pair bit. The core-address helper swaps bits
+14 and 0 in the host's numeric address (DEC MA21/35)
+when its pair is enabled. Both module selection and
+the local word offset use the transformed address.
+The CPU memory bus, bank-wait lookup and direct
+getmemref loader/examiner all use that same mapping.
+Fast-memory addressing takes precedence and is unchanged.
+
+The native API supports independently configured pairs.
+For compiler measurements, the batch adapter exposes
+all pairs or no pairs:
+
+    export P10_AAP_INTERLEAVE_V1=1
+    export P10PERF_AAP_V2=1
+
+Unset P10_AAP_INTERLEAVE_V1 or use 0 for the existing
+non-interleaved configuration; 1 enables all eight
+pairs. Other values fail instead of silently choosing a
+configuration. The build hashes a separate configuration
+tag for the interleaved profile model ID. p10perf compare
+rejects profiles from different memory configurations;
+compare opt/noopt within each configuration separately.
+The normal interactive emulator has no new configuration
+command; the core API and batch option provide the required
+compiler-test configurations.
+
+After successful relocation, the existing MC RQ 1 pulse
+uses a 150 tick initial delay rather than 50. Bank wait
+is evaluated at the delayed request time, so relocation
+can overlap an outstanding core cycle without extending
+it. The existing relocation-inhibit flag governs the
+extra delay. The second read-write call does not relocate
+again. No additional event types, polling or storage
+allocation. Native delta +59/-18 in three files; the
+bus adds one configuration byte (host structure padding
+may increase its allocated size). Guest RAM is unchanged.
+
+The direct memory regression checks every logical address
+of a 32K interleaved pair against its expected physical
+bank and offset, invalid/missing pair masks, fast AC
+mapping, ordinary and relocated reads/writes/read-write
+requests, same-module waiting, alternating-module
+accesses, and relocation followed by interleaving.
+Uncontended relocated core service is 2850/850/3115 ticks
+(read/write/read-write total), and a relocated same-bank
+read pair remains 4700 ticks apart. Fast memory stays at
+380/420/645. No new memory timing approximation is introduced.
+
+All 364 instruction-reference probes and all three
+profiler suites pass with their existing non-interleaved
+baselines. The extended aggregate profiler regression
+also runs the same loop twice with interleaving enabled,
+checks identical image and opcode counts, checks the
+interleaved BLT result, verifies invalid configuration
+rejection, and requires cross-model comparisons to fail.
+The small loop costs 40700 ticks without interleaving
+and 39749 with it (2.34 percent less). All 82 installed
+backend checks and the standard headless build pass.
+Only the batch executable was installed.
+
+KCC base PDP-6 wide-arithmetic test, same compiler and
+source, both modes pass in both configurations:
+
+| Configuration | Noopt ticks | Opt ticks | Reduction |
+| --- | ---: | ---: | ---: |
+| Non-interleaved | 30007014 | 28651801 | 4.5163% |
+| Interleaved | 27292083 | 26489221 | 2.9417% |
+
+Instruction intervals (4362/4105) and memory request
+counts are identical between configurations. The changed
+relative optimization benefit is due to the modeled
+bank-wait differences. These are logical timing costs,
+not independently verified physical elapsed times.
+
+Evidence: HOME/tmp/aap-interleave-relocation-v1.yo6jdNTB
+Candidate reference: reference-v1.log
+Candidate profiler: HOME/tmp/p10run-backend-regression-v1._u9dk1ly
+Installed profiler: HOME/tmp/p10run-backend-regression-v1.gbmlfaua
+Installed compatibility: HOME/tmp/p10run-backend-regression-v1.lposev2s
+Installed adapter SHA256:
+06d1ee29067a56bd5a3c9b002fc3d88108c4b1ad394e46cb8c76eff37fcf8ab6
+
+Scope remains deterministic single-processor compiler
+tests. Shared-module arbitration, DMA and peripheral
+timing are not calibrated. Exact core restoration and
+the independent 3--5 percent workload accuracy target
+remain open. No full semantic sweep.
