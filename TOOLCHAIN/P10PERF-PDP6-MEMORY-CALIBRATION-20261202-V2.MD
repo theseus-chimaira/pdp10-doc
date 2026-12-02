@@ -374,3 +374,60 @@ HEAD: +84/-33 lines in three files, including scheduler clock,
 queue correction, access service times, and bank availability.
 Next: validate the write-restart tail and ACK paths against the
 schematics, then calibrate CPU instruction pulse durations.
+
+## Address acknowledgement and write-restart refinement
+
+DEC F-67 (162,161C), April 1966, figure 2-8 (printed p. 6-17,
+PDF page 65), figure 3-5 (p. 6-43, PDF page 78) and figure
+3-8 (p. 6-49, PDF page 81) were inspected. Type 162 FMC T0
+sends ACK, FMC T1 sends the read restart, and the write-only
+processor restart follows ACK by a nominal 70 ns plus bus
+delay. Type 161C CMC T1 sends ACK for both read and write.
+The APR previously folded all the write response overhead
+into ACK, and used a provisional 200 tick ACK for reads.
+
+Separate the 70 tick processor write-restart delay using
+the existing mc_wr_rs pulse. Retain the table 1-1 service
+totals and existing 50 tick request and return pulses.
+The resulting ACK delays after MC RQ 1 are 250 ticks (162)
+and 580 ticks (161C), for either read or write. The
+read-restart delays remain 280 and 2650 ticks. Thus the
+nominal fast read ACK/restart gap is 30 ticks; the core
+gap is 2070 ticks. These ACK delays are a decomposition of
+the existing calibrated service totals, not independently
+measured bus propagation times. The 10-ft bus and remaining
+interface delay are still lumped into the service estimate.
+The common processor ACK handler also uses the 70 tick
+delay on its non-existent-memory write response path.
+
+Figure 3-5 confirms both write-only and read-pause-write
+operations wait at CMC T5 until a write restart is received.
+The core module now extends its ready deadline for either
+form, not only read-write. Figure 3-8 shows 1900 ns of
+explicit delay modules from CMC T6 through T11
+(200+200+1000+400+100), plus propagation. Retain the
+provisional conservative 2215 tick tail (4700-2485) rather
+than equate the delay-module sum to restart-to-availability
+time. Exact propagation and restoration are still open.
+
+Native diff: +18/-13 lines in apr.c and mem.c, no new
+pulse types, storage fields or host waiting. The direct
+memory regression now observes ACK and both restart pulses,
+asserts their separation and all prior service timings,
+and delays the pending write-only restart to exercise the
+new deadline extension. Delayed write-only and read-write
+cases both pass. All 364 instruction-reference probes
+(including the expanded arithmetic samples), three profiler
+suites, 82 installed backend compatibility checks, and
+headless build pass. The KCC base PDP-6 wide-arithmetic
+pair retains its previous 30007014 / 28651801 tick
+comparison (-4.5163 percent). The batch backend is installed;
+no full semantic sweep.
+
+Evidence: HOME/tmp/aap-memory-final-v1.gyZ5FqNN
+Installed backend checks: HOME/tmp/p10run-backend-regression-v1.hbc50w7s
+Candidate profiler: HOME/tmp/p10run-backend-regression-v1.shbpfw9k
+Candidate calibration: HOME/tmp/p10run-backend-regression-v1.psp2rdeo
+Candidate arithmetic: HOME/tmp/p10run-backend-regression-v1.s1kgxd2q
+Installed adapter SHA256:
+f642bc35517d5a8055a5a44bee7234976b902af006de8df78432ea1cd7a84582

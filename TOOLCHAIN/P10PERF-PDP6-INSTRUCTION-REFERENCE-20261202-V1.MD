@@ -150,3 +150,50 @@ Evidence: HOME/tmp/aap-instruction-reference-v1.COJI8ykm,
 final-expanded-v1.log and host-bench-v1.json.
 All 132 reference probes and script ownership audit pass.
 No production emulator changes or full sweep in this stage.
+
+## Expanded arithmetic operand distributions
+
+The reference suite now runs 364 probes. The preceding
+132 retain their exact timing baselines. Added:
+
+- 32 positive double-word dividends, each tested with
+  positive and negative divisors using DIV, for 64 probes.
+  Construct the dividend from a known nontrivial quotient,
+  divisor and remainder, then split it at bit 35. Both
+  result words are independently checked.
+- 26 pairs of exact FAD/FSB operands with exponent
+  alignment distances 1--26 bits; 26 exact FMP products
+  and corresponding FDV quotients with short normalized
+  fractions, for 104 probes.
+- 32 FMP and 32 FDV cases using positive full-precision
+  27-bit normalized fractions, with an independent
+  54-bit integer multiplication/division oracle for the
+  unrounded positive result, for 64 probes.
+
+All run with instruction and data in Type 162 fast memory.
+All semantic and exact aggregate cost assertions pass.
+
+| Sample | Count | Total ticks | Mean ticks |
+| --- | ---: | ---: | ---: |
+| DIV, positive divisor | 32 | 651342 | 20354.44 |
+| DIV, negative divisor | 32 | 720377 | 22511.78 |
+| FAD, exponent alignment | 26 | 141427 | 5439.50 |
+| FSB, exponent alignment | 26 | 172731 | 6643.50 |
+| FMP, exact short fractions | 26 | 259262 | 9971.62 |
+| FDV, exact quotient | 26 | 415497 | 15980.65 |
+| FMP, full precision | 32 | 474834 | 14838.56 |
+| FDV, full precision | 32 | 643794 | 20118.56 |
+
+The full DIV sample is more informative than the original
+uniform single-word IDIV sample, which often has a very
+small quotient. The floating-point results demonstrate
+large operand-dependent variation around DEC's published
+class figures. They do not prove that the historical
+means correspond to any particular distribution. No new
+arithmetic delay was introduced merely to fit those figures.
+The 3--5 percent physical workload accuracy target remains
+unverified. Further calibration needs exact reference
+workloads or circuit-level validation of omitted propagation.
+
+Evidence: HOME/tmp/aap-memory-final-v1.gyZ5FqNN,
+final-reference-v1.log. Registry/ownership audit passes.
