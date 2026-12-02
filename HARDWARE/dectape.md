@@ -164,41 +164,73 @@ The timing figures above characterize the **current AAP implementation**.
 They must not be presented as separately measured historical hardware
 performance or as measured DAIMOS filesystem throughput.
 
-## AAP work remaining: independent Type-555 transport motion
+## 2026-12-02: AAP independent Type-555 transport motion v1
 
-The Type-551 shares one Type-136 data-transfer path: only one selected
-transport can read/write data through that controller at a time. Independent
-transport movement should permit other units to position their tapes while
-the selected unit transfers data. **AAP does not yet emulate this**:
-`pdp6/emu/dt.c` explicitly notes `TODO: currently only selected drive will
-move, this is wrong`, and `dtcycle()` calls `dxmove(dt->seldx)` only.
+The Type-551 has one Type-136 data-transfer path. The selected transport
+alone supplies its timing/mark/data tracks to the controller; unselected
+transports can retain motion. This is physical positioning, not autonomous
+block-number recognition by each drive. References:
 
-Required work, before treating simultaneous seeking as available in DAIMOS:
+- DEC H-555, December 1964, pp. 1-4--1-5 and 2-2--2-4. Figure 2
+  specifies relay command acceptance delays; the GO and direction relays
+  latch, and deselection retains the last motion command.
+  https://bitsavers.trailing-edge.com/pdf/dec/dectape/555/H-555_555dectapeDrive_Dec64.pdf
+- DEC H-551, pp. 2-9, 2-11, 3-1--3-3. Selection connects the heads and
+  motion command lines. The command register's GO and REV bits control
+  the selected transport. Delay code 1 is 35 ms for reselection of a
+  moving tape, code 2 is 225 ms for reversal, and code 3 is 300 ms for
+  startup. The scan's Chapter 5 programming section is not supplied.
+  https://bitsavers.trailing-edge.com/pdf/dec/dectape/551/H-551_551dectapeCtlr.pdf
 
-1. Verify original Type-551/555 selection, motor-control, start/stop and
-   reversal semantics against hardware documentation. In particular, confirm
-   how software commands an unselected transport to continue moving.
-2. Keep motion state and relevant acceleration/reversal delays separately
-   for each `Dx555`, instead of treating global `Dt551` fields `ut_go`,
-   `ut_rev`, `ut_time` and `delay` as independent-drive state. The existing
-   `Dx555.motion` field can be reused where its semantics permit.
-3. Advance every running transport on the periodic tape tick, independently
-   of which unit is selected. A deselection must not implicitly freeze a
-   transport that hardware would leave running.
-4. Preserve a single controller mark decoder, checksum/data buffers and
-   Type-136 transfer path. On selection changes reacquire mark-track timing
-   without resetting or changing unrelated transports' positions.
-5. Extend regression coverage in `daimos-testkit`: concurrent transfer on
-   unit 1 with other units seeking; independently stop/reverse a different
-   unit; switch to a moving unit and verify block numbers and data; verify
-   existing DECtape boot and TSFS paths.
+AAP's `newemu/ut.c` provides the reference for local motion state and
+servicing all transports. The legacy `emu/dt.c` now advances every
+mounted moving Type-555 on each existing tape service tick, with one
+shared controller decoder and unchanged Type-136 peripheral slot 4.
+Each `Dx555.motion` is authoritative (-1 reverse, 0 stop, +1 forward).
+One integer per drive retains a pending nominal start/reversal hold.
+Controller UT START delay no longer freezes an already moving transport
+or any unrelated drive. Delay codes use 0/1050/6750/9000 nominal
+30,000-line/s service ticks, replacing 0/600/4800/9000.
 
-Preliminary scope: a moderate change, tentatively 150-300 implementation and
-test lines, **not an established estimate**. The historical command semantics
-are the main uncertainty. Do not implement concurrent tape motion by merely
-replacing `dxmove(dt->seldx)` with a loop: that would leave global start/stop
-and direction behavior incorrect. No emulator change was made as part of
-this documentation.
+CONO motion levels are applied to the previous selection before switching,
+and to the new selection afterward, following newemu's command ordering.
+To leave a tape moving in its original direction, issue GO with that
+direction and all unit-select bits clear, then select and command the
+other unit. This avoids applying an opposing command to the old selection.
+The exact simultaneous select/motion relay propagation is not calibrated.
+The controller reacquires mark timing on reselection; no second data path
+or decoder is introduced.
+
+The existing 18-line reversal coast and raw-image end behavior are
+retained as approximations. A transport's pending delay follows it across
+deselection. I/O RESET stops all modeled transports and clears their
+pending holds; unmount also stops the affected drive. H-555 documents a
+separate ALL STOP input, but the precise Type-551 wiring and processor-stop
+behavior have not been independently established; reset-all is a
+conservative emulator policy, not a verified circuit-level ALL STOP model.
+Relay acceptance delays, mechanical acceleration/braking, unselected
+tape run-off, and the task scheduler's absolute physical timing remain
+outside this change. No CPU scheduler or guest OS change.
+
+Standalone verification is in `pdp10-testkit`, without DAIMOS:
+
+    ./run-misc-tests.sh run-id aap-dectape-motion-v1
+
+The registered test builds the actual Type-551/555 and Type-136 sources,
+generates three disposable raw tapes from a patterned SIMH halfword
+image, and verifies 128 exact 36-bit words from one tape while two
+others advance at equal rates in opposite directions. It also checks
+reverse block number 014 after background positioning, stop isolation,
+reselection during the controller delay, pending startup across
+deselection, local reversal and reset/unmount. All three raw images remain
+byte-identical. The original controller fails the first background
+motion assertion; the corrected controller passes. Existing test_dt,
+test_dc and test_pclk pass; the headless build is warning-clean with
+-Werror. The testkit inventory and ownership audits pass.
+
+This establishes standalone concurrent positioning, not a DAIMOS
+parallel-I/O scheduler or complete physical timing verification. No
+DAIMOS boot, filesystem or performance result is claimed.
 
 ## Paper-tape bootstrap comparison
 
