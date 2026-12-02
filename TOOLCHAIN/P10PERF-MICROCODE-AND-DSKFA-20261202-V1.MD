@@ -70,9 +70,12 @@ The MUL diagnostic uses an explicit initialized multiplier
 sequence rather than an arbitrary integer multiply.
 
 CACHE begins at 035000 and CODE at 035104. The listing sets the
-end of the generated loop to CACHE+2000 decimal with cache
-allowed, CACHE+512 decimal with cache inhibited. Thus 1932 or
-444 words are available for the repeated groups before AOJA.
+end of the generated loop to CACHE+512 decimal with cache
+allowed, CACHE+2000 decimal with cache inhibited. Thus 444 or
+1932 words are available for the repeated groups before AOJA.
+The earlier v1 extraction reversed these labels; use the v2
+extraction described in P10PERF-KS10-DSKFA-LOOPS-20261202-V1.MD
+for loop construction and measurement arithmetic.
 The extracted groups-per-loop values are computed from these
 boundaries and group lengths. The 54 listed operand/literal
 words are initial listing data, not a complete runtime snapshot.
