@@ -48,6 +48,12 @@ hardware floating modes or to all floating overflow/underflow cases.
 
 ## Open hardware and compiler-phase discrepancies
 
+2026-12-03 follow-up: P10PERF-PDP6-PRICE-FP166-20261203-V1.MD
+traces the FADR fraction state through the original DEC normalize-
+return flowchart, explaining the low-bit discrepancy without an
+AAP correction. The historical comparison below is retained;
+SIMH and compiler constant-folding compatibility remains open.
+
 The original SIMH PDP-6 reported `0544000000001` for the negative
 halfway `-134217728.0F + -1.0F`, while AAP reported `0543400000000`.
 The historical Stanford SAIL `10TO6.TED` explicitly specifies that

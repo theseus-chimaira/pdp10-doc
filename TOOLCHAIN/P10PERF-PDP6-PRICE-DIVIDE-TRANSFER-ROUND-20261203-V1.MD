@@ -59,6 +59,11 @@ a universal transfer timing formula.
 
 ## Floating rounding
 
+Subsequent investigation: P10PERF-PDP6-PRICE-FP166-20261203-V1.MD
+explains the disputed multiply/divide results using the original
+Type 166 flow and validates an independent price reference. The
+following records the earlier mathematical diagnostic.
+
 The integer rational oracle checks exactly representable inputs
 and nearest results, excluding exact half-ULP ties. Binary
 fraction extraction avoids host overflow. All 27456 ordinary
