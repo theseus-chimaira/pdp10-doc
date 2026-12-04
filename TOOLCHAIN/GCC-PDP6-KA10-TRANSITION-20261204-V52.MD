@@ -21,7 +21,7 @@ Both integer ABIs and optional freestanding archives are qualified.
 The IDIV discrepancy was corrected in v49; the historical DAS/KCC
 corpus mismatch and signed shift boundaries were closed in v50.
 The v51 repository consolidation is published; native KCC Gen2 is
-still open, not part of GCC processor integration acceptance.
+closed on the recovered 169/169 Gen2 report (v53).
 
 ## Focused remaining work before KA10
 
@@ -40,7 +40,7 @@ still open, not part of GCC processor integration acceptance.
    price domain. The strict exhaustive audit remains false; it is not
    a prerequisite for moving to KA10 within the supported scope.
 
-Optional: benchmark common libc against scalar routines and measure
+Required before KA10: benchmark common libc against scalar routines and measure
 BLT crossover in AAP logical ticks. Retain the current implementation
 if no meaningful improvement is demonstrated. Review code size first,
 then nominal execution cost. No new full PDP-6 compiler sweep.
@@ -52,11 +52,11 @@ then nominal execution cost. No new full PDP-6 compiler sweep.
   shapes as explicit fallbacks; broaden only when relevant to real
   compiler output. The dormant *adddi3 literal-pool templates at
   pdp10.md:3000 are guarded by 0 && !TARGET_71BIT; do not activate them.
-- Separate -mpdp6-float/-mka10-float placeholders, further floating
-  conversions, hosted stdio, UTF-9, huge/extended model, GCC 4.7
-  migration and generalized GCC/KCC comparison are separate tasks.
-- Native DAIMOS object ABI tags, guest console integration and Gen2
-  self-hosting remain independent of GCC KA10 cost work.
+- Native floating mode feasibility is assessed in v53; further floating
+  conversions, hosted stdio, UTF-9, huge/extended model and
+  generalized GCC/KCC comparison are separate tasks.
+- Native DAIMOS object ABI tags and guest console integration remain
+  independent of GCC KA10 cost work. Gen2 self-hosting is closed.
 - Full GCC/KCC cross-processor regression after all CPU integration
   stages, not before KA10 and not a repeat full PDP-6 sweep.
 

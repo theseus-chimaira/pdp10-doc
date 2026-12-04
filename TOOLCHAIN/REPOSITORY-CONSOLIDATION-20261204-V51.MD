@@ -49,9 +49,10 @@ historical recovery script has been freshly executed.
 
 No new full compiler sweep or production/native guest installation.
 The DAIMOS/KCC work is a coordinated source checkpoint, not a completed
-native self-hosting release. The second-generation gate remains open,
-as recorded in DAIMOS/PROJECT-STATE.MD; prior guest run identifiers
-are historical evidence. The installed v48/v49 GCC and subsequent
+native self-hosting release. The second-generation gate was incorrectly recorded as open at v51.
+The recovered Dec 3 report establishes 169/169 PASS; v53 verifies the
+six committed KCC C sources against the frozen Gen2 inputs. See
+DAIMOS/PROJECT-STATE.MD for the corrected status. The installed v48/v49 GCC and subsequent
 v50 emulator qualification remain separately scoped.
 
 All seven changed repositories were pushed normally without history
