@@ -10,7 +10,7 @@ primary optimization objective; modeled execution speed is second.
 | ID | Task | Status |
 | --- | --- | --- |
 | A | Signed SI DIV/MOD memory-divisor costing | CLOSED v55 |
-| B | Source-bound host DAS audit revalidation | OPEN |
+| B | Source-bound host DAS audit revalidation | CLOSED v56 |
 | C | Exceptional RTL cost fallbacks within supported shapes | OPEN |
 | D | Shared libc benchmark and optimization | OPEN |
 | E | BLT crossover in resident words and modeled ticks | OPEN |
@@ -82,9 +82,8 @@ this was changed to an explicitly signed minimum expression and the
 entire focused fixture rerun successfully. The original code-generation
 and cost behavior are preserved within this test scope. No performance
 improvement is claimed. Production GCC is unchanged; candidate cc1
-is retained for subsequent tasks. Task B must reconcile the full source
-review, including the new cost-helper source hash, rather than silently
-updating the older V7 audit ledger.
+is retained for subsequent tasks. Task B reconciled the full source review in v56, including the new
+cost-helper source hash.
 
 Evidence: HOME/tmp/pdp6-task-a-v55.17N4kF8h (build-v55.log,
 task-a-final-v55.log, cc1-before-v55, cc1-after-v55).
@@ -94,4 +93,14 @@ Baseline cc1 SHA256:
 Candidate cc1 SHA256:
 8329bcd2ed3cecec23758e58ae6f1cb607ed746f8cdfaff333adeceb07dba938
 
-Next: Task B. No other pre-KA10 task is marked complete.
+## Task B: result
+
+CLOSED v56. Current host DAS and Task A compiler source reviewed.
+686 distinct assembler input/output pairs cover all 3720 retained
+object references; all reproduce exactly. Full DAS suite, seven layout
+cases, six phase filename cases, 103 ABI checks and five multilib
+probes pass. V8 audit validates 66 source hashes and all retained
+928 executable reconstructions; stale V7 is rejected.
+See GCC-PDP6-HOST-DAS-REVALIDATION-20261204-V56.MD.
+
+Next: Task C. Tasks C-G remain open.
