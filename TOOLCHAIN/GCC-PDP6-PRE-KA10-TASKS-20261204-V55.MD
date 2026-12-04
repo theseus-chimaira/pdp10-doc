@@ -11,7 +11,7 @@ primary optimization objective; modeled execution speed is second.
 | --- | --- | --- |
 | A | Signed SI DIV/MOD memory-divisor costing | CLOSED v55 |
 | B | Source-bound host DAS audit revalidation | CLOSED v56 |
-| C | Exceptional RTL cost fallbacks within supported shapes | OPEN |
+| C | Exceptional RTL cost fallbacks within supported shapes | CLOSED v57 |
 | D | Shared libc benchmark and optimization | OPEN |
 | E | BLT crossover in resident words and modeled ticks | OPEN |
 | F | Implement and qualify native -mpdp6-float | OPEN |
@@ -103,4 +103,15 @@ probes pass. V8 audit validates 66 source hashes and all retained
 928 executable reconstructions; stale V7 is rejected.
 See GCC-PDP6-HOST-DAS-REVALIDATION-20261204-V56.MD.
 
-Next: Task C. Tasks C-G remain open.
+## Task C: result
+
+CLOSED v57. Review of 32 exceptional RTL declarations completed in
+bounded scope. Explicit scalar QI memory sign/zero extension pricing
+added, guarded by actual memory and scalar predicates. 780 cost
+assertions, 72 recognized patterns, 96 template-result checks,
+48 final focused AAP/SIMH configurations PASS. All 24 before/after
+AAP assembly, DXR and timing comparisons identical. V9 source-bound
+review passes retained evidence; Task G remains open.
+See GCC-PDP6-EXCEPTIONAL-RTL-COSTS-20261204-V57.MD.
+
+Next: Task D. Tasks D-G remain open.

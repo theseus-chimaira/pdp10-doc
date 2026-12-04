@@ -27,7 +27,7 @@ closed on the recovered 169/169 Gen2 report (v53).
 
 - Task A (CLOSED v55): signed SI DIV/MOD memory-divisor costs.
 - Task B (CLOSED v56): reconcile host DAS provenance after c48ba8e.
-- Task C: review exceptional RTL fallbacks in the supported finite price domain.
+- Task C (CLOSED v57): exceptional RTL fallbacks in the bounded price domain.
 - Task D: benchmark common libc against scalar routines.
 - Task E: measure BLT crossover in resident words and AAP modeled ticks.
 - Task F: implement and qualify optional native -mpdp6-float support, retaining
