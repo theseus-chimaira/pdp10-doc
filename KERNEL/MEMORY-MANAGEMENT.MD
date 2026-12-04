@@ -1,3 +1,75 @@
+## 2026-12-02: interrupt-safe executive stack ownership
+
+The CPU mode is not a sufficient test of AC17 ownership. A user
+monitor UUO changes to executive mode before the handler executes
+its stack-selection instructions. The same issue exists during
+return to user mode. A physical PDP-6 simulator instruction trace
+from the native KCC self-build proved that PI6 interrupted the
+monitor entry in this window. The clock handler pushed a return
+address through the still-logical AC17 into resident KCORE text.
+Subsequent execution of corrupted VM startup and teardown code
+explains the observed invalid process descriptor and deferred
+cleanup stalls. Stack capacity was not exhausted in the captured
+failure: the watermark was 197 of 269 private words.
+
+`mach_stack_state_v1` is one resident packed word. Its low bit
+represents logical AC17 (or the empty-stack transition), and bits
+1 through 7 record the interrupted ownership of PI levels 1 through
+7. Ordinary PI entry selects `mach_kernel_sp` before clearing the
+logical bit and setting the level's saved bit in a single XORM.
+The common PI return restores logical ownership before restoring
+AC17. A higher-priority interrupt in either intermediate window
+can safely use the empty physical private stack. A nested interrupt
+of an established executive frame instead retains its physical AC17.
+
+Monitor entry, KA10 unassigned-instruction entry, monitor return,
+initial user entry and committed EXEC maintain the same ordering.
+PI6 user/kernel/idle context selection replaces the PI6 saved bit
+with the selected context's ownership. APR user-fault redirection
+clears it before returning to the physical cleanup stack. Executive
+transitions with logical ownership are not suspendable executive
+contexts. The separate stackless DPY PI7 completion path retains
+its existing scheduler exclusion contract.
+
+KCORE full256 watermark-enabled image/BSS increased from
+025245/0417 to 025337/0420 octal words: 58 image words and one BSS
+word, no additional per-process allocation. The stack remains
+0415 words. Native regressions in
+`daimos-testkit/tests/validation/pi-stack-state-v1` pass PDP-6 and
+KA10 ordinary and nested PI entry/return, forced transition-window
+interrupts, and real monitor-UUO entry/return; both CPUs reject the
+old prologue. A full256 exact-input KCPP link replay passes all
+29 probes including normal command return and exact native CMP.
+The output matches the host-linked 35235-word DXR. The previously
+corrupted `vm_space_destroy` and `vm_space_startup` instruction
+ranges are unchanged in the post-replay snapshot, with no invalid
+UUO and watermark 197/269. D6FS offline validation reports only
+the dirty shutdown state. These results validate the captured
+failure and focused boundaries, not every possible interrupt or
+the complete native toolchain self-build.
+
+## 2026-12-02: private executive stack capacity
+
+The per-process private executive stack now has 0415 octal words
+(269 decimal), formerly 0315 (205). The stable u-area allocation is
+0510 octal words (328 decimal), formerly 0410. The stack base is 070,
+last legal push 0505, backing record 0506 and BRK record 0507.
+The permanent idle stack remains 0400. KCORE image and BSS sizes are
+unchanged. The extra 0100 words are allocated only with live u-areas;
+24 such allocations cost 1536 additional words. The production
+RUN, EXEC, swap, BRK, SYSINFO and PURE code share the new geometry.
+
+Native regression acceptance: v1239 exact watermark bounds and
+negative controls; v1243 RUN canaries protecting tail metadata;
+v1999 PDP-6 and KA10 watermark gap/bounds; K01 v1696 BRK reclaim;
+K02 v1720 low-memory EXEC ownership; v956 u-area ownership; v1260
+impossible BRK. Full 256K PDP-6 disk/drum native DLINK replay passes
+all eight probes with correct exit status and exact KCPP comparison.
+The old stack also passed one replay after earlier saturation and
+intermittent executive faults. The larger stack provides headroom;
+this evidence alone does not establish a unique cause or prove all
+intermittent failures eliminated. No swap format change.
+
 ## 2026-11-20 v1730: K02 process-resource cleanup CLOSED
 
 DAIMOS v1730 closes K02's failure-safe process lifetime for

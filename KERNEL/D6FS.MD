@@ -439,13 +439,51 @@ INTERPRETING START=0/LEN=0 AS AN ALLOCATED ONE-BLOCK EXTENT.
 ON GROWTH:
 
 1. EXTEND THE LAST EXTENT CONTIGUOUSLY WHEN POSSIBLE.
-2. OTHERWISE ALLOCATE A NEW CONTIGUOUS EXTENT.
+2. OTHERWISE ALLOCATE A NEW CONTIGUOUS EXTENT. REQUEST THE GREATEST
+   OF THREE TIMES THE OLD ALLOCATED CAPACITY, THE REMAINING GROWTH DEMAND, AND
+   EIGHT BLOCKS, SUBJECT TO THE EXISTING PER-EXTENT ALLOCATION LIMIT.
+   A SHORTER AVAILABLE RUN MAY STILL BE USED.
 3. IF ALL SEVEN EXTENTS ARE IN USE AND CONTIGUOUS EXTENSION IS IMPOSSIBLE,
    RETURN ENOSPC EVEN IF FRAGMENTED FREE SPACE EXISTS.
 4. OFFLINE PACKFS MAY DEFRAGMENT/RELOCATE THE FILE.
 
 THIS DELIBERATELY TRADES A RARE FRAGMENTATION LIMIT FOR A MUCH SMALLER KERNEL
 AND FORMAT.
+
+THE GEOMETRIC RESERVATION POLICY APPLIES ONLY WHEN A NEW EXTENT IS
+NEEDED. CONTIGUOUS EXTENSION REMAINS EXACT, AND THE FILE'S LOGICAL EOF
+REMAINS THE REQUESTED SIZE, NOT THE ALLOCATED CAPACITY. THIS USES THE
+EXISTING SAVED CAPACITY FIELD AND ADDS THREE INSTRUCTIONS, NO STACK OR
+STATIC DATA WORDS, AND NO DISK-FORMAT CHANGE.
+
+THE PREVIOUS FIXED EIGHT-BLOCK RESERVATION FAILED UNDER NATIVE DAS
+INTERLEAVED SCRATCH WRITES: THE IR FILE FILLED ALL SEVEN EXTENTS AT
+9344 WORDS, AND THE NEXT BLOCK BELONGED TO THE SYMBOL SPILL FILE.
+THE FULL 256K PDP-6 DISK/DRUM REGRESSION
+`DAIMOS-D6FS-FRAGMENTED-GROWTH-V2` WRITES AND READS BACK FOUR
+INTERLEAVED FILES OF 12288 WORDS EACH. EACH FILE USES FIVE EXTENTS
+OF 8, 8, 16, 32 AND 64 BLOCKS, WITH 96 LOGICAL BLOCKS. THE MEDIA
+CHECK REPORTED NO STRUCTURAL ERROR OTHER THAN THE EXPECTED DIRTY
+SUPERBLOCK AFTER SIMULATOR TERMINATION. THE SEVEN-EXTENT LIMIT AND
+THE EXISTING ENOSPC BEHAVIOUR FOR GENUINELY FRAGMENTED MEDIA REMAIN.
+
+THE V3 REGRESSION WRITES AND EXACTLY READS BACK FOUR INTERLEAVED FILES
+OF 131072 WORDS EACH. THE FIRST THREE INSPECTED FILES EACH USED FIVE
+EXTENTS OF 8, 24, 96, 384 AND 1536 BLOCKS (2048 RESERVED, 1024 LOGICAL).
+THE NEW-RUN RESERVATION QUADRUPLES CAPACITY UNDER IDEAL ALLOCATION.
+THE EARLIER DOUBLING POLICY EXHAUSTED ALL SEVEN SLOTS AT 65531-WORD
+NATIVE DAS SYMBOL SPILL FILES. THE EXACT 51115-WORD CCPP.S NATIVE DAS
+REPLAY NOW PASSES; THE FULL SELFHOST RUN ALSO PASSES THIS ASSEMBLY
+AND ALL THREE KCPP ARCHIVE CREATIONS. THE RESERVATION POLICY DOES NOT
+GUARANTEE A LARGE CONTIGUOUS RUN ON FRAGMENTED MEDIA.
+
+CREATE AND RENAME DESTINATION LOOKUP MUST MUTATE THE NAMESPACE ONLY
+WHEN THE DIRECTORY SCAN RETURNS 1 (VALID UNUSED SLOT). RETURN -1 IS
+AN ERROR, NOT AN AVAILABLE SLOT, AND THE OUTPUT SLOT IS UNDEFINED.
+THE SOURCE-LINKED D6FS SCAN-ERROR V1 REGRESSION FAILS THE OLD CODE AND
+PASSES THE CORRECTED TWO-INSTRUCTION GUARD. THE FULL SELFHOST MEDIA
+CHECK FINDS NO STRUCTURAL ERROR AFTER THE CORRECTION; THE ORIGINAL
+DIRECTORY CORRUPTION'S PRECISE CAUSE REMAINS UNCONFIRMED.
 
 IN THE NATIVE PDP-6 D6FS READER STRUCTURE, WORD 03 IS `TOTAL_BLOCKS`, WHILE
 WORD 06 IS `FCB_COUNT`.  RESIZE'S MAXIMUM FILE-BLOCK CHECK, LAST-EXTENT
@@ -979,3 +1017,71 @@ multi-root MULTI_LAST was 037527 with 168 free addresses below 040000.  These
 are historical closure figures; STATUS/RESIDENT-SIZE.MD owns current sizing.
 Real SIMH acceptance destroys both original D6FS
 superblock sectors after remapping them to spares and still reaches LOGIN.
+
+## 2026-12-03: configurable formatter FCB reserve
+
+D6FS V2 has a fixed-size on-disk FCB table selected at format time.
+Free data blocks do not imply free file slots. Native DAS requires
+multiple temporary files concurrently, and retaining generation 1
+while compiling generation 2 needs additional file slots.
+
+The host formatter `mkd6fs --free-fcbs COUNT` accepts a decimal
+minimum number of unused FCB slots after all seeded files and
+directories. The default is now 512 (previously 64). The table rounds upward to
+whole 128-word filesystem blocks (eight 16-word FCBs per block).
+Out-of-range or malformed counts are rejected; an unrepresentable
+requested table fails rather than silently reducing the reserve.
+There is no disk-format change and no added resident kernel RAM.
+Existing volumes are not resized by this option.
+
+The native KCC full256 build and recovery now request 2048 free slots
+via D6FS_EXTRA_ARGS and the private recovery formatter. The initial
+capacity repair used 512 and 256 respectively. The stopped native build had 438/440 occupied FCBs despite
+160229/179196 free filesystem blocks. DAS phase 1 failed while
+creating its scratch files. The first recovered image had 696 FCB slots; the subsequent
+two-generation recovery has 2600 (2054 free after seeding). The actual filesystem
+metadata is checked offline, and all retained native objects,
+archives and executables are independently compared before reuse.
+
+Testkit daimos-mkd6fs-fcb-reserve-v1 verifies the source-built
+formatter, default/64/2048 reservations, rounding, malformed count
+rejection and the filesystem consistency checks. An otherwise empty
+volume has 519, 71 and 2055 free FCBs respectively. Increasing the
+default reserve from 64 to 512 costs 56 additional on-disk blocks,
+not a per-FCB resident allocation. This is sizing at format time, not
+online FCB-table growth.
+
+## 2026-12-03: prefer adequate contiguous allocation runs
+
+The previous provider selected the first nonempty free run, even if
+shorter than the geometric growth request. With seven inline extents,
+this can fail a large interleaved file write despite ample free blocks.
+The native KCC second-generation CCGEN2-GEN.S replay reached the
+executive extent-limit branch (AC14=7, AC15=1) and rollback while
+writing KIR. The 93 completed second-generation outputs were exactly
+identical to generation 1. The original root disk had 149805 free
+blocks in 156 runs, largest 14439 blocks, and 150 free FCBs.
+
+`d6fs_provider_alloc_run` now selects the first adequate contiguous
+run in allocation-cursor order. If no adequate run exists, it selects
+the largest available run, retaining the earlier one on ties. A run
+straddling the initial allocation cursor is finished rather than
+artificially split; physical end-of-volume wrap always ends a run.
+The selector never modifies allocation metadata. I/O errors fail
+instead of returning a previously observed partial run. The existing
+contiguous-extension and geometric growth rules remain unchanged.
+No extent format change, no additional BSS or per-file allocation.
+Two additional saved ACs plus a temporary return word are used. The
+full scan on a fragmented volume without an adequate run can be more
+expensive than returning the first fragment; adequate runs stop early.
+
+Native extracted-production selector regression daimos-d6fs-alloc-run-v1
+passes 12 cases on PDP-6 and KA10; prior selector fails the first case.
+Cases cover sufficient runs after short fragments, largest fallback,
+starting-cursor split, physical wrap, empty/fully used maps, I/O error,
+invalid request/cursor and saved registers. Corrected folded D6FS MRES
+image 004567 octal vs 004570 previously, BSS unchanged zero. KCORE
+image 025337/BSS000420 unchanged. The full256 boot succeeds. The exact
+historical disk is retained; the resumed compiler uses freshly seeded
+media with the corrected allocator and larger FCB table. End-to-end
+compiler comparison remains a separate validation gate.

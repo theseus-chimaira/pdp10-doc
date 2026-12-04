@@ -384,6 +384,28 @@ environment records, and descriptor mappings.  EXEC V1 places the counted path
 first, followed by argv and environment records.  INIT passes the configured
 TTY id to LOGIN as argv[1]; the old private AC1=TTY convention is gone.
 
+The current bounded DSH word/expanded argument capacity is 64 SIXBIT
+characters (eleven payload words). Both literal and quote masks cover
+all 64 positions. Shell variable names and values independently fit
+64 characters, while exported combined records and filesystem components
+remain subject to their own ABI limits. The logical line remains 180
+characters and the aggregate launch record remains 192 words.
+
+The native RUN V2 argument count limit is 24 (including argv[0]),
+matching DSH's parser and argument vectors. The environment limit remains
+16 and individual RUN path/argument records remain limited to 102
+characters. MAKE and XARGS use the same public RUN argument constant.
+The existing startup area and on-disk executable format are unchanged.
+The previous kernel limit of 16 rejected otherwise valid shell commands
+for native DLINK with 16 archives. The full 256K PDP-6 disk/drum boundary
+replay (`daimos-native-kcc-resume-dlink-v5.py`, daimos-testkit) accepts
+16 archives and rejects 17, and accepts 512 global definitions and
+rejects 513. This exercises the 22/23-argument RUN path as well as native
+linker admission. The kernel image and BSS sizes are unchanged; DSH's
+argument-vector capacity grows by four entries. Existing applications
+may still impose a smaller program-specific argument limit.
+
+
 Assignment syntax is:
 
     NAME=VALUE

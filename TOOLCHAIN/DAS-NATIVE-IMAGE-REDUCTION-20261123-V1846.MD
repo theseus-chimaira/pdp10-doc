@@ -566,3 +566,58 @@ allocation failure, not unconditionally. No physical guest peak was
 measured in this checkpoint, and neither image-only gate passes.
 Absolute 16K physical RAM and complete guest acceptance therefore
 remain OPEN; do not reinterpret the steady-state PASS as that proof.
+
+## 2026-12-02: native DOBJ private filenames and live output buffer ownership
+
+Native DAS must respect VFS's 24-character component limit independently
+of the 102-character counted path limit. The earlier `.DXR` phase-name
+shortening did not cover `.DOBJ` or all spill files. For standard outputs,
+`private_path_make_v1` now uses distinct same-stem families: `.DOBJ` maps
+to `.O2R`, `.OSY`, `.OLT`, `.ORP`, `.O1R`, `.OOR`, `.ORM`; `.DXR` maps
+to the corresponding `.Dxx` names. Both phase programs and native spill
+open/remove use the shared rule. Hosted two-phase naming uses the same
+helper. Standard output paths do not grow, even at the component and
+counted path bounds. Other suffixes keep their historical append rule
+(including an explicitly named `.D2R` output) and still require spare
+component and path capacity. Private scratch suffixes remain reserved
+for the assembler; this is not a new concurrent scratch namespace.
+
+The 4616-line native CCKIRWRITE-PARSE.S exposed the old failure:
+CCKIRWRITE-PARSE.DOBJ.D2R requires 25 characters. Fixing the name
+allowed assembly to complete but exposed an independent correctness
+bug. DAS2's `lit_find_text()` read literal-expression records into
+`das_native_output_buffer` while machine words remained queued for
+a 64-word flush. The packed phase-line payload is dead after decoding
+into `das_native_line`; literal lookup now uses that existing packed
+buffer instead. This changes neither image nor BSS size relative to
+the filename candidate and adds no stack or heap allocation. Other
+output-buffer uses in phase import, bitmap initialization and object
+finalization occur outside live output queuing.
+
+Validation: both native phase-name and scratch cleanup suites pass;
+24-character components and 102-character counted paths are covered.
+The host phase-name suite passes. The literal-buffer regression
+preserves all 64 queued words across successful and unsuccessful
+lookups, including a maximal-length record; the old alias mutant
+fails. Exact packed ASCII7 input on the full 256K PDP-6 DAIMOS guest
+produces a 7756-word native DOBJ1 identical to hosted `DAS -C`.
+The native build omits the optional peepholer; hosted `-F -C` is
+not an appropriate exact-byte oracle. Before the buffer repair,
+304 image words differed while all headers and symbol/relocation
+words agreed. The native output is now byte-identical.
+
+Native image/BSS sizes (octal): launcher 000572/0, DAS1 035010/001503,
+DAS2 032112/001175. Filename repair adds 29 and 27 image words to the
+preceding size-limit-corrected DAS1 and DAS2, respectively. Buffer repair
+adds zero image and BSS words. The previous strict resident image
+ceilings and DAS1's 16K total-process target remain open; the full256
+validation is not a new proof of the older tight memory budget.
+
+Regression sources: daimos-testkit native-phase-basename-v1884,
+native-scratch-paths-v1875, native-literal-buffer-v1 and
+private-path-replay-v1. Auditing already generated KCC objects against
+hosted unoptimized DAS revealed 22 differences among 25 objects;
+three were byte-identical. All source assemblies can be retained.
+A native linker match on corrupted input objects is not validation
+of compiler executable correctness. Reassembly and native relinking
+must precede generation-2 acceptance.

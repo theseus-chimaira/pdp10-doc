@@ -1,5 +1,44 @@
 # DAIMOS DSH CURRENT SUMMARY
 
+## 2026-12-03: 64-character SIXBIT shell words
+
+Current word capacity is 64 characters, replacing the historical
+36-character limits below. Each bounded string uses eleven 36-bit
+SIXBIT payload words plus length; quote and literal masks use two
+32-bit lanes in native words. This covers lexing, expansion, matching,
+command substitution and completion. The variable table still uses
+64 two-word descriptors with exact-size heap payloads: both lengths
+now occupy seven bits, rather than six. Length 64 cannot wrap to zero.
+Name/value import splits counted RUN environment records directly;
+the combined record remains subject to the 102-character RUN limit.
+The 180-character command line, 24 argv slots, 192-word aggregate
+DSH launch record and 24-character filesystem component bound remain.
+
+The -C/-S path shares the existing script token arena and AST allocator,
+with no second stack token array. Remove redundant parser initialization
+and unused wrapper entry points; keyword recognition compares the
+packed first word after length dispatch. Alias and glob expansion
+allocate the wide temporary argv scratch only when needed, using the
+existing reclaimable heap. Non-wildcard path components are consumed
+iteratively rather than recursively. The user stack size is unchanged.
+
+KCC native DSH image/BSS: 035635/002751 (octal), compared with the
+immediately preceding 035702/002063. The image is 37 words smaller;
+BSS increases 438 words, net static RAM increase 401 words per DSH.
+The production 036000 image ceiling is retained. The historical
+001763 BSS regression ceiling predates both the RUN argc increase
+and this authorized wider-string change; current bound is 002751.
+DSHCOMP image/BSS 004524/000055. Temporary parse and glob heap use
+is additional to the static delta. The full256 PDP-6 native regression
+passes all 24 focused probes, including 64/65 boundary, 64-character
+variable names/values, both mask lanes, exported child environment,
+-C and substitution, full-length pathname, wildcard and alias cases.
+The native SIXBIT test rejects the old bad word-boundary mutant;
+hosted direct parser and bracketed expansion tests also pass.
+The wider shell has not yet been subjected to the complete historical
+DSH suite, deeply branching wildcard stress or interactive TAB tests.
+
+
 STATUS REVIEW: 2026-10-10 (DOCUMENTATION RECONCILIATION; NO NEW TARGET RUN)
 STATUS: SUBSTANTIAL IMPLEMENTATION IN CONFORMANCE/COVERAGE PASS; SEE
 USER/DSH_DESIGN.MD FOR THE FROZEN SPECIFICATION AND DAIMOS

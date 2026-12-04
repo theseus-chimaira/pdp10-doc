@@ -31,6 +31,19 @@ AND PACKED AS S6REC FOR NATIVE DAS. MAKEFILE IS UPPERCASE S6REC WITH A
 DAIMOS PLATFORM SELECTOR. DAIMOS.MK IS UPPERCASE S6REC WITH NATIVE '>'
 RECIPE MARKERS.
 
+## GENERATED NATIVE FILENAMES (2026-12-03)
+
+D6FS limits each component to 24 SIXBIT characters, independently of
+DSH's token length. The native generated chain variants use the
+versioned stems CHAIN-PARSE-V63Y and CHAIN-GEN-V67C, with .S and .DOBJ
+suffixes. Both derive from the unchanged RUNTIME/DAIMOS-CHAIN.C source
+and the existing phase-selection macros. Host-only build names are
+independent. The source stager checks explicit BUILD components and
+implicit .S-to-.DOBJ names before converting sources. Boundary tests
+accept a 24-character object name and reject 25-character names,
+including a dependency on a continuation line. The complete native
+output inventory fits the limit. No filesystem layout or ABI change.
+
 ## NATIVE COMMANDS
 
 FROM DSH, THE USER CAN RUN:
