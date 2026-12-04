@@ -25,15 +25,17 @@ closed on the recovered 169/169 Gen2 report (v53).
 
 ## Required remaining work before KA10
 
-1. Review and correct signed SI DIV/MOD memory-divisor costs.
-2. Reconcile current host DAS provenance after c48ba8e, with targeted tests.
-3. Review exceptional RTL fallbacks in the supported finite price domain.
-4. Benchmark common libc against scalar routines.
-5. Measure the BLT crossover in resident words and AAP modeled ticks.
-6. Implement and qualify optional native -mpdp6-float support, retaining
-   portable D-format as the default.
-7. Complete the source-based supported instruction-form coverage ledger,
-   including new native floating forms, operands, runtime and DAS rewrites.
+- Task A (CLOSED v55): signed SI DIV/MOD memory-divisor costs.
+- Task B: reconcile host DAS provenance after c48ba8e, with targeted tests.
+- Task C: review exceptional RTL fallbacks in the supported finite price domain.
+- Task D: benchmark common libc against scalar routines.
+- Task E: measure BLT crossover in resident words and AAP modeled ticks.
+- Task F: implement and qualify optional native -mpdp6-float support, retaining
+  portable D-format as the default.
+- Task G: complete the source-based supported instruction-form coverage
+  ledger, including native floating forms, operands, runtime and DAS rewrites.
+
+Canonical task status: GCC-PDP6-PRE-KA10-TASKS-20261204-V55.MD.
 
 All seven are mandatory. The v54 source-coverage report supersedes the
 previous bounded-only transition requirement. No formal verification,
