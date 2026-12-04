@@ -1,3 +1,12 @@
+## 2026-12-04 V49: TYPE 166 IDIV MINIMUM DIVIDEND
+
+SIMH PDP-6 now matches the tested AAP IDIV minimum-dividend setup,
+including the existing AAP MIN/-1 overflow policy. The latter is not
+physically verified. All four IDIV destination forms pass the dedicated
+75-case test on both backends. KA10 controls are unchanged. Corrected
+PDP-6 SIMH is installed; no full compiler sweep. See
+PDP6-IDIV-20261204-V49.MD for evidence and rollback information.
+
 ## 2026-11-03 V1070: DCS TRANSMIT READINESS AND GO/PC HISTORY
 
 THE SIMH `PDP6-DCS-TRANSMIT-READY-V79-20261021` CHANGE HAS BEEN
