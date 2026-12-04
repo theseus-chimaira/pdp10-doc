@@ -37,3 +37,26 @@ and aap-long-v47.log, timeout-accounting-final-v47.log in its parent.
 The existing checkpoint directory can resume using the original exact
 cell selection remaining-v46.tsv and the same qualified-prefix-v46.
 No production installation or push. Deployment gate remains open.
+
+## Extended-budget replay evidence
+
+The next replay resumed the two passing checkpoints with the final
+600/602-second policy, four workers and the same guest step budget.
+Nine additional cells passed before the replay was interrupted. In
+particular all eight base/native optimization profiles of 20011008-3.c
+now pass. Native O0 required 264.85 seconds and base O0 270.37 seconds;
+both executed 51794750 instructions. Two native 961017-2.c cells pass
+(O0: 157.05 seconds, 29360144 instructions; O1: 87.71 seconds,
+16777229 instructions). No new timeout or wrong-result checkpoint was
+recorded during the resumed run. All eleven recovered AAP images and
+assembly files are byte-identical to their passing SIMH counterparts.
+The original 8810-cell matrix therefore has 8772 verified AAP passes
+and 38 unresolved cells. This is a union of retained and replayed
+passing checkpoints, not a fresh complete sweep. The extended-budget
+policy is confirmed by actual guest execution, but its full-matrix
+coverage remains incomplete. No replay remains running.
+
+Additional evidence: aap-final-v47.log and recovered-aap-v47.tsv in
+HOME/tmp/gcc-pdp6-optional-v46.OdFg85xK. The separate final bounded
+reachability audit is recorded in
+P10PERF-GCC-PDP6-REACHABILITY-20261204-V47.MD.
