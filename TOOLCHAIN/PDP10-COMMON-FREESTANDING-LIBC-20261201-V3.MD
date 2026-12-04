@@ -85,3 +85,10 @@ claimed; old checkpoints are bound to their old runtime fingerprints.
 Evidence: HOME/tmp/p10-unified-live-v3.EuLYQNTe
 (suite-results-v3.tsv, individual logs); staged
 p10-unified-final-v3.RRcoYSVD and split p10-unified-split-v3.KIm3iPIX.
+
+## v58 private successor
+
+KCC 613877b reduces four common memory members by 29 resident words.
+The shared native/raw candidates were rebuilt and qualified in the
+private prefix; the production hashes above are unchanged. See
+GCC-PDP6-SHARED-LIBC-20261204-V58.MD for the benchmark and identities.

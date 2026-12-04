@@ -12,7 +12,7 @@ primary optimization objective; modeled execution speed is second.
 | A | Signed SI DIV/MOD memory-divisor costing | CLOSED v55 |
 | B | Source-bound host DAS audit revalidation | CLOSED v56 |
 | C | Exceptional RTL cost fallbacks within supported shapes | CLOSED v57 |
-| D | Shared libc benchmark and optimization | OPEN |
+| D | Shared libc benchmark and optimization | CLOSED v58 |
 | E | BLT crossover in resident words and modeled ticks | OPEN |
 | F | Implement and qualify native -mpdp6-float | OPEN |
 | G | Source-complete coverage of supported compiler-generated forms | OPEN |
@@ -114,4 +114,14 @@ AAP assembly, DXR and timing comparisons identical. V9 source-bound
 review passes retained evidence; Task G remains open.
 See GCC-PDP6-EXCEPTIONAL-RTL-COSTS-20261204-V57.MD.
 
-Next: Task D. Tasks D-G remain open.
+## Task D: result
+
+CLOSED v58. Four common memory routines shrink 218 -> 189 words,
+aggregate modeled ticks decrease 19.3% over the fixed 744-case mix.
+Six existing string assembly routines retained after scalar comparison.
+3096/3096 benchmark executions, 12/12 compiled C configurations,
+common installation and multilib probes PASS. Native/raw common core
+rebuilt in the private prefix; production unchanged. BLT threshold
+unchanged. See GCC-PDP6-SHARED-LIBC-20261204-V58.MD.
+
+Next: Task E. Tasks E-G remain open.
