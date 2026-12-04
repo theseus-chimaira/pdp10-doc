@@ -23,38 +23,28 @@ corpus mismatch and signed shift boundaries were closed in v50.
 The v51 repository consolidation is published; native KCC Gen2 is
 closed on the recovered 169/169 Gen2 report (v53).
 
-## Focused remaining work before KA10
+## Required remaining work before KA10
 
-1. Review signed SI DIV/MOD with memory divisor in pdp10.c. The
-   divsi3 emitter loads the divisor into a register, but the memory
-   price branch passes the dividend to pdp10_pdp6_div_ticks_v2.
-   Verify the exact reachable operand shapes and the register-divisor
-   price plus load/address cost. Fix if confirmed; this is a suspected
-   cost defect, not a demonstrated semantic failure.
-2. Reconcile current host DAS provenance. The V7 ledger binds the
-   exact qualified pre-v51 host source. c48ba8e includes native fixes
-   and a shared private-name helper; the current source hash differs.
-   Verify the host build and targeted phase/layout/ABI tests before
-   certifying a new source hash. Do not silently rewrite old evidence.
-3. Review any affected exceptional operand/address cases in the finite
-   price domain. The strict exhaustive audit remains false; it is not
-   a prerequisite for moving to KA10 within the supported scope.
+1. Review and correct signed SI DIV/MOD memory-divisor costs.
+2. Reconcile current host DAS provenance after c48ba8e, with targeted tests.
+3. Review exceptional RTL fallbacks in the supported finite price domain.
+4. Benchmark common libc against scalar routines.
+5. Measure the BLT crossover in resident words and AAP modeled ticks.
+6. Implement and qualify optional native -mpdp6-float support, retaining
+   portable D-format as the default.
+7. Complete the source-based supported instruction-form coverage ledger,
+   including new native floating forms, operands, runtime and DAS rewrites.
 
-Required before KA10: benchmark common libc against scalar routines and measure
-BLT crossover in AAP logical ticks. Retain the current implementation
-if no meaningful improvement is demonstrated. Review code size first,
-then nominal execution cost. No new full PDP-6 compiler sweep.
+All seven are mandatory. The v54 source-coverage report supersedes the
+previous bounded-only transition requirement. No formal verification,
+exhaustive operand enumeration or new full PDP-6 sweep is required.
 
 ## Deferred or separate scope
 
-- Exhaustive dynamic instruction/operand reachability and a general
-  source-complete cost exporter are not claimed. Keep unsupported
-  shapes as explicit fallbacks; broaden only when relevant to real
-  compiler output. The dormant *adddi3 literal-pool templates at
-  pdp10.md:3000 are guarded by 0 && !TARGET_71BIT; do not activate them.
-- Native floating mode feasibility is assessed in v53; further floating
-  conversions, hosted stdio, UTF-9, huge/extended model and
-  generalized GCC/KCC comparison are separate tasks.
+- Unsupported features and arbitrary inline assembly are outside the
+  supported-form coverage domain; explicitly classify exclusions.
+- Hosted stdio, UTF-9, huge/extended model and generalized GCC/KCC
+  comparison are separate tasks.
 - Native DAIMOS object ABI tags and guest console integration remain
   independent of GCC KA10 cost work. Gen2 self-hosting is closed.
 - Full GCC/KCC cross-processor regression after all CPU integration

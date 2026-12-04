@@ -21,8 +21,8 @@ optimization comments alone do not establish native double support.
 
 AAP IR_FP_REM selects the long result AC pair. SIMH explicitly
 has PDP6-specific MQ output handling, distinct from later CPUs.
-These are candidate implementation references, not proof of a
-complete native double arithmetic sequence. Establish the exact
+These are candidate implementation references; a complete native
+double arithmetic sequence still needs focused validation. Establish the exact
 long-word layout, effective precision and normalization/rounding
 contract from DEC F-67 and independent emulator/oracle checks first.
 The ordinary single-word timing models and DEC-derived normalization
@@ -39,7 +39,7 @@ Guard the native mode by processor, reject incompatible option
 combinations. Separate constant conversion and arithmetic folding
 from ordinary D-format behavior; account for comparisons, initializers,
 conversions, negation, static data, varargs and return/register ABI.
-Use native long instructions only after proving how their AC pair
+Use native long instructions after validating how their AC pair
 results combine into full double operations. Measure code size and
 nominal time against existing software helpers, including call overhead.
 Build separate compatible runtime and formatter variants where double
@@ -51,39 +51,30 @@ shared KCC/DAIMOS interfaces and legacy untagged object policy.
 Engineering estimate (not a time commitment): representation/ABI 1-2
 days, constants/folding 2-4, lowering 2-4, runtime/conversions 2-4,
 ABI enforcement 1-2, emulator/oracle agreement 2-5, costs 1-3,
-qualification 2-4. Total 13-28 development days. Scope depends on
-whether long native arithmetic demonstrates a real RAM/speed advantage.
-Begin with instruction probes and an independent format oracle before
-changing the compiler. If native long arithmetic is not advantageous,
-reconsider the scope rather than force a new ABI.
+qualification 2-4. Total 13-28 development days. Begin with instruction
+probes and an independent format oracle before changing the compiler. The native mode is required; choose compact
+correct sequences based on the results rather than assume that every
+long instruction yields a performance improvement.
 
-## Reachability scope and estimate
+## Required pre-KA10 work (updated v54)
 
-Existing bounded audit covers 1324 fixed forms, 32 exceptional RTL
-declarations, 4493020 observed intervals and 928 reconstructed images.
-A source-complete supported-domain audit should inventory active
-patterns and alternatives, compiler output functions, assembler
-rewrites and linked runtime members; classify operand/address domains,
-price each reachable class and test boundaries with independent
-formulas. Estimate 2-4 days for inventory, 3-6 for operand/address
-classes and rewrites, 3-6 for exceptional/alias/outcome domains.
-These estimates overlap some of the existing infrastructure and
-require an actual prototype to refine. Universal proof of every
-compiler sequence is a research problem, not an integration gate.
-Do not enumerate all possible 36-bit values or arbitrary inline ASM.
+Native -mpdp6-float support is mandatory, not a pending go/no-go decision.
+Keep the portable D-format default. The existing feasibility estimate
+remains provisional; start with native format and instruction probes.
+Prefer useful native instructions and compact supporting sequences;
+measure RAM and modeled execution cost without sacrificing correctness.
 
-## Mandatory pre-KA10 work
+The five previously required tasks remain mandatory: signed DIV/MOD
+memory costs, current host DAS audit, exceptional RTL cost fallbacks,
+libc benchmarks, and BLT crossover. Source-complete coverage of
+supported compiler-generated forms, including the native floating
+mode, is also mandatory before KA10. The revised scope, acceptance
+criteria and effort estimate are in
+GCC-PDP6-SOURCE-COVERAGE-20261204-V54.MD. No formal verification or
+exhaustive numeric operand enumeration is required.
 
-1. Verify signed DIV/MOD memory-divisor cost selection and fix if wrong.
-2. Revalidate exact host DAS provenance after c48ba8e, with targeted tests.
-3. Review exceptional RTL fallbacks in the supported finite domain.
-4. Benchmark shared libc routines against scalar alternatives.
-5. Verify the four-word BLT crossover in resident words and modeled ticks.
-
-No new full PDP-6 GCC/KCC sweep. Native floating mode is a separate
-feasibility/implementation decision, not implicitly enabled here.
-Gen2 native KCC is closed by the Dec 3 169/169 report; all six changed
-compiler C files in a4d8d2b encode identically to staged Gen2 sources.
-The native Make recipe commands are identical; directory dependency
-semantics and comments differ. No new native compiler source change
-has been established. See DAIMOS/PROJECT-STATE.MD.
+No new full PDP-6 GCC/KCC sweep. Gen2 native KCC is closed by the
+Dec 3 169/169 report; all six changed compiler C files in a4d8d2b
+encode identically to staged Gen2 sources. Native Make commands are
+identical; directory dependency semantics and comments differ.
+See DAIMOS/PROJECT-STATE.MD.
