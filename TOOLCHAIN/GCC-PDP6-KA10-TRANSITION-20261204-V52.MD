@@ -29,7 +29,7 @@ closed on the recovered 169/169 Gen2 report (v53).
 - Task B (CLOSED v56): reconcile host DAS provenance after c48ba8e.
 - Task C (CLOSED v57): exceptional RTL fallbacks in the bounded price domain.
 - Task D (CLOSED v58): common libc scalar comparison and optimization.
-- Task E: measure BLT crossover in resident words and AAP modeled ticks.
+- Task E (CLOSED v59): measured distinct runtime and static BLT crossovers.
 - Task F: implement and qualify optional native -mpdp6-float support, retaining
   portable D-format as the default.
 - Task G: complete the source-based supported instruction-form coverage

@@ -13,7 +13,7 @@ primary optimization objective; modeled execution speed is second.
 | B | Source-bound host DAS audit revalidation | CLOSED v56 |
 | C | Exceptional RTL cost fallbacks within supported shapes | CLOSED v57 |
 | D | Shared libc benchmark and optimization | CLOSED v58 |
-| E | BLT crossover in resident words and modeled ticks | OPEN |
+| E | BLT crossover in resident words and modeled ticks | CLOSED v59 |
 | F | Implement and qualify native -mpdp6-float | OPEN |
 | G | Source-complete coverage of supported compiler-generated forms | OPEN |
 
@@ -124,4 +124,17 @@ common installation and multilib probes PASS. Native/raw common core
 rebuilt in the private prefix; production unchanged. BLT threshold
 unchanged. See GCC-PDP6-SHARED-LIBC-20261204-V58.MD.
 
-Next: Task E. Tasks E-G remain open.
+## Task E: result
+
+CLOSED v59. Runtime memcpy/p10bcopy BLT crossover two complete words,
+packed fill three, ordinary memset four. Optimized GCC direct/register
+builtin copy two, zero/nonzero fill five. KCC P_SMOVE and callee-save
+thresholds unchanged. 4928 threshold, 383 static sequence and 1408
+actual archive executions PASS. 384 compiler selection assertions,
+40 candidate AAP/SIMH exact pairs, eight O0/KA10 controls, 12 compiled
+library caller configurations PASS. The focused 40-cell comparison
+saves 22 resident words and 260873 ticks, no timing regression.
+V11 source-bound audit passes retained evidence. Production unchanged.
+See GCC-PDP6-BLT-CROSSOVER-20261204-V59.MD.
+
+Next: Task F. Tasks F-G remain open.
