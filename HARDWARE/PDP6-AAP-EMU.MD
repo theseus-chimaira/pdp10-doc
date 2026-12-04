@@ -201,3 +201,17 @@ EXPLICITLY WITH THE REGULAR `LOAD -R` COMMAND. HEADLESS, SERIAL, AND
 NETWORK BUILDS AND TYPE-136, TYPE-551/555, AND PCLK TESTS PASS. THE
 PRODUCTION DAIMOS APR FAULT-PATH REGRESSION ALSO PASSES. GRAPHICAL
 REBUILD WAS BLOCKED BY MISSING SDL2_IMAGE DEVELOPMENT FILES ON THE HOST.
+
+## PDP-6 IDIV minimum dividend (2026-12-02)
+
+DEC F-67 (166), Vol. 2, figures 4-12 and 6-25, establishes the
+DST0--DST10B dividend setup and explains the loss of the sign-bit-only
+minimum integer in IDIV. AAP's pulse arithmetic was preserved. GCC's
+native PDP-6 and portable-base signed division now use a full-width
+DIV dividend and handle divisor +1 separately. All 36 remaining
+original AAP division cells passed on the installed corrected compiler.
+See TOOLCHAIN/GCC-PDP6-SIGNED-DIVISION-20261202-V1.MD for the original
+drawing references, raw instruction evidence, and the original SIMH/AAP
+raw IDIV modeling distinction. The tested discrepancy was resolved in
+PDP6-IDIV-20261204-V49.MD. Physical MIN/-1 overflow behavior remains
+unverified.

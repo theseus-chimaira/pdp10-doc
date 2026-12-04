@@ -159,3 +159,306 @@ Dispatch and exact-replay regressions and all ownership/inventory
 audits passed. No full-matrix execution is claimed.
 
 Evidence: HOME/tmp/p10-default-all-v1.iZTOI1fD.
+
+## TS10 batch console (2026-12-02)
+
+The completed 242361-cell compiler sweep exposed 48 TS10 setup
+failures in four console/stdio sources. A debugger reproduced the
+same host fault: WRAPR called p10_ConsoleOutput with a null console
+pointer, because batch mode deliberately disables the socket and
+host-timer initialization. The correction in daimos-tools
+batch-v1/ts10-ks-v1.patch services the executive CTY output mailbox
+synchronously in batch mode. It emits pending seven-bit characters
+on the diagnostic stream, clears the mailbox, and raises the APR
+console-completion flag. The native interactive path is unchanged;
+no socket or timer is required and batch protocol stdout is separate.
+This covers executive CTY output, not interactive input or KLINIK.
+
+The testkit backend regression now checks empty requests, emitted
+characters, mailbox acknowledgement and the APR completion flag.
+The isolated corrected binary passed all five focused TS10 backend
+checks and all 48 original setup-failure cells under the strict
+policy. The original sweep evidence remains unchanged. Replay:
+HOME/tmp/p10-sweep-triage-v1.V2XNwH/replay-v1-ts10-v1.
+Backend regression: HOME/tmp/p10run-backend-regression-v1.gt6_3p41.
+
+The verified binary was installed atomically under PDP10_PREFIX/bin
+while no compiler sweep was active. All 37 checks in the complete
+installed-backend regression passed, including the new CTY test.
+Evidence: HOME/tmp/p10run-backend-regression-v1.yg89_8j4.
+
+## AAP BLT pulse guard and KI10 double normalization (2026-12-02)
+
+AAP's native pulse simulation is unchanged. The batch adapter's old
+one-million-pulse per-instruction guard rejected legal long BLTs.
+A diagnostic replay of GCC base O0 memcpy-1 stopped after 22726 BLT
+continuations at PC 001531. The revised adapter counts BLT T6
+continuations independently of the pulses between successive words,
+with at most 2**18 transferred words per instruction. The usual
+per-boundary pulse guard and guest instruction budget remain active.
+This preserves the original PDP-6 micro-operation sequencing, including
+forward overlapping transfers. DEC F-61 (July 1965), Type 166 table,
+specifies block-transfer time as proportional to the block length:
+https://bitsavers.trailing-edge.com/pdf/dec/pdp6/F-61_PDP-6_Brochure_Jul65.pdf
+
+The new backend regression transfers 57343 words with an overlapping
+BLT and checks the first, middle and last words and an outside sentinel.
+SIMH and the candidate AAP pass; the previous AAP adapter fails at its
+pulse ceiling. The isolated candidate also passes the original GCC
+base O1 memcpy-1 cell in 69.17 seconds. The other six affected original
+cells have not been retested with the candidate.
+Evidence: HOME/tmp/p10-aap-blt-guard-v1.EoExLT.
+
+PDP10-JS's existing split-word floating normalization loop could stall
+when cancellation left a zero high fraction and fractional low part.
+Carries now propagate on each shift, in the existing split-word
+arithmetic. The KI10 double add/subtract positive-zero test discards
+an isolated low remainder when the high two fraction registers are
+zero, whereas negative cancellation proceeds through normalization.
+Negative results with a zero low word use the correct high-word two's
+complement (no extra borrow). DEC KI10 Central Processor Maintenance
+Manual (October 1973), sections 8.6.1 and 8.6.3, describes this
+asymmetric zero test and double normalization; the June 1982 Processor
+Reference Manual describes double floating add/subtract
+and the two's-complement result format (floating arithmetic pages
+2-23 through 2-25):
+https://www.bitsavers.org/pdf/dec/pdp10/1982_ProcRefMan.pdf
+
+The new raw-word DFSB regression checks both directions of cancellation
+across an exponent boundary and exact zero. Both SIMH KI10 and the
+corrected PDP10-JS pass. All six original float-loose-edge-contract
+cells (GCC O0/O1/O2/Os and KCC opt/noopt) pass against the candidate.
+The focused backend smoke, HALT/step-limit and low-core controls also
+pass for AAP and PDP10-JS. Evidence:
+HOME/tmp/p10-js-dfas-v2.ZwJXWp and
+HOME/tmp/p10run-backend-regression-v1.j6b3h1sa.
+These were initially tested as isolated builds; installation and
+installed regression evidence are recorded below. No broad
+floating-point conformance claim is made.
+
+## KLH10 counted stepping (2026-12-02)
+
+The batch adapter originally restarted apr_run and suspended the
+host clock for every instruction. KLH10's doc/cmdref.txt documents
+N-instruction stepping, and src/klh10.c fe_aprcont sets mr_1step to
+nsteps before apr_run. The adapter now uses that native counter and
+the native PC breakpoint at 020, rather than restarting the CPU for
+each instruction. The normal trap/interrupt and instruction paths
+are unchanged. Counts are bounded by INT_MAX per native invocation;
+HALT before the decrement, step exhaustion and low-core breakpoint
+are accounted independently. The wall guard still bounds work inside
+an instruction. A million-instruction loop took 6.031 s with the
+previous adapter and 0.079 s with the candidate on the same host;
+this is a loop benchmark, not a universal emulator speedup.
+
+Both KS10 variants passed exact instruction count regressions at
+HALT, step exhaustion, low core and one million instructions. Full
+exact-cell replay of the prior timeout sets passed 120/120 KLH10 and
+119/119 KLH10-ITS without changing their guest budget or assertions.
+Evidence: HOME/tmp/p10-klh10-counted-step-v1.T21A6h.
+
+The verified AAP and KLH10 binaries were installed atomically, and
+the verified KI10 source was installed as a new versioned snapshot
+(pdp10-js-v1.c0_2saa_) after stopping the superseded old KLH10 replay.
+The original sweep and partial old replay records are preserved.
+All 49 installed-backend regression checks passed:
+HOME/tmp/p10run-backend-regression-v1.pg7f5xmw.
+
+## KA10 and KI10 integer carry flags (2026-12-02)
+
+DEC PDP-10 System Reference Manual (May 1968), section 2.5,
+and the June 1982 Processor Reference Manual, ADD/SUB, distinguish
+CRY0 (carry out of sign bit) from CRY1 (carry into sign bit):
+https://bitsavers.org/pdf/dec/pdp10/KA10/DEC-10-HGAA-D_PDP-10_System_Reference_Manual_196805.pdf
+https://www.bitsavers.org/pdf/dec/pdp10/1982_ProcRefMan.pdf
+
+PDP10-JS reversed the two flags in ADD/SUB and omitted carries for
+SUB zero and the sign-bit-only source. PCjs computed subtraction
+flags from the inverse addition rather than from the complement
+plus one. Both retain their existing Number-based unsigned word
+arithmetic. Subtraction now calculates the two no-borrow conditions
+at 36 and 35 bits, respectively, and sets overflow from unequal
+carries. Previously set flags remain sticky.
+
+The new testkit addsub_carry_flags regression compares ten explicit
+result/carry pairs with SIMH for each of KA10 and KI10, including
+positive and negative overflow operands, equality, zero, and MIN.
+Both original JavaScript backends fail the new raw carry checks;
+both corrected candidates and both SIMH controls pass with identical
+images. The checks mask only CRY0 and CRY1, not the overflow flag.
+Targeted original runtime failure replays passed 67/67 PCjs and
+36/36 PDP10-JS. All 103 replay images are byte-identical to their
+original failing images. No compiler or test assertion changed.
+Evidence: HOME/tmp/p10-carry-flags-v1.Md90Pm and
+HOME/tmp/p10run-backend-regression-v1.gjhelamu.
+The new carry fixes are not yet installed globally; the concurrent
+AAP sweep is still using the existing toolchain.
+
+## Final timeout replay and TS10 arithmetic (2026-12-02)
+
+All 337 original timeout cells now pass. The final AAP replay
+passed 34/34 with the 600-second wall guard and unchanged 100-million
+instruction budget. Five additional original AAP runtime failures
+caused by the BLT guard also passed. Evidence:
+HOME/tmp/p10-aap-blt-guard-v1.EoExLT/replay-v3-aap-v1 and
+HOME/tmp/p10-aap-blt-guard-v1.EoExLT/replay-v4-aap-v1.
+
+TS10 single-precision ADD omitted CRY1 on positive overflow;
+SUB set CRY0 instead of CRY1 on positive-minus-negative overflow.
+Correcting these flags recovered 32/36 original runtime cells.
+The other four failed because ADJBP added rather than subtracted
+the original byte phase in the new position. The KS10 microcode
+ADJBP5 specifies 36-(R*S+A). The regression uses a noncanonical
+8-bit local pointer (P=26) and offsets 0, +1, -1, +4.
+All 36 original TS10 runtime cells passed after both corrections,
+with all 36 executable images identical to the failing images.
+Evidence: HOME/tmp/p10-ts10-carry-v1.0aaD6j/replay-v2-ts10-v1.
+
+The PDP-6 subtraction carry distinction and corresponding GCC/SIMH
+corrections are documented separately in
+GCC-PDP6-SUBTRACTION-CARRY-20261202-V1.MD. The installed raw carry
+regression now includes both PDP-6 and KS10.
+
+The verified TS10 batch binary was installed atomically, along with
+new PCjs and PDP10-JS snapshots containing their carry corrections.
+TS10 SHA256:
+0417d25fba6afc67de5ac1ed567f386083fb9dcb0d8c5573b90805a160f79df8
+PCjs snapshot: pcjs-v1.7rg715yl.
+PDP10-JS snapshot: pdp10-js-v1.vx6c5_9r.
+All 59 installed-backend checks passed:
+HOME/tmp/p10run-backend-regression-v1.vk8m_9z5.
+
+## PCjs KA10 floating arithmetic and polled CTY (2026-12-02)
+
+Implemented ordinary single-word FAD, FSB, FMP and FDV forms and
+FSC in PCjs's existing Number-based arithmetic style. Split the
+intermediate fractions before multiplication or alignment to keep
+word arithmetic exact. Long floating modes remain separate and
+unimplemented. The candidate passed 204/210 original floating
+failure cells initially and the final six after implementing FSC.
+Thirteen raw-word cases check rounding, cancellation, exponent
+wrap, divide check and FSC against SIMH. A further 112 deterministic
+floating result vectors matched SIMH.
+
+The Type 626 console uses PCjs SerialPort and CPU timers, with
+CONO, CONI, DATAI, DATAO, CONSZ and CONSO polling, Busy/Done
+transitions and diagnostic loopback. The native batch adapter
+attaches the existing serial component and advances its CPU timers
+while stepping. Guest bytes go to stderr, separately from the
+batch protocol. All 48 original console cells passed with identical
+guest images and expected output bytes. PI delivery and additional
+boot hardware are deliberately deferred. This is not a DAIMOS boot
+qualification or a claim of complete Type 626 conformance.
+
+Evidence: HOME/tmp/pcjs-ka10-float-v1.9NCjK2P6,
+HOME/tmp/p10run-backend-regression-v1.fxb_gmv4 and
+HOME/tmp/p10run-backend-regression-v1.mlqr0j2_.
+Installed PCjs snapshot: pcjs-v1.u6v_pkk4.
+All 62 installed-backend checks passed:
+HOME/tmp/p10run-backend-regression-v1.740xanvr.
+
+## PDP10-JS ASHC (2026-12-02)
+
+The previous combined arithmetic shift mishandled shifts crossing
+the 35-bit limb boundary and sign extension of the low word.
+The revised ASHC keeps two 35-bit magnitude fields and the high
+sign separately; shifts reduce each field before multiplication
+to keep intermediate Number values exact. A nonzero shift copies
+the high sign to the low word. A zero shift preserves both words.
+The shift count is masked to the documented effective-address
+fields. Arithmetic overflow is distinguished from carry flags.
+References: DEC System Reference Manual (May 1968), section 2.5;
+KI10 Central Processor Maintenance Manual, section 8.4;
+Processor Reference Manual (June 1982), ASHC.
+
+All 45 selected original runtime failure cells now pass with
+byte-identical guest images. An independent integer oracle checks
+68 shift pairs against SIMH and the candidate, including zero,
+35/36 and 70/71 boundaries, opposite original redundant signs,
+and masked nonzero counts. This is not exhaustive flag or
+all-effective-address conformance testing.
+
+Evidence: HOME/tmp/p10-js-ashc-v1.uOAEaLXd and
+HOME/tmp/p10run-backend-regression-v1.c6qbsqt_.
+Installed snapshot: pdp10-js-v1.zbv77gma.
+All 70 installed-backend checks passed:
+HOME/tmp/p10run-backend-regression-v1.sc4kehpc.
+
+## PDP10-JS double multiply rounding carry (2026-12-02)
+
+Replay of the 70 outstanding KI10 runtime cells on the installed
+ASHC/carry/normalization build recovered 64 without further changes.
+The final six cells all compared the constant-folded result of
+(35.7 * 100.0) / 45.0 with the runtime result. The DFMP product
+rounding in fromLowBaseMultiply could leave the low fraction
+equal to 2**35, incorrectly setting its redundant sign bit
+instead of incrementing the high fraction. The correction carries
+into the high 27-bit fraction and, if necessary, normalizes a
+carry out of that field by advancing the exponent. The existing
+17-bit-limb multiplication is unchanged.
+
+The exact-word regression checks the product 214676200000,,0
+and quotient 207475252525,,125252525252 against SIMH KI10.
+It fails on the previous emulator and passes on the candidate.
+DEC Processor Reference Manual (June 1982), double precision
+floating arithmetic, DFMP/DFDV, describes the rounding and
+fraction representation. Reference:
+https://www.bitsavers.org/pdf/dec/pdp10/1982_ProcRefMan.pdf
+
+A combined replay of all original KI10 runtime and timeout cells
+passed 157/157 using the default timeout. The prior 12 compiler
+ICE cells had separately passed with the corrected GCC.
+Evidence: HOME/tmp/p10-js-fp-replay-v1.oZ8kt3yP and
+HOME/tmp/p10-js-dfmp-carry-v1.DWQ6OyqA.
+Installed snapshot: pdp10-js-v1.f2ark9pk.
+All 72 installed-backend checks passed:
+HOME/tmp/p10run-backend-regression-v1.9x46j9i6.
+
+## PCjs KA10 ASHC (2026-12-02)
+
+Large combined right shifts omitted sign extension in the low word
+and could set the redundant sign twice. Corrected the existing PCjs
+instruction implementation, following the DEC System Reference Manual
+(May 1968), p. 2-32. The 35-bit magnitude boundary and the effective
+count's modulo-256 zero case are handled explicitly. Left-shift
+overflow checks compare the magnitude fields rather than the
+redundant sign in the low word. No code was transplanted from PDP10-JS.
+
+The remaining 64 original PCjs runtime cells passed with identical
+guest executable images. The shared ASHC integer oracle now checks
+76 result pairs per architecture, including +/-256 effective counts,
+on KA10 and KI10. Combined replay of all 389 original PCjs runtime
+failures and three timeouts passed 392/392, using 120-second wall
+timeouts for the combined replay. The 12 original compiler ICE
+cells were separately recovered by the GCC correction.
+
+Evidence: HOME/tmp/pcjs-ashc-v1.GiNLB6fc and
+HOME/tmp/p10run-backend-regression-v1.aaf__fa4.
+Installed snapshot: pcjs-v1.46xaaf28.
+
+All 80 installed-backend regression checks passed:
+HOME/tmp/p10run-backend-regression-v1.9pvvelho.
+
+## Consolidation and signed shift boundaries (2026-12-04)
+
+The previously validated pending alternate-backend changes are now
+committed: PCjs 147ba10, PDP10-JS 922cffd, TS10 cc0a3cb, daimos-tools
+3b1e9aa and testkit 2451c0f6. The current backend regression exposed
+the stale shared ASHC oracle at -256 after the KI10 decoder fix.
+DEC AA-H391A-TK p. 2-40 defines the sign and eight low count bits;
+DBKAJ ROT/ROTC independently demonstrate the -256 rotation. The
+SIMH non-PDP6 ASH/LSH/ASHC/LSHC decoder now retains that count
+(264563e), and PCjs ASHC no longer maps it to zero. PDP6 behavior
+is unchanged. General instruction documentation supports this
+shift interpretation; direct hardware ASHC -256 evidence remains
+unavailable. The shared oracle uses signed nine-bit counts.
+
+82/82 focused backend checks pass. Six additional configurations
+cover all six shift/rotate forms, three effective-address patterns
+and two operand pairs (36 cases each) on SIMH KA/KI/KL/KS, PCjs KA
+and PDP10-JS KI. All six pass again after installation. The direct
+KI10 count oracle passes 92163 XCT cases. Four SIMH builds pass
+RegisterSanityCheck. The four SIMH binaries and the PCjs snapshot
+pcjs-v50-20261204 were published with previous versions backed up.
+No GCC or KCC full sweep. See REPOSITORY-CONSOLIDATION-20261204-V50.MD
+for consolidated validation and repository scope.
