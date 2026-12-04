@@ -1,3 +1,14 @@
+## Verification policy (2026-12-04)
+
+Physical PDP-6/PDP-10 hardware is unavailable. Physical-hardware
+verification, testing, timing measurement and calibration are not
+project acceptance steps for any processor. Use documentation,
+emulator/device models, independent software oracles and focused
+regressions. Historical references to physical hardware tests are
+superseded as requirements; they remain evidence limitations, not
+open tasks. Real guest/device-model execution and injected error
+coverage remain required where specified, not physical equipment.
+
 ## v1974 K17 functional closure
 
 K17 basic native 64K KA10 ONESEG 0.9 scope CLOSED.
