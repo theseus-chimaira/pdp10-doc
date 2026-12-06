@@ -634,6 +634,21 @@ for ordinary programs, but interactive DSH deliberately selects raw/no-echo
 input while its own editor is active because history and TAB completion remain
 shell policy.
 
+EDCORE v4 shares transcript line input, packed SIXBIT/ASCII7 editing and
+basic VI modes with the future native ED/EX editor. DSH selects only the
+SIXBIT link units, retaining its original 180-character line, history and
+completion policy. GCC is the selected compiler for this target. The
+GCC link gate limits the initial VM request including BSS, stack and origin
+to 16K words; dynamic heap/rounded VM still requires optimization.
+See EDCORE-20261206-V4.MD for measured sizes and acceptance.
+
+History v5 is a discardable, variable-sized SIXBIT cache. It retains
+up to sixteen entries within a 512-word dynamic budget including
+allocator overhead and never grows the APR allocation. Required
+heap growth can evict the cache, and coalesced free heap tails are
+returned via BRK. Persisted entries are retrieved on a cache miss
+without a heap allocation. See EDCORE-HISTORY-20261206-V5.MD.
+
 TTY mode is terminal state and must participate in job-control handoff.  DSH
 keeps its own raw/no-echo mode, gives a newly started ordinary foreground job
 canonical+echo mode, and restores the shell mode after the job exits or stops.

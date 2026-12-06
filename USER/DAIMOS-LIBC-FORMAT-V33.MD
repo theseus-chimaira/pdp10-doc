@@ -71,3 +71,16 @@ Do not claim native KA10+ floating-point correctness from these
 PDP-6 executions.  If a target selects a distinct representation,
 use a distinct conversion helper rather than duplicating the
 entire formatting engine.
+
+## 2026-12-04 correction (v108)
+
+The exponent limit now accepts 36 rather than 35, as required by the
+unsigned 36-bit magnitude contract above. Rounding carry out of that
+word is rejected with -1. The converter remains 95 TEXT words with no
+DATA/BSS and unchanged stack and calling convention. The full rounded
+magnitude range is 0 through 68719476735. The public precision remains
+explicit %.0f/%.0F only. Nine KCC/GCC base/GCC PDP6 caller-library
+combinations pass actual DAIMOS guest tests, as do the two separate
+GCC integer console adapter controls. See
+TOOLCHAIN/GCC-PDP6-DAIMOS-FORMAT-20261204-V108.MD. The new regression
+lives in daimos-testkit, test-daimos-float-libc-v107.

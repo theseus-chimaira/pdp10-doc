@@ -1,3 +1,10 @@
+# DAS ENGINEERING REFERENCE
+
+The embedded SIXMD text below is a historical snapshot, not the current
+manual. The authoritative installed command manual is `das/DAS.SIXMD`
+in the DAS source tree. Consult it for the current CLI, syntax, object
+formats and implementation limits. (2026-12-06)
+
 ## 2026-11-03 V1070: DXR2 ST2 METADATA CHECKING
 
 THE HOST `DXRCHECK` IN DAS MAIN NOW ACCEPTS ST2 METADATA FOR
