@@ -78,3 +78,11 @@ Dec 3 169/169 report; all six changed compiler C files in a4d8d2b
 encode identically to staged Gen2 sources. Native Make commands are
 identical; directory dependency semantics and comments differ.
 See DAIMOS/PROJECT-STATE.MD.
+
+## Superseding F1 result (v70)
+
+See GCC-PDP6-NATIVE-DF-REPRESENTATION-20261204-V70.MD. Explicit
+-march=pdp6/166 selects native arithmetic; no separate floating switch.
+The selected storage remains 62-bit D-compatible after measured
+54/62-bit prototype comparison; no artificial floating ABI split.
+Task F1 complete, F2-F9 open.

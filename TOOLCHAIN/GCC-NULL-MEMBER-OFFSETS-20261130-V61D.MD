@@ -86,3 +86,10 @@ The actual formatter and bounded output-error handling already exist.
 A separate standalone provider and explicit testkit selection remain
 necessary; the probe alone does not close any linker failures.
 No dummy I/O implementations or source exclusions were introduced.
+
+## Multiword scalar extent follow-up (v73)
+
+See GCC-PDP6-ARCH-ABI-20261204-V73.MD. Correct full double/long-long
+storage extents and native record constructor classification. New
+48/48 execution configurations and original v61d 48/48 guard, plus
+48 negative diagnostics, pass in the private v73 compiler.
