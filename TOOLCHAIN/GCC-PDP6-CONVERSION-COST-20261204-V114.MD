@@ -141,3 +141,12 @@ under HOME/tmp:
 F8.3 retains composed resident/stack measurements, actual source-form
 and hook-use inventory and final cost-policy review. No production
 installation, commit or push.
+
+## Erratum (v225)
+
+The historical FADRI 0 conversion is incorrect on Type 166: opcode
+0145 is FADRL, reads AC0 and writes AC+1. Old compiled code fails
+with nonzero AC0 on both models. See
+GCC-PDP6-NARROW-FLOAT-REPAIR-20261206-V225.MD for the corrected
+architecture-specific sequence and sampled costs. The original
+evidence is retained, not an acceptance of the old conversion.

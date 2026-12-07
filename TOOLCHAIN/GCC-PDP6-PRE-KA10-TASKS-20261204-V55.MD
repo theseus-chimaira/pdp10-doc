@@ -1115,3 +1115,291 @@ objects, 924 natural and 126 floating image/map replays exact.
 Synthetic/observer rebind, remaining source/policy joins, G2/G5-G7
 open; native DAS separate. No production install. See
 GCC-PDP6-RUNTIME-REBIND-20261206-V221.MD.
+
+## Task G5 injection and transaction rebind (v222)
+
+24 synthetic cells/864 witnesses and 48 retained guest results exact.
+96 transaction cells/1536 intervals, eight fresh observations,
+88 retained, all negative controls. Producer provenance, 112 price
+joins, changed V5 host DAS requalification and G2/G5-G7 open.
+See GCC-PDP6-OBSERVER-REBIND-20261206-V222.MD.
+
+## Task G5 producer provenance and V5 host equivalence (v223)
+
+844 derived and 296 scalar traces bound to v220b; 13232 bitfield
+calls, 64 reconstructions, 1480 scalar flag acceptances. All positive
+controls pass (24 split, 42 derived, two fallback, 5832 metadata).
+V5 host preprocessed units and six rebuilt binaries exact to V4;
+16/16 fast checks. DSH Makefile remains frozen. 112 remaining
+forms and source/policy closure, G2/G5-G7 open. See
+GCC-PDP6-PROVENANCE-REBIND-20261206-V223.MD.
+
+## Task G5 remaining integer joins (v224)
+
+92 integer forms, 90 decoded shapes, 14324 new exact timing/result
+intervals, 13 negative controls. Two identical runs. Conditional
+unlinked DPB policy; 2233/2253 forms joined, 20 FP pending. V5 host
+freeze retained during native V6 work; DSH Makefile frozen.
+G2/G5-G7 remain open. See GCC-PDP6-INTEGER-JOIN-20261206-V224.MD.
+
+## Task G5 narrow unsigned FP ISA repair (v225)
+
+0145 is FADRL on PDP-6; old FADRI 0 reads AC0 and writes AC+1.
+Four corrected base/PDP6 patterns, full sequence samples and
+32 positive/8 negative guests, 384 hook checks. Previous form
+ledger historical; v225 archive/G3, provenance and inventory
+rebinds pending. See GCC-PDP6-NARROW-FLOAT-REPAIR-20261206-V225.MD.
+
+## Task G5 runtime and emitted inventory rebind (v226)
+
+20 archives/263 members and 72 G3 objects identical. 924 natural and
+126 floating cells recompiled exact; retain 2100 guest results.
+14 hook objects, 56 corrected conversion sequences; 2236/2254
+bounded forms, 18 ordinary FP pending. Synthetic/observer/producer
+rebinds and source/policy closure remain open. See
+GCC-PDP6-RUNTIME-REBIND-20261206-V226.MD.
+
+## Task G5 remaining normalized floating joins (v227)
+
+18 ordinary rounded FP forms, 74494 exact new intervals, 140832
+historical FP samples revalidated. All 2254 current forms have
+bounded policies; normalized and narrow-conversion scopes separate.
+Synthetic/observer/producer rebinds and finite source coverage
+remain open. See GCC-PDP6-FLOATING-JOIN-20261206-V227.MD.
+
+## Task G5 current synthetic and transaction rebind (v228)
+
+24 synthetic cells/864 witnesses and 48 retained guests exact.
+96 observer cells/1536 retained intervals, negative controls and
+two identical verifications. 2254 current bounded policies retained.
+Natural producer provenance and source/policy closure remain open.
+See GCC-PDP6-OBSERVER-REBIND-20261206-V228.MD.
+
+## Task G5 extended producer provenance and V8 host equivalence (v229)
+
+844 main derived and 296 scalar cells exact to v223 semantic counts.
+80 supplementary cells newly traced with both observers; total 924
+natural derived / 376 scalar cells. All 24 split, 42 derived, two
+fallback and 5832 metadata controls pass. V8 host units and six
+rebuilt binaries exact to V5, 16/16 fast checks. Finite producer
+coverage, G2/G5-G7 remain open. DSH Makefile frozen. See
+GCC-PDP6-PROVENANCE-REBIND-20261206-V229.MD.
+
+## Task G2 current source inventory (v230)
+
+568 definitions/563 rows, 64 profiles; 577 alternatives and 104
+lowering roots accounted. 177 static opcodes, 62 absent in current
+observed ledger but all with historical samples; exact context
+reconciliation remains open. See GCC-PDP6-SOURCE-INVENTORY-20261206-V230.MD.
+
+## Task G2 static ordinary-word context extension (v231)
+
+50 additional static opcodes, 295245 exact isolated intervals,
+72/94 gap alternatives sampled. 12 special opcodes/22 paths and
+full constraint/sequence, dynamic/lowering joins remain. See
+GCC-PDP6-STATIC-WORD-20261206-V231.MD.
+
+## Task G2 static special context extension (v232)
+
+12 special opcodes, 496691 exact intervals. All 62 additional static
+opcodes / 94 gap paths now context-sampled. Full static constraint
+and sequence join, dynamic/lowering coverage remain open. See
+GCC-PDP6-STATIC-SPECIAL-20261206-V232.MD.
+
+## Task G2 static sequence and length audit (v233)
+
+Seven missing length attributes repaired; 350 observed wrong lengths.
+382 static contracts, 94 natural alternatives, 209778 static events.
+924 ordinary and 300 floating TUs byte-identical; 64 profiles unchanged.
+New private compiler identity; current rebind and remaining contexts
+are open. See GCC-PDP6-STATIC-LENGTH-20261206-V233.MD.
+
+## Task G2/G5 current compiler rebind (v234)
+
+v233 archive rebuild, 924 natural / 126 floating image/form replays,
+24 injections, 96 transaction observations, 924 producer cells and
+hook controls exact. 2254 observed bounded forms; current MD inventory
+rebound with unchanged dynamic/lowering bodies. Remaining source
+contexts, live DAS/DSH freeze, G6/G7 open. See
+GCC-PDP6-REBIND-20261206-V234.MD.
+
+## Task G2/G5 static count template contexts (v235)
+
+51 count alternatives, 3818 actual compiler printer cases and 12800
+additional indirect cases, 16618 exact intervals. 42 additional bounded
+synthetic witnesses; 241 still unwitnessed, full source semantics open.
+KCC shared binary drift separate, isolated probe prefix. See
+GCC-PDP6-COUNT-CONTEXT-20261206-V235.MD.
+
+## Task G2 indexed AC0 and sign-store correction (v236)
+
+Five real AC0 index failures repaired, plus same tablejump constraint
+and sstorehi predicate. 32 positive and 40 negative guests, 7680
+positive checks, 504 synthetic HRREM machine intervals. 924 prior
+natural assemblies exact. New compiler identity; rebind required.
+Broad Boolean/halfword matrix pending. See
+GCC-PDP6-INDEX-REPAIR-20261206-V236.MD.
+
+## Task G2/G5 current compiler rebind (v237)
+
+v236 runtime, 924 natural / 126 floating images, hooks, injections,
+transaction and producer evidence exact. 2254 historical forms plus
+8 new AC0 regression forms / 544 intervals, 2262 total. 51 count
+alternatives / 16618 intervals exact. Current MD inventory rebound;
+235 unwitnessed static alternatives remain. Full source/RTL closure,
+live tool/source reconciliation and G6/G7 open. See
+GCC-PDP6-REBIND-20261206-V237.MD.
+
+## Task G2/G5 Boolean and halfword contexts (v238)
+
+128 alternatives, 16272 actual compiler printer cases and 216 literal
+relocations, 130176 exact machine intervals. 83 additional bounded
+synthetic witnesses; 152 static alternatives remain unwitnessed.
+Full RTL/context joins and G6/G7 open. See
+GCC-PDP6-LOGIC-CONTEXT-20261206-V238.MD.
+
+## Task G2/G5 ordinary movement and arithmetic contexts (v239)
+
+45 alternatives, 5208 actual compiler printer words and 72 literal
+relocations, 41664 exact machine intervals. 34 additional bounded
+witnesses; 118 static alternatives remain unwitnessed. Full RTL/context
+joins and G6/G7 open. See GCC-PDP6-MOVE-ARITH-20261206-V239.MD.
+
+## Task G2 DIV literal repair (v240)
+
+*DIV/alt2 corrected to single-word SI literal. 4 positive and 24 old
+negative guests, 504 positive checks, 252 exact timing intervals.
+924 natural outputs exact. New compiler identity; rebind required.
+See GCC-PDP6-DIV-LITERAL-20261206-V240.MD.
+
+## Task G2/G5 differential rebind (v241)
+
+v240 runtime/FP/images/hooks/injections/transactions exact. Full
+loaded ELF delta, 563 compiled table rows / 475 strings, 924 annotated
+output pairs exact. 216 fresh producer cells, 708 main traces retained;
+2157 fresh printer cases and 188458 retained isolated intervals.
+2262 observed forms. 260 static witnesses, 117 unwitnessed. Full
+semantic closure open. See GCC-PDP6-REBIND-20261206-V241.MD.
+
+## Task G2/G5 special movement and integer arithmetic (v242)
+
+15 additional alternatives, 1726 printer words / 90 literal
+relocations, 27112 exact repeated machine intervals. 275 static
+witnesses, 102 unwitnessed. Full semantic closure open. See
+GCC-PDP6-SPECIAL-CONTEXT-20261206-V242.MD.
+
+## Task G2/G5 scalar QI and test-mask contexts (v243)
+
+Eight additional alternatives, 1676 printer words, 756 positive /
+1512 negative metadata checks, 26816 exact repeated intervals.
+283 static witnesses, 94 unwitnessed. Scalar SI upper-bit semantics
+and UNSPEC width obligations remain. See
+GCC-PDP6-SCALAR-MASK-20261206-V243.MD.
+
+## Task G2/G5 rounded floating arithmetic contexts (v244)
+
+18 additional alternatives, 2640 printer words / 96 literal
+relocations, 61632 exact repeated machine intervals. 301 static
+witnesses, 76 unwitnessed. Full semantic closure open. See
+GCC-PDP6-FP-CONTEXT-20261206-V244.MD.
+
+## Task G2/G5 control flow and stack contexts (v245)
+
+11 additional alternatives, 488 printer words / 96 label and 36
+literal relocations, 7808 exact repeated machine intervals.
+312 static witnesses, 65 unwitnessed. Full semantic closure open.
+See GCC-PDP6-CONTROL-STACK-20261206-V245.MD.
+
+## Task G2/G5 comparison and widening sequences (v246)
+
+- [x] 13 additional templates, 1020 actual sequences / 3024 words /
+  60 local branch relocations. 80 positive / 4 negative guest runs,
+  9180 positive sequence checks; 42 image/map and log replays exact.
+- [ ] 52 unwitnessed alternatives; min/max, conditional assignments,
+  pair arithmetic, shifts and byte adjustment. 283 semantic reviews,
+  121 dynamic and 104 lowering roots; timing joins and G6/G7 open.
+
+Manifest: PDP6-GCC-COMPARE-SEQUENCE-FINAL-20261206-V246.json.
+SHA256: af794737bb7a575f3c52137e0d86a9098f4d5ec5016f188e51f76ffe6edcac1c.
+Permanent result: pdp10-doc/TOOLCHAIN/GCC-PDP6-COMPARE-SEQUENCE-20261206-V246.MD.
+
+## Task G2/G5 signed and unsigned min/max sequences (v247)
+
+22 additional alternatives, 1056 printer sequences / 2592 words /
+216 literal relocations, 14784 positive checks in 124 guest runs,
+four negative guests. 64 images/maps and logs revalidated.
+347 static witnesses, 30 unwitnessed. Full semantic closure open.
+See GCC-PDP6-MINMAX-SEQUENCE-20261206-V247.MD.
+
+## Task G2/G5 carry overlap repair (v248)
+
+Two incorrect carry constraints repaired, tied five-word and
+separate earlyclobber six-word alternatives. 200 strict checks,
+24 rejected old overlaps, 136 guest runs and 4864 current positive
+checks. 924 natural assemblies identical. Five direct witnesses;
+352/379 candidate witnesses pending full current-identity rebind.
+See GCC-PDP6-CARRY-REPAIR-20261207-V248.MD.
+
+## Task G2/G5 partial v248 evidence rebind (v249)
+
+20 archives / 263 members, 72 G3 objects, 300 FP TUs, 1050 images,
+2254 historical forms and 16 hook configurations exact. 24 injections,
+96 transaction bindings and 80 supplementary producer traces exact.
+844 main producer cells, retained static contexts and integrated index
+form ledger still need rebind; 27 exact pending paths listed in the
+manifest. No new static witness, guest run, install or commit.
+See GCC-PDP6-REBIND-PARTIAL-20261207-V249.MD.
+
+## Task G2/G5 producer and partial static rebind (v250)
+
+All 844 main producer cells, plus 80 supplementary, exact; 376 scalar
+observers, 5832 declaration checks and other producer controls exact.
+2262 observed forms current, 544 index-model intervals exact. 563
+compiled MD rows / 477 templates and 924 annotated outputs checked.
+87 static paths / 8606 printer cases plus 36 DIV cases replayed; 193
+of 352 candidate witnesses current, 159 older witnesses pending.
+27 genuinely unwitnessed paths unchanged. No new guest runs, compiler
+changes, install or commit. See GCC-PDP6-REBIND-PARTIAL-20261207-V250.MD.
+
+## Task G2/G5 static rebind v251 and XOR repair v252
+
+All 352 static witnesses rebound to v248; 25298 fresh printer cases
+and 188458 historical intervals in final three matrices. Correct
+raw-72 xordisi3 overlap (code 274) in v252. 48 strict probes, 24
+guest runs, 924 natural outputs and six targeted configurations
+verified. 353 historical/current candidate witnesses, 26 genuinely
+unwitnessed; new compiler needs bounded rebind. All gates remain
+open. See GCC-PDP6-STATIC-REBIND-20261207-V251.MD and GCC-PDP6-XORDISI-REPAIR-20261207-V252.MD.
+
+## Task G2/G5 complete v252 rebind and five pair witnesses (v253)
+
+All 353 prior candidates current; 33904 printer cases, 36 DIV cases,
+100 strict carry checks. 924 producer configurations / 376 scalar
+observers current after exact four-site line map. 20 archives,
+72 G3 objects, 300 FP TUs, 2262 observed forms and 96 transaction
+bindings current. Five new pair-negation/bias/shift paths, 816
+positive checks / 14 guest runs. 358/379 static candidate witnesses,
+21 unwitnessed. Remaining semantic, dynamic, lowering, timing and
+G6/G7 work open. No source change, install or commit.
+See GCC-PDP6-REBIND-AND-PAIR-ARITHMETIC-20261207-V253.MD.
+
+## Task G2/G5 complete static candidate coverage v254
+
+All 21 previously unwitnessed alternatives qualified, 852 strict
+printer cases, 31272 positive checks / 556 guest runs. Exact
+384-path ledger (379 nonempty witnesses, four zero, one split).
+All candidate witnesses current for unchanged compiler v252.
+No new compiler defect, install or commit. Semantic/context,
+dynamic, lowering, timing, live tools and G6/G7 remain open.
+See GCC-PDP6-STATIC-CANDIDATE-COVERAGE-20261207-V254.MD.
+
+## G2/G5 indexed mask semantic ledger v255
+
+283 original obligations mapped to 285 current alternatives;
+17 register/index-mask word-equivalence reviews closed, 266
+original groups / 268 current paths open. 136 algebraic bit
+checks, 940 strict printer cases, 65800 positive guest checks /
+740 guest runs, 176 negative strict controls. All 379 static
+candidate witnesses remain current. Timing, dynamic, lowering
+and G6/G7 open. No source change, install or commit.
+See GCC-PDP6-INDEXED-MASK-SEMANTICS-20261207-V255.MD.

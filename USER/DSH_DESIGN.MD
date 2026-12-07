@@ -552,8 +552,10 @@ Background standard input remains inherited.  If a background process attempts
 to read its controlling terminal, the existing kernel foreground-TTY rule stops
 the process group; DSH does not silently redirect stdin to a null device.
 
-The job table must be fixed-size. Exhaustion must produce a clear shell error
-rather than corrupting state.
+The job table has a fixed capacity and stable numbered slots.
+In v12 only occupied slots allocate job records; consumed completed jobs
+release their records. Exhaustion must produce a clear shell error rather
+than corrupting state. See DSH-SPARSE-STATE-20261206-V12.MD.
 
 DSH should use kernel sessions and domains as defined by DAIMOS. It must
 not create a second shell-specific session/domain abstraction.
@@ -699,6 +701,20 @@ The exact compiled completion-index format may be finalized later with
 SIXMD. Its parser must be bounded and defensive.
 
 ## 14. Overlay architecture
+
+The DTFS/TSFS profile decision is binding: 12K initial optimization
+goal, 8K longer-term goal, GCC, complete shell language and resource
+limits, no interactive editor/history/completion. Use
+`DSH_PROFILE=minimal`; DSHINIT is a required one-shot overlay.
+Retain DSHPARSE across command boundaries where possible, and keep
+the evaluator resident so translated loops/functions require no
+overlay reads. No writable scratch/backing store is required.
+See DSH-TAPE-PROFILE-20261206-V7.MD for the design and
+DSH-TAPE-OVERLAY-20261206-V8.MD for the experimental actual
+startup/parser overlay pair. V8 pins the parser for the process
+lifetime and closes the bundle descriptor before evaluation.
+The following earlier decomposition
+is historical and does not override the tape profile requirements.
 
 DSH is a strong candidate for userspace overlays because it is
 long-lived but has mutually exclusive phases.

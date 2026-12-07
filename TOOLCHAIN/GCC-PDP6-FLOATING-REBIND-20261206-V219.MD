@@ -110,3 +110,12 @@ Audit tools/audit-gcc-pdp6-floating-rebind-v219.py with --prefix,
 --hooks, --work (new directory), --output (new report). Manual test.
 Manifests: PDP6-GCC-FLOATING-REBIND-20261206-V219.json, PDP6-GCC-FLOATING-COST-ORIGIN-20261206-V219.json, PDP6-GCC-FLOATING-REBIND-FINAL-20261206-V219.json.
 Final SHA256: cbdd822048b01169bc8461d83a6e6db0158ff73f50e7b0a3a579024d073c67cd.
+
+## Erratum (v225)
+
+The historical FADRI 0 conversion is incorrect on Type 166: opcode
+0145 is FADRL, reads AC0 and writes AC+1. Old compiled code fails
+with nonzero AC0 on both models. See
+GCC-PDP6-NARROW-FLOAT-REPAIR-20261206-V225.MD for the corrected
+architecture-specific sequence and sampled costs. The original
+evidence is retained, not an acceptance of the old conversion.

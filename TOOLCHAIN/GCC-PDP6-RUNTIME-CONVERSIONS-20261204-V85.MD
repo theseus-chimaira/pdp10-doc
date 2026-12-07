@@ -120,3 +120,12 @@ member, eliminating the old generic DF subtraction and comparison
 closure. Defined unsigned conversion domain verified. No change to
 signed body, ABI or arithmetic routines. See
 GCC-PDP6-CONVERSION-COST-20261204-V114.MD.
+
+## Erratum (v225)
+
+The historical FADRI 0 conversion is incorrect on Type 166: opcode
+0145 is FADRL, reads AC0 and writes AC+1. Old compiled code fails
+with nonzero AC0 on both models. See
+GCC-PDP6-NARROW-FLOAT-REPAIR-20261206-V225.MD for the corrected
+architecture-specific sequence and sampled costs. The original
+evidence is retained, not an acceptance of the old conversion.
