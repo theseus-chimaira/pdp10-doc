@@ -1,5 +1,8 @@
 # DSH: shared cleanup and matched VM high-water observation (v23)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Resident implementation
 
 Builtin descriptor setup uses the same restore helper for both
@@ -104,8 +107,3 @@ Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.00PI34 (v22 instrumented)
     edcore-dsh-live-v4-kcc-off.2NR1CP (v23 instrumented)
     edcore-dsh-live-v4-kcc-off.xyeYcl (v23 background)
-
-Next: prioritize substantial resident/heap reduction and compact
-executable representation. Reuse the matched observer for subsequent
-workload comparisons and qualify worst-case stack and physical RAM.
-The initial image deficit is not the runtime deficit.

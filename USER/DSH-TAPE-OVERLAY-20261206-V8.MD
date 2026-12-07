@@ -1,5 +1,8 @@
 # DSH tape profile: actual startup/parser overlay pair (v8)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 The v9 token-lifetime correction resolves the stored-function
 regression described below. See DSH-TOKEN-LIFETIME-20261206-V9.MD.
 The independent pipeline root-I/O failure remains open.
@@ -121,8 +124,5 @@ failure cannot prevent its execution. Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.qc2vip
     edcore-dsh-live-v4-kcc-off.j1GklQ
 
-The overlay build is an isolated implementation stage, not the
-released tape profile. Resolve the existing failures before enabling
-the overlay pair in production boot packaging; next measure real
-overlay I/O and reduce the resident executor/data representation
-toward 12K and 8K without reducing programming capabilities.
+The V8 overlay build was an isolated implementation stage, not a
+released tape profile.

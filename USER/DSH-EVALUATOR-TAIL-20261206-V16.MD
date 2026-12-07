@@ -1,5 +1,8 @@
 # DSH: evaluator tail transitions and lexical quote preservation (v16)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 LIST, AND, OR and IF share condition/result handling. The selected
@@ -75,8 +78,3 @@ Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.CUoE77
     edcore-dsh-live-v4-kcc-off.iDDOcV
     edcore-dsh-live-v4-kcc-off.Eemgr8
-
-Next: evaluate compact execution representation and eliminate duplicate
-expansion/scratch paths; do not lower fixed limits or assume that
-smaller frames alone reduce physical VM. The previously documented
-backslash/quoted-keyword defect is closed by the focused tests above.

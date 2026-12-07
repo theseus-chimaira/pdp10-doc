@@ -1,5 +1,8 @@
 # DSH: direct packed argument expansion (v26)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 P1.1 of DSH-SMALL-SHELL-RESEARCH-20261207-V1.MD now produces actual
@@ -134,9 +137,3 @@ Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.clclDP (v26 positional)
     edcore-dsh-live-v4-kcc-off.L2cDJL (v24 expansion control)
     edcore-dsh-live-v4-kcc-off.aYeky0 (v26 expansion)
-
-Next: P1.2 compact lexer/AST argument records with optional masks.
-Retain direct packed argv and single-pass glob results. Evaluate
-packed type/length metadata and exact payloads at lexer/parser boundary;
-ensure ownership of nested and persistent functions. Compare code,
-heap, stack and matched VM; do not lower any frozen limit.

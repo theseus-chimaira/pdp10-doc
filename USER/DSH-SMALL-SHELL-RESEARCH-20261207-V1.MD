@@ -1,5 +1,8 @@
 # DSH: storage techniques from small historical shells
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 Research baseline: DSH v24, private GCC v248. Initial minimal overlay
 12531 words, rounded 13312; PS sample 14336. The last matched high-water
 measurement (v23) was 15360 logical words, not 14336. This is a source
@@ -100,76 +103,9 @@ retain its verified tail-shrink path. The historical allocator is not
 proposed as a replacement; mark lifetimes and explicit promotion can
 reduce ownership bookkeeping and fragmentation.
 
-## Ranked DSH experiments (not measured savings)
-
-1. Compact arguments and paths, first expanded argv and glob output,
-   then lexer/AST storage. Keep one counted SIXBIT record of actual
-   length and a compact view/index per argument; optional quote/literal
-   masks only where required. Current expanded argv uses 12 words per
-   argument, including eleven packed payload words. At 24 arguments
-   of 1..6 chars, a one-word index plus length/payload costs 72 words
-   instead of 288 (216 less before headers/masks). A 64-char argument
-   needs all 12 counted words plus index; long-input costs must be
-   measured, not hidden. Current 17-word token includes type/length,
-   11 payload and four mask words. A short unquoted token with packed
-   type/length header, one payload and one offset can cost 3 words;
-   32 such records 96 instead of 544 (448 theoretical saving). Real
-   input includes operators, quoted/substituted args, and alignment.
-   No two-pass directory traversal; grow packed results in one pass,
-   preserving order, no-match, overflow and atomic failure semantics.
-   A single shared accessor/materialization boundary should avoid a
-   code-size explosion. Borrow immutable source slices if safe; do not
-   modify stored function bodies or ancestor argv while evaluating.
-
-2. Type-dependent nodes, not C bitfields. Fixed seven-word node using
-   union of child and redirection fields is a small control experiment;
-   simple nodes have no children in current grammar, but generic walker,
-   clear and emitter need type-aware behavior. Maximum immediate saving
-   32 words for 16 nodes, plus 16 for 8 stored nodes, before code cost.
-   Better: variable records with word-sized type/operands; e.g. unary
-   two, binary three, IF four words, SIMPLE 4..6 depending on redirects.
-   Use direct word offsets or a small index; include mapping overhead
-   and parser access code in both overlay and resident measurements.
-   For 16 nodes at average 3..4 words, 80..96 fewer payload words before
-   offset table. Stored functions use exact copies. V24 bitfield trials
-   show that reduced node size alone is insufficient; measure all code
-   and data. A compact threaded/native bytecode is a further experiment,
-   not a decision to implement a second shell language.
-
-3. Scoped temporary arena on top of existing heap. Separate persistent
-   variable/function/job/history lifetimes from command parse/expansion
-   and nested execution marks. One contiguous or chunked temporary
-   arena with reusable suffix and explicit promotion/copy of retained
-   records. Preserve failure atomicity, SOURCE/RETURN/EXIT, nested calls,
-   redirection pointers and actual BRK release. No global moving arena
-   if live pointers escape. Compare allocator headers/fragmentation,
-   instructions and maximum VM to v24; no speculative fixed giant arena.
-
-4. Resident literal pool and code sharing. Audit actual p10fold/dlink
-   coverage and GCC literal pools first. Group equal or suffix-compatible
-   immutable literals with correct PDP-6 byte pointer relocations;
-   respect mutable data, alignment and address identity. Test in toolchain
-   if implemented generally; do not paper over a toolchain defect.
-   Measure remaining duplicated diagnostic/keyword text before choosing
-   packed SIXBIT diagnostics. No compulsory catalog reads on tape.
-
-5. RUN staging lifetime. Current 192-word static block already shares
-   path scratch and directly packs environment from compact variables.
-   Investigate exact-size request or reuse of dead expansion storage,
-   preferably together with experiment 1. Moving it to heap alone may
-   only move the peak, or increase it; never lower 192-word RUN contract.
-   Verify request ownership until syscall return and nested paths.
-
-Acceptance: same GCC, same frozen 24 args/64 chars/32 tokens/16 nodes/
-8 function nodes and other limits, all host and real-DCS regression
-cases including quoted words, empty fragments, wildcards, substitutions,
-function redefinition and SOURCE. Use v23 multi-manifest VM observer
-for matched v24/new candidate workloads; additionally measure raw BRK
-and allocation classes, worst-case SP, logical APR rounding and
-kernel-side memory. No extra reads in executed loops/functions; no
-assumption of physical RAM proof from a PS sample. Preserve the 1024-word
-stack until a bounded worst-case result. Existing pipeline/root-I/O and
-full-GCC boot blockers remain independent correctness priorities.
+The candidate experiments and acceptance tasks are consolidated in
+DAIMOS DSHTODO.MD. The source observations above are research evidence,
+not an additional implementation queue.
 
 ## Evidence and limits
 

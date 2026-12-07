@@ -1,5 +1,8 @@
 # DSH: syscall selection and compact node experiments (v24)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 DSH selects its syscall veneer subset at build time from the authoritative
@@ -89,7 +92,3 @@ Evidence under HOME/tmp:
 
     dsh-node-packing-v24.cpv0CN (three trial builds and accepted subset)
     edcore-dsh-live-v4-kcc-off.to9Zo7 (33/33)
-
-Next: compact executable representation with direct native decoding,
-reduce transient argv/RUN storage and measure matched process high-water.
-Do not treat a small initial image as proof of the 12K runtime limit.

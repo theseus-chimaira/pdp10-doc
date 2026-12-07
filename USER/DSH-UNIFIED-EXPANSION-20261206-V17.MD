@@ -1,5 +1,8 @@
 # DSH: single-pass argv expansion and ownership (v17)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 The small and large simple-command paths now share one expansion
@@ -106,7 +109,3 @@ Evidence under HOME/tmp:
 
     dsh-expand-v17.gvdvVO
     edcore-dsh-live-v4-kcc-off.iWS87d
-
-Next: measure compact executable representation and unused linked
-library code before further small changes. Preserve complete
-language limits and pinned-parser policy; no bytecode executor yet.

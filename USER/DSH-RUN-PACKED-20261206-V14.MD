@@ -1,5 +1,8 @@
 # DSH: packed RUN environment and shared scratch (v14)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 The RUN V2 environment encoder reads the existing two-word variable
@@ -75,8 +78,6 @@ Evidence under HOME/tmp:
     dsh-run-packed-v14.2XNR92
     edcore-dsh-live-v4-kcc-off.hiOMCE
 
-Further significant savings require reducing interpreter/parser
-representation or linked code, not just moving fixed scratch to the
-heap. The RUN request capacity remains fixed because external command
+The RUN request capacity remains fixed because external command
 execution needs it and removing it from BSS alone does not establish
 an improvement in maximum memory demand.

@@ -1,5 +1,8 @@
 # DSH: token arena lifetime and stack-overflow repair (v9)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 The positional frame optimization is implemented in
 DSH-POSITIONAL-VIEWS-20261206-V10.MD; the measurements below
 describe v9.
@@ -87,10 +90,4 @@ Retained evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.1BT9tB  corrected observed run
     edcore-dsh-live-v4-kcc-off.LjtrXZ  remaining pipeline failure
 
-Next work: diagnose the independent root transfer failure; compact
-token and AST payloads and positional argument frames without
-reducing limits. In particular a pointer-based positional frame
-would avoid the existing fixed 24-record array and destructive
-save/restore swaps; preserve documented SOURCE and SHIFT semantics.
-Measure worst-case nested scripts/functions and physical tape I/O.
 No commit, production install or normal boot packaging change.

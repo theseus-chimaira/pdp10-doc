@@ -1,5 +1,8 @@
 # DSH: packed text input and library profile (v18)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 Script execution consumes S6REC payload directly into the existing
@@ -84,6 +87,3 @@ Evidence under HOME/tmp:
 
     dsh-packed-lib-v18.joVH5f
     edcore-dsh-live-v4-kcc-off.BJaUmG
-
-Next: reduce remaining linked code and transient heap high-water;
-measure the actual runtime budget, not only initial image size.

@@ -1,5 +1,8 @@
 # DSH: native packed SIXBIT primitives (v20)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 GCC DSH builds link dsh_s6_pdp6_v20.s and select DSH_NATIVE_S6 for
@@ -83,7 +86,3 @@ Evidence under HOME/tmp:
     dsh-native-s6-v20.M9BMhZ
     dsh-native-s6-test-v20.FqOjMi
     edcore-dsh-live-v4-kcc-off.4FG7UD
-
-Next: reduce duplicated resident executor operations and evaluate
-compact executable representation with actual peak-RAM measurements.
-Keep the parser pinned and all frozen language/resource limits.

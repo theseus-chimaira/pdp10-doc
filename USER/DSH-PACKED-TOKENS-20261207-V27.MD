@@ -1,5 +1,8 @@
 # DSH: compact lexer and AST records (v27)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 P1.2 of the small-shell research plan replaces fixed 17-word token
@@ -143,8 +146,3 @@ Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.uqRkiO (v27 expansion)
     edcore-dsh-live-v4-kcc-off.fPRcUv (v26 positional control)
     edcore-dsh-live-v4-kcc-off.os9V2r (v27 positional)
-
-Next: reduce compact record encode/decode and live compaction resident
-cost (native block operations, avoid redundant scratch materialization),
-measure raw BRK and allocation high-water, then P1.3 typed AST nodes.
-Do not confuse payload savings with total VM or lower limits.

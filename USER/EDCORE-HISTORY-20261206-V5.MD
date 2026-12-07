@@ -67,7 +67,7 @@ and the final 29-probe run report 17408. This is a sampled logical
 VM extent, not physical-residency or high-water proof. The strict 16K
 runtime target remains one page away in this sample. The initial
 request is within 16K, but only 31 words of initial margin remain.
-Further savings should focus on AST/argv and resident code.
+
 
 ## Acceptance and evidence
 

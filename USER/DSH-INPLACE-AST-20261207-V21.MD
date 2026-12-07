@@ -1,5 +1,8 @@
 # DSH: in-place token-to-AST compaction (v21)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 V22 releases unused compact argument and node capacity before
 evaluation; see DSH-AST-TRIM-20261207-V22.MD. The original v21
 measurements below describe the retained-capacity implementation.
@@ -110,8 +113,3 @@ Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.AN4Y7H
     edcore-dsh-live-v4-kcc-off.nWaesz
     edcore-dsh-live-v4-kcc-off.BzoZae
-
-Next: expose actual compact output count and reclaim unused argument
-and node capacity before evaluation if the total code/RAM trade-off
-is favorable. Measure process VM high-water and consider more compact
-executable representation. Keep parser pinned and all existing limits.

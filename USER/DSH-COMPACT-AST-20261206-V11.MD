@@ -1,5 +1,8 @@
 # DSH: exact token arenas and compact AST nodes (v11)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 V21 reuses the lexer token arena at the parse boundary; see
 DSH-INPLACE-AST-20261207-V21.MD. The original v11 measurements
 below describe the earlier separate argument arena.
@@ -107,7 +110,3 @@ Evidence under HOME/tmp:
     dsh-compact-ast-v11.o3het5
     edcore-dsh-live-v4-kcc-off.XPCTFF
     dsh-vm-observer-v11.UM88PV (cancelled build)
-
-Next: improve token growth, then reduce resident code and fixed
-state. The 12K and 8K goals still require structural savings;
-do not lower limits or add frequent overlay transitions.

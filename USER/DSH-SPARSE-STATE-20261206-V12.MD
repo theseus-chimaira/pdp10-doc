@@ -1,5 +1,8 @@
 # DSH: sparse alias/job records and direct alias expansion (v12)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 The fixed-capacity tables now contain pointers to live records.
 Unused slots are null. Alias allocation occurs at definition,
 replacement reuses the record, and UNALIAS releases it. The job
@@ -90,7 +93,5 @@ Retained evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.O6lFbI
     edcore-dsh-live-v4-kcc-off.I35klC
 
-Next: reduce resident executor code, then compact the remaining
-SIXBIT payloads and improve heap growth. Keep language limits,
-stable job semantics and the pinned parser. No production install,
+No production install,
 kernel change or commit.

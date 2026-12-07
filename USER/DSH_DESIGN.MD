@@ -1,149 +1,27 @@
 # DAIMOS DSH AND COMMAND-INTERFACE DESIGN
 
-Status: pre-V1 implementation design and specification\
-Date: 2026-09-19\
-Scope: DSH, command utilities, SIXMD command manuals, getopt/help
-support, completion interfaces, and userland overlay planning.
+Status: frozen language and ABI contract, reconciled with V54 (2026-12-07).
+Scope: native DSH, command interface and SIXMD contracts.
+Current implementation and measured acceptance: USER/DSH.MD.
+All planned DSH work: DAIMOS DSHTODO.MD.
 
 ## 1. Purpose
 
-This document is the implementation specification for the first substantial
-DAIMOS userland port: DSH.
-
-DSH is a native DAIMOS shell inspired primarily by ksh. It is not a
-POSIX `sh` port and POSIX source compatibility is not a design goal. The
-existing DAIMOSV1 DSH implementation is the starting point and source of
-proven mechanisms, but it must be adapted to the current DAIMOS kernel
-ABI and to the current PDP-10 documentation rather than copied
-unchanged.
-
-The design has four related parts that must be developed together:
-
-1.  DSH itself: parser, evaluator, variables, functions, pipelines,
-    redirection, jobs, interactive editing, completion, and eventual
-    overlays.
-2.  Core external utilities needed to make the shell useful and to
-    bootstrap later userland.
-3.  A small common getopt/help library generated from command manuals.
-4.  SIXMD command manuals as the single authoritative description of
-    command identity, options, operands, short help, completion classes,
-    and manual text.
-
-The exact SIXMD presentation language may still be revised later. The
-command-manual architecture and the requirement that
-completion/help/getopt metadata be derived from manuals are already part
-of the design.
+DSH is a native DAIMOS shell inspired by ksh, not a POSIX sh port.
+Its implementation adapts DAIMOSV1's bounded SIXBIT lexer/parser,
+environment, evaluator and input concepts to concurrent RUN/WAIT
+pipelines and native process-group job control.
 
 ## 2. Sources and authority
 
-Implementation work should consult these sources in this order.
-
-
-### 2.0 Immediate implementation prerequisites
-
-THE GCC/LIBGCC -> KCC/DAS USERSPACE CONVERSION, RUN/EXEC STARTUP ABI, DUP2, TTY
-LINE DISCIPLINE, DESCRIPTOR ISATTY, INHERITED UMASK, LOGIN INITIAL ENVIRONMENT,
-RECLAIMABLE D6FS BLOCK CACHE, AND DIRECT-SLIDE MM COMPACTOR/RELOCATOR ARE
-COMPLETE.
-
-THE FUNCTIONAL PRE-DSH KERNEL-STABILIZATION WORK IS COMPLETE.  KEEP THE
-CONSOLIDATED MONITORFS NAMESPACE, PROCESS-ONLY /PROC ALIAS, I/O-ONLY /DEV
-PROJECTION, AND THE SEEK/CHOWN/RMDIR/MTIME/STAT/DATE/TOUCH ABI PASSING THEIR
-TARGET-SIDE REGRESSIONS.  THERE IS NO OPEN FILESYSTEM/SYSCALL FEATURE GATE FOR
-SUBSTANTIAL DSH.  THE SEPARATE HARD RESIDENT-SIZE GATE REMAINS ACTIVE UNTIL
-THE FULLY CONFIGURED PERMANENT IMAGE IS BELOW 040000 AND THE FINAL
-KERNEL/BOOT/LOGIN ACCEPTANCE RUN PASSES.
-
-DO NOT ADD DAIMOSV1 SYSCTL/DEVIO COMPATIBILITY INTERFACES.  INTROSPECTION AND
-ADMINISTRATION TOOLS MUST TARGET MONITORFS.  COMPILER OR ASSEMBLER DEFECTS FOUND
-DURING THIS WORK STILL TAKE PRIORITY AND MUST BE FIXED AT THEIR SOURCE.
-
-### 2.1 Current DAIMOS source and ABI
-
-The current DAIMOS kernel and libc are authoritative for available
-system calls and process semantics. The old `USER/DSH.MD` contains
-obsolete statements saying that pipes, `dup`, `chdir`, descriptor maps,
-process groups, and job-control terminal handling are deferred. Those
-statements must not guide the new implementation.
-
-The current kernel already exposes, among other interfaces:
-
--   `SYS_RUN` / `dsys_run`
--   `SYS_WAIT` / `dsys_wait`
--   `SYS_DUP` / `dsys_dup`
--   pipe creation through `dsys_pipe`
--   `SYS_CHDIR` / `dsys_chdir`
--   `SYS_GETCWD` / `dsys_getcwd`
--   process-control operations through `dsys_procctl`
--   process groups
--   sessions
--   domains
--   process events
--   controlling-terminal attachment and foreground-process-group control
--   stopped and continued wait states
--   descriptor mapping in the current RUN structure
-
-These facilities are baseline inputs to DSH, not speculative future
-features.
-
-### 2.2 `pdp10-doc/USER/SIXMD.MD`
-
-This is authoritative for the current
-command-manual/help/getopt/completion architecture.
-
-Important rules already defined there include:
-
--   one manual is the source of truth;
--   `%SIXMD 1` identifies SIXMD source;
--   semantic headings use `@?`;
--   command identity comes from one anchored level-one heading;
--   `OPTIONS`, `OPERANDS`, `ENVIRONMENT`, `FILES`, `EXIT STATUS`, and
-    `SEE ALSO` are semantic sections;
--   option declarations generate option-parser descriptions, synopsis
-    text, HELP output, and DSH option completion;
--   operand metavariables define completion classes;
--   malformed manuals fail validation at build/install time;
--   malformed or missing installed metadata must never crash DSH or a
-    command;
--   runtime consumers should use compact generated metadata instead of
-    parsing complete manuals.
-
-### 2.3 Existing `pdp10-doc/USER/DSH.MD`
-
-This remains useful for the native SIXBIT language, namespace, parser,
-fixed-memory, function, and command-policy concepts. It must be
-corrected where it describes the older kernel ABI.
-
-### 2.4 DAIMOSV1 DSH
-
-DAIMOSV1 contains two useful implementation lines.
-
-The modular implementation provides reusable architecture:
-
--   `dsh_s6.[ch]`
--   `dsh_lex.[ch]`
--   `dsh_parse.[ch]`
--   `dsh_env.[ch]`
--   `dsh_exec.[ch]`
--   `dsh_sys.[ch]`
--   `dsh_host_text.[ch]`
-
-It already contains fixed arenas, AST parsing, variables, functions,
-control structures, command lookup, source callbacks, and host-test
-boundaries.
-
-`dsh_native.c` contains later practical native mechanisms, including
-PATH lookup, aliases, globbing, redirection, pipe handling, environment
-handling, interactive history/completion scaffolding, and native input
-handling.
-
-The new DSH should merge the useful concepts from both rather than
-choosing one wholesale.  In particular, reuse the parser/SIXBIT/environment/
-PATH/glob/redirection/alias/test architecture, but replace the old executor and
-pipeline/job-control path.  DAIMOSV1 `dsh_native.c` can execute pipeline stages
-sequentially through temporary shell-descriptor redirection; the current DAIMOS
-requires concurrent pipelines grouped into one process group with foreground
-TTY ownership transferred to the job.
+The current DAIMOS kernel, libc and userland/dsh sources are authoritative
+for implemented behavior. This document retains frozen language decisions,
+including any explicitly noted discrepancy with the implementation.
+USER/SIXMD.MD specifies the command-manual metadata format.
+USER/DSH.MD describes the tested current state; DSHTODO.MD owns unresolved
+implementation and acceptance work. Compiler or assembler defects are
+fixed at their source. No obsolete DAIMOSV1 SYSCTL/DEVIO compatibility
+ABI is required.
 
 ## 3. Fundamental DSH rules
 
@@ -158,8 +36,8 @@ limitation require a change.
 -   The resident shell must not depend on NUL-terminated byte strings as
     its native language representation.
 -   DSH uses RUN/WAIT, not fork/exec.
--   Memory use is fixed and bounded.
--   No heap growth is required for the shell core.
+-   Memory use is bounded.
+-   Variable-sized packed payloads and temporary arenas use the reclaimable heap.
 -   Ordinary utilities are external programs.
 -   Builtins exist primarily when the operation must alter the current
     shell state.
@@ -194,17 +72,21 @@ Public commands are ordinary executable files under `/SYSTEM/EXEC`; command
 lookup has no private command-map or multicall fallback.  Common implementation
 code is factored into static libraries at link time, with one command backend
 per archive member so each executable pulls only the code it needs.  Private
-helpers such as `DSHCOMP` remain under `/SYSTEM/LIBEXEC`.  `WHICH` is a normal
+helpers remain under `/SYSTEM/LIBEXEC`.  Completion runs directly in DSH;
+the former DSHCOMP helper is no longer installed. `WHICH` is a normal
 external utility and reports the public executable path.  A later shared-library
 ABI can replace the static libraries without changing the command namespace or
 DSH lookup rules.
 
-Command lookup order is:
+Frozen command lookup order is:
 
 1.  builtin
 2.  shell function
 3.  explicit path when the command contains `/`
 4.  PATH search
+
+The current evaluator checks functions before builtins; the discrepancy
+is tracked in DSHTODO.MD.
 
 Aliases are an interactive/source-language preprocessing facility and
 therefore occur before ordinary command resolution.
@@ -255,9 +137,9 @@ Background execution:
 An AND/OR chain is not backgrounded implicitly; use `BEGIN ... END &` to run
 the grouped compound command as one asynchronous job.
 
-Command substitution is reserved as:
+Bounded command substitution uses:
 
-    $( LIST )
+    $( SIMPLE )
 
 Variable disambiguation uses:
 
@@ -283,7 +165,7 @@ The parser should support a grammar equivalent to:
     FOR      := FOR NAME IN WORDS DO LIST DONE
     WHILE    := WHILE LIST DO LIST DONE
     UNTIL    := UNTIL LIST DO LIST DONE
-    GROUP    := BEGIN LIST END
+    GROUP    := BEGIN LIST END | ( LIST )
     DEF      := DEF NAME DO LIST DONE
 
 CASE is frozen as:
@@ -312,7 +194,7 @@ The first working DSH uses these fixed SIXBIT rules:
 -   single quotes `'...'` are fully literal; no variable expansion, command
     substitution, wildcard interpretation, or backslash processing occurs;
 -   double quotes `"..."` preserve whitespace and make wildcard characters
-    literal while allowing variable expansion and `$(...)`;
+    literal while allowing variable expansion;
 -   inside double quotes, backslash only quotes `"`, `\`, `$`, or a physical
     record newline;
 -   outside quotes, backslash quotes the next SIXBIT character; backslash before
@@ -350,7 +232,7 @@ Noninteractive shells do not implicitly source profiles.
 
 ## 6. Variables and environment
 
-The implementation should distinguish at least:
+The implementation distinguishes:
 
 -   ordinary shell variables;
 -   exported environment variables;
@@ -366,6 +248,9 @@ Required special parameters include:
     $1 ... $9
     $NAME
     $[NAME]
+    $@
+
+$@ is a bounded space-joined word, not implicit field splitting.
 
 Current DAIMOS implements the bounded startup contract as RUN V2 and EXEC V1.
 Both caller-side launch descriptions are self-contained and bounded, use
@@ -390,6 +275,13 @@ all 64 positions. Shell variable names and values independently fit
 64 characters, while exported combined records and filesystem components
 remain subject to their own ABI limits. The logical line remains 180
 characters and the aggregate launch record remains 192 words.
+
+V45 stores each of the 64 native variable descriptors in one 36-bit
+word: LH occupancy/export, two reserved bits and two seven-bit
+lengths; RH 18-bit heap pointer. Zero denotes a free slot. Packed
+name/value payloads remain actual-length allocations. Replacement
+allocates before freeing the previous payload; RUN reads the same
+descriptor directly. See DSH-VARIABLE-DESCRIPTORS-20261207-V45.MD.
 
 The native RUN V2 argument count limit is 24 (including argv[0]),
 matching DSH's parser and argument vectors. The environment limit remains
@@ -425,11 +317,12 @@ name did not exist.  `EXPORT NAME=VALUE` sets and exports it.  `UNSET` removes
 the variable.  Expanding an undefined variable contributes an empty fragment.
 There is no IFS-style implicit field splitting.
 
-The first DSH has no `LOCAL` or `TYPESET`.  Function calls save/replace/restore
+DSH has no `LOCAL` or `TYPESET`.  Function calls save/replace/restore
 the positional-parameter frame, but ordinary variable assignments inside a
-function affect the shell's global variable table.  `$0` remains the shell or
-script identity; `$#` and `$1`... refer to the current function/source/script
-positional frame.
+function affect the shell's global variable table.  The frozen contract specifies shell or script identity for `$0`.
+The current function-call implementation instead assigns the function name
+to `$0` and restores the caller's value on return. `$#` and `$1`... refer
+to the current positional frame. The discrepancy is recorded in DSHTODO.MD.
 
 ## 7. Functions
 
@@ -451,9 +344,10 @@ Rules:
 -   no exported functions initially;
 -   recursion is allowed only up to the fixed call-depth limit.
 
-Function bodies should be stored as compact persistent parser/evaluator
-structures. They must not contain pointers into an unloadable parser
-overlay.
+Stored function bodies are compact persistent AST copies. V46 stores the
+counted function name in the same allocation; the three-word descriptor
+contains name and body pointers and the node count. No pointer refers to
+an unloadable parser overlay.
 
 ## 8. Pipelines and redirection
 
@@ -464,7 +358,7 @@ Pipelines are baseline functionality:
 
 The implementation must:
 
-1.  allocate all required pipes;
+1.  allocate one pipe at a time as stages are launched;
 2.  launch all stages before waiting;
 3.  create one process group for the pipeline;
 4.  join subsequent stages to that group;
@@ -475,8 +369,7 @@ The implementation must:
 8.  wait for the job/process group;
 9.  restore shell foreground ownership after completion or stop.
 
-Pipeline status is the status of the last stage unless a later explicit
-feature changes that policy.
+Pipeline status is the status of the last stage.
 
 Pipeline transport is the native 36-bit word FIFO ABI.  Normal text pipeline
 stages exchange S6REC/SIXBIT words, the same representation used by native
@@ -484,34 +377,15 @@ text files.  A stage which requires complete output must tolerate short
 WRITE_WORDS results and continue until its record/buffer has been transferred;
 IPC itself does not decode text or make multiword records atomic.
 
-The implementation may use a fixed maximum number of pipeline stages,
-but this is an implementation resource limit rather than a language
-semantic. Start with a small measured limit such as 8 and adjust from
-memory measurements.
-
-Required initial redirections:
-
-    < FILE
-    > FILE
-    >> FILE
-
-Full Bourne descriptor-redirection syntax is deliberately out of scope
-until a real use requires it.
+The implemented limit is eight stages. The parent closes unused pipe
+ends immediately. Redirections are < FILE, > FILE and >> FILE.
 
 ### 8.1 Builtins/functions in pipelines
 
-This requires an explicit implementation rule because DSH has no fork.
-
-Initial rule:
-
--   shell-state-changing builtins execute only in the parent when used
-    as ordinary commands;
--   pipeline stages should initially be external commands;
--   a later DSH worker image may permit functions or selected builtins
-    in pipelines without cloning the interactive shell.
-
-Do not implement a hidden workaround that gives misleading parent-shell
-semantics.
+Shell-state-changing builtins run in the current shell. Pipeline stages
+are external commands; builtins and functions in a pipeline are rejected
+with status 126. A background compound group uses a noninteractive DSH
+worker with exported environment, not a clone of private shell state.
 
 ## 9. Job control
 
@@ -552,53 +426,44 @@ Background standard input remains inherited.  If a background process attempts
 to read its controlling terminal, the existing kernel foreground-TTY rule stops
 the process group; DSH does not silently redirect stdin to a null device.
 
+On FG, restore the job's saved foreground terminal mode before transferring
+foreground ownership and sending CONT. A background job that has no saved
+mode receives COOKED, not the shell's RAW editor mode. V42 verifies actual
+Ctrl-Z/FG/continued canonical input and Ctrl-C, plus default FG recency, on
+both minimal system builds and the standard-111 profile.
+
 The job table has a fixed capacity and stable numbered slots.
 In v12 only occupied slots allocate job records; consumed completed jobs
 release their records. Exhaustion must produce a clear shell error rather
 than corrupting state. See DSH-SPARSE-STATE-20261206-V12.MD.
 
-DSH should use kernel sessions and domains as defined by DAIMOS. It must
-not create a second shell-specific session/domain abstraction.
+DSH uses the native DAIMOS kernel sessions and domains, without a
+second shell-specific session/domain abstraction.
 No SessionFS is required: sessions and process groups are native kernel state,
 and DSH consumes the normal kernel interfaces directly.
 
 ## 10. Command substitution
 
-Syntax is reserved:
-
-    $( LIST )
-
-The implementation should eventually execute a complete DSH command list
-and capture its standard output through a pipe.
-
-The first implementation is bounded to `DSH_WORD_MAX` captured SIXBIT
-characters; start with 255 unless measurement requires a smaller bound.  Record
-separators in captured text are normalized to single spaces and trailing record
-separators are removed.  The result is one word fragment and is never subjected
-to implicit field splitting.
-
-Command substitution is allowed in ordinary unquoted and double-quoted word
-fragments, not inside single quotes.  Nesting is allowed only up to the fixed
-parser/evaluator depth.  It eventually runs a DSH worker/external DSH execution
-context and captures stdout through a pipe; it must not recursively clone the
-interactive shell state.
-
-Capture overflow, malformed nested input, or read/launch failure aborts the
-enclosing simple command with status 2 and a diagnostic.  The child status is
-not assigned to `$?` in the middle of expansion; `$?` changes when the enclosing
-command completes.
+The implemented form is one standalone unquoted $(SIMPLE) argument in a
+simple command. The captured worker command consists of unquoted words;
+compound commands, embedded, quoted, multiple and nested substitution
+forms are not supported. A noninteractive DSH -S worker captures native
+S6REC output through a pipe. The result is at most 64 SIXBIT characters;
+record boundaries become spaces and trailing boundaries are removed.
+There is no implicit field splitting. Capture overflow, malformed
+input, read/launch failure or a nonzero worker exit fails the enclosing
+command. The worker does not clone private interactive state.
 
 ## 11. Globbing
 
 DAIMOSV1 already provides useful precedent for `*` and `?`.
 
-Initial DSH should support:
+The implemented wildcard operators are:
 
     *
     ?
 
-Bracket expressions and more elaborate ksh pattern operators are
-deferred.
+Only * and ? pattern operators are implemented.
 
 Globbing is performed after variable expansion and after quote processing has
 identified literal wildcard characters.  If a pattern has no matches, the
@@ -657,106 +522,46 @@ canonical+echo mode, and restores the shell mode after the job exits or stops.
 If a foreground job changes its mode and then stops, DSH records that compact
 mode in the job entry and restores it before `FG` continues the job.  This is
 required for full-screen programs such as Elvis; merely restoring the
-foreground process group is insufficient.
-
-Richer serial-terminal editing can be added later without changing the
-shell grammar.
+foreground process group is insufficient. V50 shares the terminal
+give/take/mode operations and restores RAW on failed pipeline launch
+and refused CONT as well as normal return.
 
 ## 13. Completion
 
-Completion is required, but the exact future completion specification is
-secondary to getting DSH running.
+V44 implements command-prefix completion from the generated
+/SYSTEM/MANUAL/COMMANDS index and path-prefix completion from directory
+entries. A packed candidate and common prefix suffice; ambiguous
+matches stream directly to the terminal. The descriptor is closed
+before return. There is no separate completion process or pipe.
 
-The architecture is already fixed:
-
--   command manuals are the source of command option/operand metadata;
--   DSH does not maintain hand-written per-command completion tables;
--   DSH does not parse complete SIXMD manuals for every TAB;
--   build/install tools generate a compact validated completion index;
--   DSH reads only bounded generated metadata;
--   invalid, missing, stale, or unsupported metadata causes safe
-    fallback.
-
-Generic completion works without command metadata:
-
--   command position: builtins, functions, aliases, PATH commands;
--   path position: filesystem names;
--   variable position: shell variables;
--   job position: current jobs.
-
-Semantic completion uses standard manual metavariable classes currently
-including:
-
-    FILE
-    DIR
-    PATH
-    COMMAND
-    USER
-    DEVICE
-    PROCESS
-    NUMBER
-    STRING
-
-The exact compiled completion-index format may be finalized later with
-SIXMD. Its parser must be bounded and defensive.
+DSH_ENABLE_COMPLETION gates the module and its generated index.
+Completion is advisory: missing, invalid or unsupported metadata
+does not prevent ordinary command execution. Full SIXMD manuals
+are not parsed on TAB. The current standard implementation is
+resident. Semantic metadata format is defined in SIXMD.MD; future
+DSH work is tracked in DSHTODO.MD.
 
 ## 14. Overlay architecture
 
-The DTFS/TSFS profile decision is binding: 12K initial optimization
-goal, 8K longer-term goal, GCC, complete shell language and resource
-limits, no interactive editor/history/completion. Use
-`DSH_PROFILE=minimal`; DSHINIT is a required one-shot overlay.
-Retain DSHPARSE across command boundaries where possible, and keep
-the evaluator resident so translated loops/functions require no
-overlay reads. No writable scratch/backing store is required.
-See DSH-TAPE-PROFILE-20261206-V7.MD for the design and
-DSH-TAPE-OVERLAY-20261206-V8.MD for the experimental actual
-startup/parser overlay pair. V8 pins the parser for the process
-lifetime and closes the bundle descriptor before evaluation.
-The following earlier decomposition
-is historical and does not override the tape profile requirements.
+One source tree provides standard and minimal profiles.
+DSH_PROFILE=minimal disables editor, history and completion without
+reducing the language or fixed limits. The experimental chained
+overlay build uses the common DAS DOVL02 loader and packer:
 
-DSH is a strong candidate for userspace overlays because it is
-long-lived but has mutually exclusive phases.
+- DSHCORE: resident state, executor, expansion and job control.
+- DSHINIT: one-shot startup; no retained pointers or return addresses
+  into the overwritten initializer.
+- DSHPARSE: pinned lexer/parser after startup, sharing the initial
+  1875-word window (V54), with three spare TEXT words.
+- Optional pinned interactive window: 426 words, loaded once by
+  interactive/login paths, omitted for script workers.
 
-Provisional decomposition:
-
-    DSHCORE
-        permanent shell state, command execution, variables,
-        RUN/WAIT, descriptor handling, job table, overlay dispatcher
-
-    DSHPARSE
-        lexer/parser, compound grammar, function definition,
-        CASE/IF/FOR/WHILE/UNTIL parsing
-
-    DSHEDIT
-        interactive editor and history
-
-    DSHCOMP
-        semantic completion and command-description lookup
-
-This split is not yet frozen. Actual boundaries must be chosen from
-linker-map and call-frequency measurements.
-
-Rules for overlay-safe design:
-
--   persistent shell structures contain indices/offsets, not pointers
-    into overlays;
--   parser output must survive parser-overlay removal;
--   scripts should not require interactive overlays;
--   simple interactive commands should avoid loading the heavy compound
-    parser when practical;
--   completion should not remain resident merely because the shell is
-    interactive;
--   do not create many tiny overlays without measured memory benefit.
-
-A possible later optimization is to parse functions/compound commands
-into a compact evaluator representation, unload the parser, and execute
-from the compact representation.
-
-If the current userland lacks the required overlay loader, keep the
-source modular and overlay-safe first; do not create a private
-workaround in DSH.
+The combined DSHOVL02 file is read-only. V54 measurements confirm
+startup-only loads and no repeated loads during loops, SOURCE or
+functions. Actual DTFS/TSFS integration and RAM gates are tracked
+in DSHTODO.MD. See DSH-CHAINED-OVERLAYS-20261207-V32.MD and
+DSH-FUNCTION-STORE-20261207-V46.MD. No writable scratch/backing
+store is required for this design.
 
 ## 15. Builtin policy
 
@@ -764,7 +569,7 @@ A command should be builtin when it must modify current shell state or
 is tightly coupled to shell execution.  `.` is an exact synonym for `SOURCE`
 with the same positional-argument save/restore semantics.
 
-Expected builtins:
+Implemented builtins:
 
     EXIT
     CD
@@ -787,10 +592,7 @@ Expected builtins:
 `UMASK` with no operand prints the current three-digit octal mask; `UMASK OCTAL`
 sets the low nine permission-mask bits for the shell and future children.
 
-Possible later builtins:
 
-    LOCAL or TYPESET
-    TRAP
 
 Normal utilities should be external, including:
 
@@ -811,8 +613,8 @@ Normal utilities should be external, including:
     CMP
     STRINGS
     HEXDUMP
-    SYSCTL
-    DEVS
+    PS
+    FREE
     MODS
     MOUNTS
 
@@ -832,7 +634,7 @@ Initial command status convention:
 `$?` stores the shell-visible status of the most recently completed
 foreground command/list according to language rules.
 
-DSH itself should contain short diagnostics, not long help text. Long
+DSH contains short diagnostics, not long help text. Long
 explanations belong in manuals.
 
 Diagnostics must distinguish at least:
@@ -1032,323 +834,17 @@ A host/build tool, and eventually a native tool if useful, must:
 
 This tool belongs with userland/build tools, not inside DSH.
 
-## 21. Core utilities related to the first DSH port
+## 21. Implementation and acceptance authority
 
-The first utility set should exercise the common interfaces without
-causing feature creep.
+Public utility and common-library development is tracked in DAIMOS
+TODO.MD. DSH-specific tasks, regression requirements, optimization
+candidates and deferred features are tracked only in DSHTODO.MD.
+Completed DSH implementations and source-matched test results are
+described in USER/DSH.MD and the dated DSH reports.
 
-Phase 1:
+## 22. Explicit non-goals
 
-    TRUE
-    FALSE
-    ECHO
-    TEST
-    [
-    CAT
-    PWD
-    MAN
-    HELP
-
-Phase 2:
-
-    LS
-    STAT
-    WC
-    HEAD
-    TAIL
-    CMP
-    STRINGS
-    HEXDUMP
-
-System-inspection commands:
-
-    SYSCTL
-    DEVS
-    MODS
-    MOUNTS
-    PS
-
-Writable filesystem commands follow when needed for self-hosting:
-
-    CP
-    MV
-    RM
-    MKDIR
-    RMDIR
-    TOUCH
-
-Stream-processing commands become especially useful once DSH pipelines
-are operational:
-
-    GREP
-    TEE
-    SORT
-    CUT
-    XARGS
-
-Every newly adapted utility should use the common getopt/help descriptor
-mechanism instead of inventing local option parsing.
-
-## 22. Reuse plan from DAIMOSV1
-
-Do not begin by rewriting everything.
-
-### 22.1 Reuse/adapt first
-
-From the modular implementation:
-
--   counted SIXBIT representation;
--   lexer organization;
--   fixed parser arena;
--   AST/evaluator separation;
--   fixed variable/function tables;
--   function call stack;
--   control-structure evaluator;
--   source callback concept;
--   PATH search concepts;
--   host-test conversion boundary.
-
-From `dsh_native.c`:
-
--   native input handling concepts;
--   PATH lookup details;
--   aliases;
--   wildcard expansion;
--   redirection mechanics;
--   pipe mechanics;
--   environment handling;
--   small history/editor concepts;
--   completion frontend concepts.
-
-### 22.2 Replace or substantially revise
-
--   obsolete RUN V1 assumptions;
--   lack of current descriptor maps;
--   single-pipe limitation;
--   four-background-child model as a semantic assumption;
--   lack of process-group job control;
--   resident ordinary utilities;
--   any byte-string native shell boundary;
--   ad-hoc help/completion tables;
--   profile disablement once a correct native record reader is
-    available.
-
-### 22.3 Current DSH source
-
-THE ACTIVE `userland/dsh/` TREE IS THE SUBSTANTIAL, MODULAR NATIVE SHELL:
-`dsh.c`, `dsh_lex.c`, `dsh_parse.c`, `dsh_env.c`, `dsh_exec.c`,
-`dsh_s6.c`, AND THE PDP-6 VARIABLE FAST PATH.  THE FORMER MINIMAL SHELL
-DESCRIPTION IS HISTORICAL AND MUST NOT BE USED AS IMPLEMENTATION GUIDANCE.
-CURRENT FUNCTIONAL STATUS IS IN `USER/DSH.MD`; OPEN WORK IS TRACKED ONLY IN
-DAIMOS `userland/dsh/TODO.MD`.
-
-## 23. Implementation sequence
-
-The recommended implementation order is:
-
-### Stage 0 - maintain regression coverage for completed platform prerequisites
-
--   use the current DAIMOS checkout and pdp10-doc contract as authorities;
--   record git bases for reproducible test runs;
--   keep KCC-built INIT -> LOGIN -> DSH acceptance under regression;
--   keep RUN V2 / EXEC V1 startup-ABI regression coverage current; the bounded
-    counted-SIXBIT launch blocks, CRT0 AC1/AC2/AC3 convention, and INIT->LOGIN
-    argv[1] TTY handoff are implemented;
--   keep regression coverage for the implemented `SYS_EXT_DUP2`/`dsys_dup2()`
-    descriptor replacement operation; target probing already covers self-dup,
-    invalid-source atomicity, and pipe-end replacement;
--   keep the implemented canonical/echo TTY ABI and job-mode handoff under
-    regression;
--   keep the reclaimable D6FS block cache under pressure/regression coverage;
--   inspect current RUN/WAIT/process-control structures;
--   do not rely on obsolete ABI text in old DSH documentation.
-
-### Stage 1 - lock tests to the frozen language and invocation contract
-
-Before importing substantial parser code, add parser/semantic tests for the
-already-frozen quoting, empty-argument, CASE, variable/export, script/-C/-L,
-SOURCE, glob no-match, profile, and job-reference rules.  Do not reopen these
-rules merely because imported DAIMOSV1 code behaves differently.
-
-### Stage 2 - import the DSH core architecture
-
--   bring over the modular SIXBIT, lexer, parser, environment, and
-    evaluator structure;
--   adapt types and libc boundaries to current DAIMOS;
--   keep fixed arenas;
--   get simple external commands and shell-state builtins working.
-
-### Stage 3 - execution and redirection
-
--   current RUN descriptor mapping;
--   `<`, `>`, `>>`;
--   correct close/error paths;
--   PATH lookup;
--   environment passing;
--   statuses 126/127.
-
-### Stage 4 - pipelines
-
--   arbitrary bounded pipeline chain, limited by available process/file
-    resources rather than by a one-pipe parser restriction;
--   process-group creation/join;
--   descriptor closure;
--   last-stage status;
--   pipeline failure cleanup.
-
-### Stage 5 - job control
-
--   background jobs;
--   job table;
--   terminal foreground group;
--   Ctrl-C/Ctrl-Z behavior;
--   stopped/continued states;
--   `JOBS`, `FG`, `BG`, `WAIT`.
-
-### Stage 6 - functions and compound language
-
--   IF;
--   AND/OR/NOT;
--   loops;
--   functions;
--   CASE;
--   SOURCE;
--   positional arguments.
-
-### Stage 7 - common command interface
-
--   finalize the small generated descriptor;
--   implement getopt/help library;
--   implement HELP from SIXMD metadata;
--   adapt TRUE/FALSE/ECHO/TEST/CAT/PWD;
--   add descriptor and manual validation tests.
-
-### Stage 8 - MAN/HELP/index tools
-
--   SIXMD renderer;
--   manual validator/compiler;
--   HELP;
--   WHATIS/APROPOS index;
--   generated synopsis.
-
-### Stage 9 - completion
-
--   generic command/path/variable/job completion;
--   generated semantic command index;
--   option and operand completion;
--   safe fallback tests.
-
-### Stage 10 - overlays
-
-Only after the non-overlay implementation works:
-
--   collect linker maps and call-frequency data;
--   choose measured overlay boundaries;
--   make persistent structures overlay-safe;
--   implement the smallest useful overlay loader/interface if not
-    already available;
--   measure RAM savings and execution cost.
-
-### Stage 11 - command substitution
-
-Implement the already-frozen bounded capture semantics after the core shell is
-stable.  Profile loading belongs with login/script startup once SOURCE works.
-
-## 24. Testing requirements
-
-DSH requires host and target tests.
-
-### 24.1 Lexer/parser tests
-
-Cover:
-
--   every keyword/operator;
--   physical-record separators and token-boundary comments;
--   quoting/escaping and empty arguments;
--   redirections;
--   foreground and background pipelines;
--   compound commands;
--   malformed input;
--   arena exhaustion;
--   function nesting limits;
--   CASE patterns.
-
-### 24.2 Execution tests
-
-Cover:
-
--   lookup order;
--   PATH search;
--   status 126/127;
--   variable expansion;
--   environment export;
--   redirection;
--   descriptor closure;
--   pipeline EOF;
--   pipeline failure midway through launch;
--   background completion;
--   stop/continue;
--   foreground TTY restoration.
-
-### 24.3 Manual/getopt tests
-
-Cover:
-
--   valid semantic manuals;
--   malformed anchors;
--   duplicate options;
--   invalid option syntax;
--   invalid operand ordering;
--   generated synopsis;
--   HELP;
--   missing/corrupt descriptor fallback;
--   descriptor bounds;
--   completion classes.
-
-### 24.4 Resource tests
-
-Measure:
-
--   resident DSH words;
--   parser arena;
--   variable/function/job tables;
--   maximum pipeline memory;
--   completion working storage;
--   overlay sizes once introduced.
-
-Resource-limit failures must be deterministic and recoverable.
-
-## 25. Frozen decisions and deliberately deferred non-blockers
-
-There are no remaining language or invocation decisions that block the first
-substantial DSH implementation.  Sections 5 through 12 freeze quoting, CASE,
-variables/export, invocation/script modes, profiles, jobs, command substitution,
-and glob no-match behavior.
-
-The following are deliberately deferred and must not be decided accidentally in
-the first implementation:
-
-A. Trap/event language.  Add only after basic job control and native process
-   events are stable.
-
-B. Functions or state-changing builtins inside pipelines.  The first DSH
-   accepts external pipeline stages; a worker image is considered later if
-   measurement and semantics justify it.
-
-C. Final userspace overlay boundaries.  These are measurement-gated, not shell
-   language decisions.
-
-D. Exact compiled completion/getopt/index record layout and later SIXMD
-   refinements.  The common semantic architecture is frozen; the compact binary
-   representation may be tuned during Stage 7.
-
-E. Advanced job aliases such as `%+` and `%-`, full termios, here-documents,
-   full descriptor-redirection syntax, advanced glob operators, LOCAL/TYPESET,
-   and exported functions.
-
-## 26. Explicit non-goals for the first working DSH
-
-Do not delay the first useful shell for:
+The current frozen language does not require:
 
 -   POSIX shell compatibility;
 -   complete ksh syntax;
@@ -1366,30 +862,3 @@ Do not delay the first useful shell for:
 -   full-screen line editing;
 -   terminal-control databases;
 -   general Markdown compatibility.
-
-## 27. Completion criteria for the first substantial DSH
-
-DSH is ready to serve as the basis for the next userland/self-hosting
-work when it can reliably:
-
--   execute commands by absolute path and PATH;
--   maintain shell variables and exported environment;
--   change directory;
--   redirect input/output;
--   execute multi-stage pipelines;
--   execute foreground/background jobs;
--   stop, continue, foreground, background, list, and wait for jobs;
--   run IF/loops/functions/CASE;
--   source native scripts;
--   provide bounded history/editing;
--   provide at least generic completion;
--   use common manual-derived getopt/help metadata for adapted
-    utilities;
--   display command manuals through MAN;
--   survive malformed/missing completion metadata;
--   pass host and SIMH target tests without resource leaks;
--   remain within measured fixed memory limits.
-
-At that point DSH can become the interactive environment used to
-port/adapt the rest of the self-hosting chain, including MAKE, DAS, and
-eventually KCC.

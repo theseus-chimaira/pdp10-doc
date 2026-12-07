@@ -1,5 +1,8 @@
 # DSH: shared grammar and table-driven source emission (v15)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 The escaped-keyword defect recorded below was repaired in v16; see
 DSH-EVALUATOR-TAIL-20261206-V16.MD. The measurements below describe v15.
 
@@ -97,8 +100,3 @@ Evidence under HOME/tmp:
     dsh-grammar-v15.sjYkno
     edcore-dsh-live-v4-kcc-off.BntEqA
     edcore-dsh-live-v4-kcc-off.0vC4p6
-
-The next structural evaluation should compare a compact executable
-representation with the AST and source worker transport, accounting
-for resident decoder code, startup/worker cost, heap, stack and
-media I/O. Do not equate the emission program with that interpreter.

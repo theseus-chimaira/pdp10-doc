@@ -1,5 +1,8 @@
 # DSH: shared builtin classification (v13)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 One builtin name table and ordinal classifier replace the separate

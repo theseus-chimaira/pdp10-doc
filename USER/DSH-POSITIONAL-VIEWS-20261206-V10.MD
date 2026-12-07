@@ -1,5 +1,8 @@
 # DSH: borrowed positional argument views (v10)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 The subsequent token and AST allocation changes are documented in
 DSH-COMPACT-AST-20261206-V11.MD. The v10 measurements below are
 retained for comparison.
@@ -90,7 +93,3 @@ Evidence under HOME/tmp:
     dsh-positional-v10.zJWfcN
     edcore-dsh-live-v4-kcc-off.3eyqbi
     edcore-dsh-live-v4-kcc-off.6N75Kb
-
-Next size work: dimension the temporary token arena according
-to actual source demand and compact the AST and executor. Do not
-add overlay transitions or lower existing programming limits.

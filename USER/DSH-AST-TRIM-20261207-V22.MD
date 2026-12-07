@@ -1,5 +1,8 @@
 # DSH: release unused AST capacity before evaluation (v22)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 The parser now reports the actual compact argument/path prefix count
@@ -106,8 +109,3 @@ Evidence under HOME/tmp:
     dsh-inplace-ast-test-v22.gYvQIJ
     edcore-dsh-live-v4-kcc-off.YLxAuq
     edcore-dsh-live-v4-kcc-off.JVyLJ9
-
-Next: reduce resident size and measure whole-process high-water under
-matched workloads. Evaluate a compact executable representation,
-including the cost of the interpreter and its stored functions. Keep
-pinned parser and complete resource limits; no unmeasured stack cut.

@@ -1,5 +1,8 @@
 # DSH: in-place heap growth and direct packed output (v19)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 ## Implementation
 
 The shared DSH allocator can extend a live block in place. It first
@@ -89,8 +92,3 @@ Evidence under HOME/tmp:
     dsh-heap-grow-native-v19.ZRlzfm
     edcore-dsh-live-v4-kcc-off.rQuEWN
     edcore-dsh-live-v4-kcc-off.eOMFdk
-
-Next: prioritize resident-code savings and measure high-water on
-representative and worst-case workloads; investigate further use of
-in-place growth and compact execution representation. Do not equate
-collector payload reduction with an accepted runtime budget.

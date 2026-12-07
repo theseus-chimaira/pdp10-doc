@@ -1,5 +1,8 @@
 # DSH: compact positional argv, first small-shell implementation (v25)
 
+This dated report records its own revision and test scope, not the current
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+
 V26 supersedes post-expansion compaction with direct packed expansion.
 See DSH-DIRECT-PACKED-ARGV-20261207-V26.MD for the matched one-page
 runtime saving. V25 below remains historical evidence.
@@ -113,11 +116,3 @@ Evidence under HOME/tmp:
     edcore-dsh-live-v4-kcc-off.EkfEIk (19/19 candidate)
     edcore-dsh-live-v4-kcc-off.gxn8bH (19/19 v24 observed)
     edcore-dsh-live-v4-kcc-off.7mtMu7 (19/19 v25 observed)
-
-Next: produce actual-length counted records during expansion, not
-post-expansion compaction. Replace fixed full-size glob result storage
-with a single-pass compact builder; use the existing counted view and
-RUN contract, materialize only necessary builtin operands. Avoid retaining
-both representations across nested calls. Then address sparse token
-metadata and typed AST. Require matched peak reduction and compare
-resident cost before accepting the whole change as a RAM optimization.
