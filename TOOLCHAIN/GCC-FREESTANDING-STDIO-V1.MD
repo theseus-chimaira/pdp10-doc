@@ -13,7 +13,10 @@ Installed paths:
     $PDP10_PREFIX/lib/gcc-lib/pdp10-dec-none/3.2/freestanding/libp10stdio-v1.a
 
 The GCC source is
-gcc-pdp10/gcc/config/pdp10/freestanding/p10stdio-format-v1.c.
+gcc-pdp10/gcc/config/pdp10/freestanding/p10stdio-format-v1.c. This historical
+implementation was removed in v329; the compact profile is now
+built from the canonical shared KCC runtime/libc/p10stdio-format-v2.c.
+See PDP10-STDIO-SOURCE-CONSOLIDATION-20261208-V329.MD.
 The normal GCC build stages the header, archive, and assembled
 formatter as p10stdio-format-v1.s. Compilation is C89 with
 PDP-6-safe base instructions and -Os. No hidden heap or
