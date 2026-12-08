@@ -21,11 +21,11 @@ UNTIL/CASE, BEGIN and parenthesized groups, AND/OR/NOT, external commands,
 redirection, concurrent pipelines and background jobs.
 
 Command and argument expansion is bounded. Alias expansion precedes
-ordinary resolution. The implementation searches functions before
-builtins, then external paths; this differs from the frozen
-builtin-first design contract. Within a function, the current $0 is the function name; the caller's
-value is restored on return. Both discrepancies with the frozen contract
-are tracked in DSHTODO.MD. External lookup uses explicit paths and PATH
+ordinary resolution. Builtins precede functions, then external paths.
+Within a function, $0 retains shell or script identity; other positional
+operands belong to the function frame and are restored on return. V93
+corrects the earlier divergence from the frozen contract. External
+lookup uses explicit paths and PATH
 (default /SYSTEM/EXEC:/OPTION/BASE/EXEC). Public commands are ordinary
 executables; private helpers live in /SYSTEM/LIBEXEC.
 
@@ -48,6 +48,15 @@ script engine; no implicit profile loading. SOURCE temporarily installs
 a positional frame and restores it afterwards. BEGIN ... END & launches
 one noninteractive worker, inheriting exported environment, not private
 variables/functions/aliases.
+
+READ NAME consumes one native S6REC record from the current nonterminal
+stdin (regular file or pipe), or one character-oriented terminal line.
+An empty record sets an empty value; EOF, malformed/oversized record or
+I/O failure returns1 without changing the variable. The nonterminal
+stdin command reader consumes exactly one record, allowing READ and
+children to consume subsequent data. SOURCE retains private buffered
+input. V90 repair is in the regular source; native GCC/KCC builds and
+focused live tests pass. See DSH-SHARED-STDIN-READ-20261208-V90.MD.
 
 ## Fixed limits and memory representation
 

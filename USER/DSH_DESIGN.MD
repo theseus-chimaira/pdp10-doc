@@ -85,8 +85,8 @@ Frozen command lookup order is:
 3.  explicit path when the command contains `/`
 4.  PATH search
 
-The current evaluator checks functions before builtins; the discrepancy
-is tracked in DSHTODO.MD.
+V93 enforces this frozen order in the regular and compact evaluators.
+Functions may shadow external commands but never builtins.
 
 Aliases are an interactive/source-language preprocessing facility and
 therefore occur before ordinary command resolution.
@@ -319,10 +319,10 @@ There is no IFS-style implicit field splitting.
 
 DSH has no `LOCAL` or `TYPESET`.  Function calls save/replace/restore
 the positional-parameter frame, but ordinary variable assignments inside a
-function affect the shell's global variable table.  The frozen contract specifies shell or script identity for `$0`.
-The current function-call implementation instead assigns the function name
-to `$0` and restores the caller's value on return. `$#` and `$1`... refer
-to the current positional frame. The discrepancy is recorded in DSHTODO.MD.
+function affect the shell's global variable table. `$0` retains shell or
+script identity across function calls and SOURCE. `$#` and `$1`... refer
+to the current positional frame. V93 enforces this contract; see
+DSH-BUILTIN-POSITIONAL-CONTRACT-20261208-V93.MD.
 
 ## 7. Functions
 
@@ -431,6 +431,10 @@ foreground ownership and sending CONT. A background job that has no saved
 mode receives COOKED, not the shell's RAW editor mode. V42 verifies actual
 Ctrl-Z/FG/continued canonical input and Ctrl-C, plus default FG recency, on
 both minimal system builds and the standard-111 profile.
+V92 verifies default BG with distinct native stopped jobs and reused
+slots, and external STOP/CONT of a sleeping canonical DCS reader
+across V54, V90 and regular GCC/KCC minimal shells. See
+DSH-BG-DEVICE-STOP-20261208-V92.MD.
 
 The job table has a fixed capacity and stable numbered slots.
 In v12 only occupied slots allocate job records; consumed completed jobs

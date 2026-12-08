@@ -1,3 +1,17 @@
+## 2026-12-07 V40: DCS TRANSMIT READINESS CONSUMED BY DRIVER
+
+The v79 DCSB CONI readiness bit is now consumed by the PDP-6
+DAIMOS driver before DATAO. The paired model reports a valid
+disconnected/unconfigured line as ready, preserving the existing
+output-to-void behavior; connected lines require actual TMXR
+capacity and transmit timing. The old driver recorded 1154 stalls
+and truncated HELP DAS despite passing substring probes. Matched
+private KCC/GCC guest runs reproduce all 1858 expected characters
+with zero stalls/drops. Native disconnected/invalid/timeout and
+PI-state tests pass. See KERNEL/DCS-TX-READY-20261207-V40.MD.
+This is a simulator contract, not physical Type 630 qualification.
+The private model has not been installed.
+
 ## 2026-12-04 V49: TYPE 166 IDIV MINIMUM DIVIDEND
 
 SIMH PDP-6 now matches the tested AAP IDIV minimum-dividend setup,
