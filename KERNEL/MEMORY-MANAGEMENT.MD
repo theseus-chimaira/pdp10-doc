@@ -581,7 +581,11 @@ refused physical owner is force-released.
 The native source-linked PDP-6 `daimos-k01-mm-free-pi-v1697` regression
 checks wrong-owner and pinned refusal, a pin arriving at lock entry,
 a simulated interrupt at the delete boundary, PI balance and normal
-release. Deleting the exclusion fails a deliberate mutant. Related
+release. Deleting the exclusion fails a deliberate mutant. The historical
+v1697 entry point was retired in v328; its current successor is
+`daimos-k01-mm-free-pi6-20261207-v39.sh`. The successor tests PI6-only
+exclusion, typed refusals, descriptor shifts and exact PI restoration,
+and rejects three unsafe mutants. Fresh replay in v328 passed. Related
 swap, TTY, u-area, FIFO, DPY and DTFS scratch tests link the actual
 production PI routines; the legacy source-linked pin test's extraction
 was tightened to avoid unrelated allocation/rebase code. KCC builds
