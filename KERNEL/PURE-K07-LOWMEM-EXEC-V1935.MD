@@ -33,3 +33,18 @@ physical I/O or PI6 acceptance; compressed/XIP execution is not
 covered by the new fixture. K07 remains open for namespace admission,
 fatal/private-stack lifetime, MEMFS mutation, poisoned retirement
 and integrated physical validation. RAW PURE/mode3 remain default OFF.
+
+## EXEC VM_NONE continuation correction (2026-12-08, V120)
+
+Physical 256K V1 and V2 pressure controls reproduced an inherited deadlock:
+old VM gone, transaction still active, private executive continuation blocked
+by VM_NONE scheduler admission. Retain the existing mapping/transaction bit
+through teardown/reload/launch-copy release. Admit VM_NONE only with stable
+u-area, held transaction or fatal cleanup, and a saved non-user PC; no APR
+restore from NONE. Normal, RT and ready-once selection are tested (18 cases,
+two unsafe mutants). Forced uncompressed and canonical d6block-compressed
+V1/V2 real replacements each witness <HE/HALT. The V2 dispatcher copies its
+five replacement startup words to the private stack only when closing
+selected FILEs after commit. Controlled provider sleep/clobber and refusal
+plus unsafe mutant pass (V121). Kernel object TEXT +8 vs V117, no new BSS.
+This does not qualify every physical provider failure or all PURE K07 paths.

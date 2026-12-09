@@ -194,6 +194,16 @@ THE KERNEL DOES NOT IMPLEMENT COMMAND HISTORY, TAB COMPLETION, CURSOR MOTION,
 WORD ERASE, ANSI/VT ESCAPE PARSING, TERMINAL CAPABILITY DATABASES, UTF-8 POLICY,
 OR SHELL-SPECIFIC EDITING.
 
+V136: after READCHAR consumes the final byte of a nonempty Ctrl-D line,
+retain the existing buffer as an empty READY EOF record. The next
+READCHAR returns -2 once and resets it; an empty READY EOF can also be
+consumed by the word-read path. Previously the final byte reset the
+buffer prematurely, so a line-oriented consumer could join the next
+input. No added per-TTY storage or new mode. Native DCS cooked partial
+and empty EOF followed by a distinct next line pass in the GCC96K DSH
+READ suite. Standalone mixed character/word read qualification remains
+open.
+
 ## 4. BUFFERING AND MEMORY
 
 DO NOT RESERVE A LARGE LINE ARRAY FOR EVERY POSSIBLE TTY.

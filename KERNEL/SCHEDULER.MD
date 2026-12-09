@@ -1,3 +1,9 @@
+## V130/V131: native caught events without process growth
+
+See [PROC-EVENTMASK-20261208-V131.MD](PROC-EVENTMASK-20261208-V131.MD)
+for the owner-only event-mask ABI, interruptible waits, mandatory teardown
+and focused GCC/KCC qualification. No process descriptor or u-area growth.
+
 ## v1256: resident locality within equal normal-scheduler priorities
 
 A frozen 256K PDP-6 F07 guest exposed avoidable disk-swap churn:

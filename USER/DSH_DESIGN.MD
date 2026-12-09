@@ -91,6 +91,21 @@ Functions may shadow external commands but never builtins.
 Aliases are an interactive/source-language preprocessing facility and
 therefore occur before ordinary command resolution.
 
+V116 adds `COMMAND NAME [ARG ...]`: the prefix operates on the already
+expanded counted argument vector, bypassing aliases and functions of NAME
+while retaining builtin-first resolution. `COMMAND -- NAME` ends option
+processing; prefixes can be nested. Assignment syntax is not interpreted
+as a command target. External COMMAND targets may be pipeline stages. Builtin targets use
+the V140 isolated worker and its existing RUN-size bound.
+
+`WHENCE NAME` and `COMMAND -V NAME` inspect normal resolution without
+starting a process. Output is `ALIAS VALUE`, `BUILTIN NAME`, `FUNCTION NAME`
+or the first existing explicit/PATH candidate. ALIAS itself is exempt
+from alias preprocessing, as in ordinary execution. A path result is
+namespace presence, not a DXR format/access/admission guarantee. The first
+existing candidate is the same stopping rule as RUN after a failed launch.
+Invalid usage returns 2, missing names 127. No independent command cache.
+
 Every installed normal command should have a matching validated command
 manual once installation tooling enforces the policy.
 
@@ -144,6 +159,10 @@ Bounded command substitution uses:
 Variable disambiguation uses:
 
     $[NAME]
+    $[NAME:-WORD]
+    $[NAME:=WORD]
+    $[NAME:+WORD]
+    $[NAME:?WORD]
 
 The shell must not attempt to force unavailable Unix punctuation into
 the language merely to resemble Bourne shell syntax.
@@ -252,7 +271,26 @@ Required special parameters include:
 
 $@ is a bounded space-joined word, not implicit field splitting.
 
-Current DAIMOS implements the bounded startup contract as RUN V2 and EXEC V1.
+V128 extends named-variable expansion within the same SIXBIT brackets.
+`:-` supplies a value when the variable is unset or empty; `:=` also
+assigns it, preserving export status and resetting the GETOPTS cursor
+when assigning OPTIND. `:+` expands its operand only when the variable
+is nonempty; `:?` reports the operand (or `UNSET OR EMPTY`) on stderr
+and fails that command with status 2. A nonempty variable is returned
+unchanged for `:-`, `:=`, and `:?`. These are lazy single-word operands,
+not field splitting or embedded command substitution. Quote spaces and
+metacharacters through the ordinary lexer; escaped/literal `]` is data.
+At most four bracket levels and the existing 64-character limit.
+The selected operand uses the existing range evaluator and original
+quote/literal masks; no temporary token or secondary parser. Assignment
+is published after successful operand expansion, without rollback of
+prior successful assignments on subsequent failure. Prompt templates
+retain their read-only V115 syntax. Repeated-token sharing must exclude
+bracket expressions to preserve side effects. Positional/special
+parameters do not acquire the new operators. Full native pressure and
+stack-depth acceptance are separate from the focused semantic tests.
+
+Current DAIMOS implements the bounded startup contract as RUN V2 and EXEC V1/V2.
 Both caller-side launch descriptions are self-contained and bounded, use
 counted SIXBIT argument/environment records, and contain no graph of raw user
 pointers.  RUN retains its process-group and descriptor-map fields.  RUN and
@@ -265,7 +303,7 @@ image receives:
 
 Each argv/environment string is a counted SIXBIT record in child memory.
 Environment records use `NAME=VALUE`.  RUN V2 places the counted executable path first, followed by argv records,
-environment records, and descriptor mappings.  EXEC V1 places the counted path
+environment records, and descriptor mappings.  EXEC V1/V2 places the counted path
 first, followed by argv and environment records.  INIT passes the configured
 TTY id to LOGIN as argv[1]; the old private AC1=TTY convention is gone.
 
@@ -288,6 +326,34 @@ matching DSH's parser and argument vectors. The environment limit remains
 16 and individual RUN path/argument records remain limited to 102
 characters. MAKE and XARGS use the same public RUN argument constant.
 The existing startup area and on-disk executable format are unchanged.
+
+EXEC V2 (V117) retains the three-word header and record layout. The LH of
+argc is a close-on-success bit mask for FDs 0..15; the top two LH bits must
+be zero. V1 still requires zero LH and inherits its descriptors unchanged.
+The kernel closes selected live entries after image commit; an absent FD
+is harmless. Postcommit provider refusal enters the existing fatal-close
+path, never resumes the destroyed image. No persistent kernel field is
+added. V118 DSH implements `EXEC [--] PROGRAM [ARG ...]` with external PATH
+resolution and native image replacement, not RUN/WAIT. It tracks executor
+owned descriptors, retains ordinary standard redirections, and shares the
+bounded 192-word RUN path/argv/environment builder. Success never returns;
+ordinary failure restores TTY mode and uses the existing descriptor unwind.
+No bare EXEC; in a pipeline EXEC replaces only the isolated worker. V120 retains the kernel transaction
+hold across VM_NONE and protects the startup vector against provider sleep.
+V122 reserves executor-private FILEs above stderr even with inherited closed
+streams. A saved stream is unchanged, originally absent, or a retained
+private duplicate. A successful restore closes the duplicate; a failed
+restore retains it for exit cleanup and stops evaluation. EXEC's close mask
+never includes inherited nonstandard descriptors. The eight stdio patterns
+and inherited FD7 have been verified on the actual PDP-6 replacement path.
+V125 extends ownership to history and completion, retaining refused private
+closes in the same mask until later cleanup or EXEC/EXIT. RUN maps only
+present standard streams, using one presence snapshot for both count and
+fill; unrelated inherited and private FDs never propagate. Sixteen native
+RUN variants confirm the exact child FD set and new PID. Full physical
+provider-failure and release qualification remain outstanding; see project
+state and release gate.
+
 The previous kernel limit of 16 rejected otherwise valid shell commands
 for native DLINK with 16 archives. The full 256K PDP-6 disk/drum boundary
 replay (`daimos-native-kcc-resume-dlink-v5.py`, daimos-testkit) accepts
@@ -317,12 +383,38 @@ name did not exist.  `EXPORT NAME=VALUE` sets and exports it.  `UNSET` removes
 the variable.  Expanding an undefined variable contributes an empty fragment.
 There is no IFS-style implicit field splitting.
 
-DSH has no `LOCAL` or `TYPESET`.  Function calls save/replace/restore
-the positional-parameter frame, but ordinary variable assignments inside a
-function affect the shell's global variable table. `$0` retains shell or
+V134 supports bounded `LOCAL NAME [VALUE]` (no general TYPESET).
+At most four declarations per function call; default empty, unexported.
+Duplicate declaration in the same frame and declarations outside a function
+return 2. Nested functions see the active binding and can shadow it again;
+SOURCE shares the active function frame. Ordinary assignments without LOCAL
+remain global or update the visible caller binding. UNSET hides a local
+without releasing its name/slot; SET/EXPORT can revive it. The original
+one-word descriptor (including export and payload ownership) is saved in
+the frame; two spare bits identify reserved/hidden locals. Unwind frees
+only the local payload and restores the original descriptor without
+allocation. Local OPTIND saves/restores the scanner cursor. V135 preserves
+the last file/SOURCE command status at EOF. Function calls also save/replace/restore
+the positional-parameter frame. `$0` retains shell or
 script identity across function calls and SOURCE. `$#` and `$1`... refer
 to the current positional frame. V93 enforces this contract; see
 DSH-BUILTIN-POSITIONAL-CONTRACT-20261208-V93.MD.
+
+### READ (V136)
+
+`READ NAME [NAME ...]` accepts up to 23 destination names, all validated
+before input. One name preserves the full line. Multiple names split on
+SIXBIT spaces: skip leading/interfield spaces, trim trailing spaces, and
+preserve interior spaces in the last name's remaining text. Missing fields
+are empty; no IFS setting or implicit shell tokenization. Limit64 chars.
+Use exactly one S6REC record on shared stdin, without read-ahead; TTY
+uses native READCHAR. Empty line succeeds, empty EOF or I/O/record error
+fails with status1 and no assignment. Nonempty partial terminal Ctrl-D
+assigns fields and returns1; oversized terminal lines are drained.
+Caught events return2 before assignment. Allocation failure returns1,
+leaving earlier successful left-to-right stores intact. The original
+READ export behavior is retained. The kernel preserves the one-shot
+partial-line EOF boundary in its existing canonical buffer.
 
 ## 7. Functions
 
@@ -339,6 +431,12 @@ Rules:
 -   functions use normal command invocation syntax;
 -   functions shadow external commands;
 -   `RETURN [STATUS]` exits the current function;
+-   `BREAK [N]` and `CONTINUE [N]` control active FOR/WHILE/UNTIL loops;
+    N defaults to 1, must be positive and within current loop depth.
+    Function and SOURCE frames isolate caller loops. Pending control
+    propagates through LIST/IF/AND/OR/NOT via ordinary evaluator returns,
+    never skipping resource cleanup. Each crossed loop consumes one level.
+    Return/exit requests also take effect after evaluating loop conditions.
 -   `EXIT` exits the shell;
 -   no closures;
 -   no exported functions initially;
@@ -378,14 +476,79 @@ WRITE_WORDS results and continue until its record/buffer has been transferred;
 IPC itself does not decode text or make multiword records atomic.
 
 The implemented limit is eight stages. The parent closes unused pipe
-ends immediately. Redirections are < FILE, > FILE and >> FILE.
+ends immediately. V137/V138 add 2> FILE, 2>> FILE, 2>&1 and 1>&2 to
+< FILE, > FILE and >> FILE, with at most three ordered operations per
+simple command. Save each changed destination once, restore in reverse.
+V145 integrates the V144 explicit shared-cursor native extension.
+Promote each opened regular-file redirection before DUP/RUN and the
+source of each explicit duplication; positionless streams need no
+cursor. The shared position is retained across child RUN mappings and
+successive commands in functions. Ordinary unmarked native DUP/DUP2/RUN
+keep independent offsets. A failed promotion fails redirection (status1)
+and restores saved descriptors; no forced append. Native GCC/KCC FILE
+suite and integrated GCC96K DSH31/31 plus MM/D6FS7/7 pass. Full release
+qualification remains separate.
+
+V139 literal here-documents use << DELIMITER as the final tokens on a
+physical line. One document per physical command line, at most eight
+native S6REC words including headers (one line up to42 characters).
+The body is opaque, literal and stored in the token arena, then prefills
+one existing native pipe and closes its writer. No temporary file or
+extra process. Reject overflow after consuming through the delimiter;
+unterminated documents fail. V147/V148 regular background groups use the same validated postfix
+body wire as compact and preserve opaque here-document records.
 
 ### 8.1 Builtins/functions in pipelines
 
-Shell-state-changing builtins run in the current shell. Pipeline stages
-are external commands; builtins and functions in a pipeline are rejected
-with status 126. A background compound group uses a noninteractive DSH
-worker with exported environment, not a clone of private shell state.
+V140 admits builtin and function stages through isolated DSH workers.
+The parent packs a versioned, pointer-free snapshot into the existing
+atomic native RUN argument packet (maximum192 total words). Visible
+variable values/export flags, aliases, function postfix bodies, positional
+arguments, status and option cursor are copied, not shared. The command
+vector is already expanded by the parent; it is not expanded again.
+Worker validates the entire packet before evaluating. Ordinary child
+commands inherit its group. Jobs, traps and local restoration frames
+are not inherited. V146 nested foreground pipelines inherit the worker
+group, wait by exact direct PID, and cancel only started direct children
+on partial launch failure. V167 integrates scoped RUN lifetimes and
+local background supervisors. Each local background tree uses one
+supervisor in the inherited outer process group. Its atomic snapshot
+uses command-count zero followed by a bounded validated postfix body;
+regular AST lowering and compact postfix agree. Each has its own local
+job table, exact supervisor PID WAIT, JOBS and %slot; FG/BG return126
+inside workers. Explicit WAIT permits completion; otherwise worker EXIT
+cancels outstanding descendants. No inherited jobs/traps/restore frames.
+All pipeline stage RUNs and explicit background group workers opt into
+SYS_RUN_SCOPED; descendants inherit irreversibly across EXEC and domain
+or credential changes. Unmarked ordinary foreground RUN remains as
+before. Failed launch/transfer/table admission cancels exact direct
+children with SCOPE_CANCEL; BUSY retries, accepted roots reaped before
+unexpected refused roots, no enclosing-group TERM fallback. A refused
+live child may require natural exit. Native V166 pressure on GCC/KCC96K
+7/7 each CLEAN, actual SWAP state in both exit/cancel phases; slot and
+FILE balance, no new static state. Full physical refusal and release
+qualification remain open. Indirect descendant cancellation and full job-control testing
+remain open. Oversized state fails2 before starting a stage.
+No control pipe is used for the atomic RUN snapshot (V149 adds explicit nonfatal control writes for group transfers). Ordinary writing after worker death would be fatal
+under the existing native PIPE semantics. Compact GCC96K native tests
+pass, including V141 compact alias serialization and oversized snapshot
+refusal with partial launch cleanup (39/39); regular GCC exceeds the current image gate, and regular runtime,
+full pressure, STOP/CONT and malformed packet tests remain open. A separate
+background compound group uses the prior noninteractive DSH worker with
+exported environment, not a clone of private shell state. V147/V148
+regular and compact both transfer validated 0137 postfix bodies; regular
+lower/lift reuses the function wire routines, materializes only the
+active sequential subtree, and preserves opaque here documents. Both
+receivers consume the promised body on allocation refusal. V149 uses
+explicit nonfatal WRITE_WORDS control transfers: a closed reader returns
+-1 rather than killing the sender; ordinary data pipes retain fatal PIPE.
+The parent cancels/reaps a failed start. Native V1497/7, compact32/32 and
+V150 immediate receiver-death injection11/11 CLEAN, host10/10 each.
+V149 regular diagnostic32/32 CLEAN using redirected SOURCE output
+checked after WAIT; original concurrent TTY output fixture failed on
+interleaving.
+Regular release gate unchanged. Indirect descendant lifetime and local
+background support integrated in V167 as described above.
 
 ## 9. Job control
 
@@ -513,6 +676,36 @@ GCC link gate limits the initial VM request including BSS, stack and origin
 to 16K words; dynamic heap/rounded VM still requires optimization.
 See EDCORE-20261206-V4.MD for measured sizes and acceptance.
 
+V169 extends the existing EDCORE library, not the shell: e,r,cw,dw,C/D
+share one line implementation for SIXBIT/ASCII7 and the existing
+three-word state, with r/c/d pending encoded in the mode word. Packed
+range erase and replace are independent of terminal, history or shell;
+legacy single-character erase calls the range primitive. Shift whole
+words plus residual fields in one pass, no scratch storage. The future
+ED/EX/VI editor should reuse the library and extract common motion/action
+logic from transcript rendering where needed, not clone either layer.
+Use the appropriate existing library API and optimize it before adding
+private primitives. See EDCORE-20261208-V169.MD; standard full guest
+qualification, history navigation/search/undo and size optimization open.
+
+V170 extends the shared line API with positive, nonmutating navigation
+requests for j/k, /, ?, n. EDCORE does not know history or file names;
+DSH resolves those actions against its last16 history records. Literal
+substring search, direction repeat without wrap, restored draft, separate
+query edited by EDCORE, no permanent allocation. A cache miss scans the
+valid S6REC prefix once and tests only the retained offset ring; !PREFIX
+and indexed recall share the lookup. Two31-word caller-local lines and
+three scalars hold draft/query state. Native diagnostic20/20 CLEAN;
+standard GCC initial19372 rejected by unchanged gate, sampled20480.
+See EDCORE-20261208-V169.MD V170 follow-up.
+V171 adds one-change u via pure EDCORE packed checkpoint/restore and
+optional shared key_undo entry. Caller-owned30-word snapshot +4-word
+descriptor on getline stack; no permanent/heap state. Insert/cw/C
+and TAB share grouped undo; history replacement resets it. One-shot,
+no redo. Native diagnostic25/25 CLEAN; standard initial19607 rejected,
+sampled21504. Bounded VI implementation complete; full release gates
+remain. See EDCORE-20261208-V169.MD V171 follow-up.
+
 History v5 is a discardable, variable-sized SIXBIT cache. It retains
 up to sixteen entries within a 512-word dynamic budget including
 allocator overhead and never grows the APR allocation. Required
@@ -529,6 +722,27 @@ required for full-screen programs such as Elvis; merely restoring the
 foreground process group is insufficient. V50 shares the terminal
 give/take/mode operations and restores RAW on failed pipeline launch
 and refused CONT as well as normal return.
+
+### 12.1 Dynamic prompts (V115)
+
+PS1 selects the primary prompt and PS2 the continuation prompt. If unset,
+use `# ` and `> ` respectively; an explicitly empty value prints nothing.
+Stored templates are expanded once at display time using the existing
+parameter syntax. For example:
+
+    SET PS1 '$USER:$PWD:$?> '
+    SET PS2 'MORE> '
+
+Single quotes preserve the template when assigning it. `$PWD` and `$[PWD]`
+are virtual only during prompt expansion: query the actual current directory,
+without reserving a variable slot or changing ordinary PWD semantics. Other
+parameters, including `$USER`, `$$` and `$?`, use normal expansion. A stored
+backslash escapes a following dollar or backslash. Expanded values are not
+rescanned. No command substitution, globbing, heap allocation, state change,
+or overlay reload is needed. Invalid or overflowing expansions use the default
+prompt without printing a partial expansion. The existing 64-character bound
+applies to the template and result. Standard completion redraw retains the
+current prompt kind (PS1/PS2). Noninteractive workers print no prompts.
 
 ## 13. Completion
 
@@ -592,6 +806,14 @@ Implemented builtins:
     BG
     ALIAS
     UNALIAS
+    COMMAND
+    WHENCE
+    EXEC
+    GETOPTS
+    BREAK
+    CONTINUE
+    TRAP
+    LOCAL
 
 `UMASK` with no operand prints the current three-digit octal mask; `UMASK OCTAL`
 sets the low nine permission-mask bits for the shell and future children.
@@ -697,7 +919,24 @@ principle should not change.
 
 The build validator must reject malformed semantic metadata. Runtime
 programs must safely degrade if installed generated metadata is absent
-or corrupt.
+or corrupt. Completion is an advisory input aid: per-command basename
+lookup is sufficient (user decision 2026-12-09). A structurally valid but
+stale descriptor may supply an inaccurate hint; command execution and
+validation remain the application's responsibility. Do not bind hints to
+executable checksums, timestamps, generations, or change VFS/D6FS for
+freshness. Installation maintains metadata. V192 provides one compact
+name-indexed metadata bundle and a bounded on-demand binary-search reader;
+see SIXMD.MD. V193 links the reader into standard interactive DSH and
+adds explicit SIXMD option placement policy (leading, ONCE, ANYWHERE).
+It uses a bounded segment/argument scan, no execution or expansion,
+and reuses streaming candidate matching and directory search. Unknown
+or malformed metadata falls back to path completion. The generated
+COMPLETE.V193 is included by the standard disk packaging rule. Host
+context/FD tests, native descriptor/bundle/HELP tests, and 27 DCS probes
+per compiler pass on the private 96K diagnostic system. GCC initial
+VM21138; sampled logical VM22528/27648 for GCC/KCC, not high water.
+No regular release, tape/worker/pressure acceptance or ABI freeze yet.
+The next phase is RAM-first optimization, not further language features.
 
 ## 19. Common getopt/help library
 
@@ -757,7 +996,7 @@ Generated short help contains at least:
 Programs must not carry a second hand-maintained help text table.  Basic
 command execution must not depend on help/manual metadata being available.
 
-### 19.4 Proposed library boundary
+### 19.4 Library boundary (V127)
 
 Keep the library mechanical. A conceptual interface should provide
 operations equivalent to:
@@ -771,8 +1010,33 @@ operations equivalent to:
 
 Do not make the library parse full SIXMD at runtime.
 
-The exact C API should be designed when the first two or three utilities
-are converted, so it reflects real call sites instead of speculation.
+V127 implements the mechanical scanner in `libc/s6_getopt-v1.c` and
+`s6_getopt-v1.h`, independently of DSH. It accepts a descriptor payload,
+current and next argument views, and caller-owned result/cursor. The
+caller adds `advance` to its argument index. Arguments are borrowed slices,
+including empty required values; no allocation, global state, I/O or
+copying. The descriptor uses uppercase SIXBIT letters/digits, optional
+following colon for required argument, leading colon for silent errors.
+Groups, attached values, `--`, and first-operand termination are supported.
+A future generated per-utility descriptor can feed this same interface;
+HELP rendering and semantic validation remain separate. This is a static
+libc archive member and currently directly linked by the DSH build, not a
+runtime-shared library or a new resident overlay.
+
+The DSH adapter implements `GETOPTS OPTSTRING NAME [ARG ...]`. Without
+explicit arguments, it borrows the active positional view. `OPTIND` is
+one-based, unset means 1, bounded 1..25. User assignment or unset of OPTIND
+resets the single cursor word even midway through a group or after `--`.
+The caller resets it before scanning a new list. `OPTARG` is unset when no
+value is present. NAME must be a valid variable other than OPTIND/OPTARG.
+Unknown option returns `?`; missing required value returns `?`, or `:`
+in leading-colon mode. Silent mode sets OPTARG to the offending character;
+normal mode writes a diagnostic. Status 0 means an option or reported
+option error, 1 end, 2 bad usage/resource failure. At end NAME becomes `?`.
+The positional view is never shifted. Variable publication is not an
+atomic three-variable transaction on allocation failure, but the cursor
+is committed only after all stores succeed. Native tests cover actual
+function arguments, reset, empty and missing values and index 10/11.
 
 ## 20. Manual-related utilities
 
@@ -846,6 +1110,15 @@ candidates and deferred features are tracked only in DSHTODO.MD.
 Completed DSH implementations and source-matched test results are
 described in USER/DSH.MD and the dated DSH reports.
 
+### Bounded interactive history substitution (V138)
+
+When history is enabled, whole primary-prompt lines !!, !1 through !16
+(by recency), or !PREFIX recall the newest matching record. Perform one
+replacement, display the recalled line and save it in existing history.
+Do not expand PS2, scripts, or embedded designators. No additional history
+storage; ordinary infix ! remains a pipeline. The history-only diagnostic
+profile passes focused native tests; full profile acceptance is separate.
+
 ## 22. Explicit non-goals
 
 The current frozen language does not require:
@@ -859,7 +1132,7 @@ The current frozen language does not require:
 -   advanced ksh pattern operators;
 -   bracket glob expressions;
 -   process substitution;
--   here-documents;
+-   unbounded or expanded here-documents;
 -   full Bourne descriptor syntax;
 -   exported functions;
 -   unbounded history;

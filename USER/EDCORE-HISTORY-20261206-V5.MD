@@ -102,3 +102,75 @@ DSH starts was not retested in this focused stage. Full shell
 conformance, concurrent append ordering, execution speed, and the
 strict 16K runtime limit remain unverified. No commit or production
 installation. Elvis and EDCORE's editor implementation are unchanged.
+
+## V170 navigation/search follow-up
+
+The indexed, prefix and interactive literal substring lookup now share
+the same cache and disk reader. A miss scans the valid S6REC file once
+and seeks only among the retained16 offsets in the requested direction;
+no repeated scan for each candidate. Existing dirty-cache, damage and
+close policy retained. VI j/k, /, ?, n are library actions interpreted
+by DSH; draft and search query are caller-local stack storage. No new
+heap allocation or persistent data. Host tests and GCC96K diagnostic
+20/20 CLEAN; see EDCORE-20261208-V169.MD. The 16K release gate and
+crash-atomic append qualification remain open.
+
+
+## V185-V187: ordered persistent history
+
+V184 supplies the explicit D6FS record-append ABI. DSH now issues exactly
+one SYS_WRITE_WORDS with SYS_WRITE_RECORD_APPEND per S6REC (1..31 words),
+not the generic retry-until-complete helper. The first append opens RDWR,
+CREATE, APPEND and scans existing records on that descriptor using the
+bounded shared S6REC reader. A damaged or unreadable suffix stops writes
+for the session; no automatic repair or truncation. If found before any
+local append, valid prefix entries remain recallable behind unpersisted
+local cache entries. A later ambiguous cache/disk divergence preserves
+the previous conservative disk fallback until cache discard. Exact
+positive count means committed, -1 unpublished, -2 unknown. An unknown
+or unexpected count or close refusal blocks further persistent writes
+for that session; cache eviction/discard cannot reset the write block.
+Known refusal retains RAM recall without retrying the failed command.
+After discard the file can be read again; this does not authorize writes.
+No external file replacement, rewriting or truncation while cooperating
+shells are using it. First validation is once per session, not a rescan
+on each append. Existing read/format errors share the damage diagnostic.
+Persistence requires read and write access to D6FS; empty HISTFILE disables
+it, unset uses HOME/.DSH_HISTORY. No format change or extra static words.
+Existing cache16/512 retained. First validation uses 19-word reader state
+and the existing record buffer; actual peak stack remains unmeasured.
+
+| Standard DSH | Old image (octal) | New image (octal) | Delta words | BSS (octal) |
+| --- | ---: | ---: | ---: | ---: |
+| GCC | 043614 | 043773 | +111 | 000373 |
+| KCC | 055146 | 055350 | +130 | 000373 |
+
+Same-source, same-toolchain builds. GCC initial19718 rejected original
+16K/image gate; KCC still oversized. Diagnostic links only. Minimal
+history-off interactive DOBJ byte-identical with both compilers.
+KCC V178 96K kernel, source-matched diagnostic GCC and KCC DSH:
+29/29 probes each, offline extracted histories byte-identical, 29
+complete records/558 words; all 16 long commands and evicted oldest
+recall verified. PS samples logical VM21504 (GCC),25600 (KCC), not
+physical residency or high-water. Host record outcomes, original
+cache and VI19/19 pass; native GCC allocator pressure SIMH/AAP pass.
+
+V186 starts with a valid record and truncated suffix, five words total.
+Both compiler builds pass six probes over two boots each. Local RAM
+recall and valid prefix recall work before and after reboot; exact
+original file preserved, final filesystem CLEAN. V187 two real CTY/DCS
+sessions submit both commands each round before waiting; eight rounds
+per compiler, 16 exact appended records and HALT, unchanged original
+prefix, fresh login recalls a persisted record and shuts down CLEAN.
+Three-session CTY/DCS/GE first concurrent command stalls on both V185
+and baseline GCC DSH; root cause remains open. This is not exhaustive
+scheduler/lock coverage, nor physical torn-media immunity.
+
+Exact V185 source adopted, no commit or installation. Tests in testkit:
+`tests/host/daimos-dsh-history-record-20261209-v185.sh`,
+`tests/validation/daimos-dsh-history-damaged-20261209-v186.sh`,
+`tests/validation/daimos-dsh-history-sessions-20261209-v187.sh`.
+Evidence HOME/tmp/dsh-history-v185.ovxwtCkD (all logs and paths),
+including diagnostic shell links, before/after raw histories, source
+and old/new cost evidence. Full standard/minimal RAM targets and
+regular release qualification remain open.

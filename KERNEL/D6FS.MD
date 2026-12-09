@@ -1,3 +1,75 @@
+## 2026-12-09 V184: explicit ordered record append
+
+`SYS_WRITE_WORDS` accepts the count modifier `SYS_WRITE_RECORD_APPEND`
+(octal `02000000`, LH=2), with 1..31 words in the RH. This is an opt-in
+operation on a writable regular D6FS `O_APPEND` descriptor. Reject other
+providers, mixed modifiers, zero/oversized counts, or a source span outside
+the mapped logical user range. Ordinary writes retain their prior ABI.
+
+The existing serialized D6FS provider resolves EOF under its lock, stages
+any new allocation without publishing the enlarged FCB, writes every
+payload block synchronously through the existing 128-word workspace, then
+publishes the final FCB containing the new EOF. A positive exact word count
+means committed; -1 means unpublished (rollback failure can require offline
+recovery of leaked allocation); -2 (`SYS_WRITE_RECORD_UNKNOWN`) means a
+returned final FCB publication error may already have reached the medium.
+Do not retry or truncate after an unknown outcome. Existing required-root
+I/O failure policy may stop the kernel instead of returning an error.
+There is no partial-success record result and no new persistent journal,
+cache, or allocation metadata format. This contract assumes completed
+whole-block backing writes; it does not promise immunity to torn media,
+controller write reordering, or arbitrary physical power failure.
+
+Qualified V172 implementation, integrated unchanged as V184: +48 resident
+TEXT words, +17 D6FS MRES TEXT, no permanent data, one extra provider stack
+word. V178 installed KCC compiles the original contract witness and a new
+V179 multi-process witness: two independent opens, 32 synchronized rounds,
+64 appended records (1984 payload words), exact per-record/order/cursor and
+process/file-slot checks, 7/7 DCS probes CLEAN. This shows the tested
+multi-process schedule, not exhaustive proof of all lock interleavings.
+
+V180/V181, then the reproducible V182 suite, stop the emulated CPU after
+successful production writes in an isolated instrumented kernel. V182:
+seven separate disk images, seven DIRTY outcomes, seven offline clone
+repairs and fresh boots. After zero-block, freemap, summary, completed
+stage, first payload and final payload cuts, original 124 words and EOF
+are exact. After successful final FCB publication, 155 words including the
+entire new record are exact. All recovered images CLEAN after HALT, original
+interrupted disk members unchanged. Not an electrical power-loss or
+individual sector-tear test. Earlier provider-injected result controls
+48/48 GCC/KCC x SIMH/AAP remain the bounded -1/-2 return-path evidence.
+The V180 immediate same-port reboot harness failed to reconnect; V181 and
+V182 used separate ports and fresh clones successfully.
+
+V183 seven-inline-extent fixture: prechecked stopped test media, seven
+nonadjacent one-block extents with occupied final successor. 31-word append
+crossing the capacity boundary rejected without publishing partial data;
+four-word append within existing capacity succeeds; next one-word growth
+rejected; unlink blocker then append 31 words via contiguous extension
+succeeds. KCC guest 2/2 probes, CLEAN, exact independent 927-word readback;
+final FCB still has seven extents with last run two blocks and blocker
+FCB released. First malformed test setup rejected by the fixture tool's
+incorrect CLEAN-state check; corrected clean fixture is the passing run.
+
+V184 applies the exact V172 four-file patch (SHA256
+`9b82b12dabda5669f2e2ab7c3ce11989b8cd2e04bc9a8aab820921a5be4639cf`).
+All 342 compared kernel, boot and libc source files match the qualified
+private source after application. Regular source integration only, no
+regular image release. The diagnostic guest packaging uses the previously
+qualified compact DSH, not the oversized regular shell. Native full
+release/secondary device-error recovery and history damaged-tail policy
+remain distinct work.
+
+Tests in daimos-testkit:
+`tests/validation/daimos-d6fs-record-concurrent-20261209-v179.sh`,
+`tests/validation/daimos-d6fs-record-cuts-20261209-v182.sh`,
+`tests/validation/daimos-d6fs-record-extents-20261209-v183.sh`.
+Evidence HOME/tmp/d6fs-record-v179.xSZtFxRD,
+HOME/tmp/edcore-dsh-live-v4-kcc-off.JDYavq,
+HOME/tmp/d6fs-record-cuts-v182.GUEWfi9W,
+HOME/tmp/d6fs-record-extents-v183.2ah270LN,
+HOME/tmp/d6fs-record-integration-v184.5lociUuB.
+
 ## 2026-11-12 v1514: non-root failed-sync retains VFS mount
 
 Native PDP-6 source-linked `vfs_unmount` refuses teardown

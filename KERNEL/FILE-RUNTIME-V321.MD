@@ -1,3 +1,42 @@
+## 2026-12-08 V149: explicit nonfatal word-pipe control write
+
+WRITE_WORDS count LH=1 (SYS_WRITE_PIPE_NOEVENT, 01000000U) opts into
+returning -1 on a broken word-pipe reader instead of issuing PIPE.
+Positive RH count required; other LH values, nonpipe descriptors and
+nonwritable endpoints reject. Native staging still copies at most eight
+words and preserves modifier through a full-pipe wait. Ordinary LH=0
+writes retain original fatal PIPE semantics. No descriptor or persistent
+state growth; pipe +4 TEXT, dispatcher +8 TEXT. DSH uses only for group
+control transfers. Native GCC96K test includes valid short transfers,
+invalid requests, already closed reader, ordinary fatal writer and
+blocked writer woken by close; 7/7 CLEAN. Integrated source. KCC and
+full pressure acceptance open.
+
+## 2026-12-08 V145: explicit shared regular-file position
+
+The existing two-word FILE descriptor retains its full inline 36-bit
+position by default. Ordinary DUP/DUP2 and RUN keep the V400/V417
+independent-offset contract. Explicit DUP2(fd, fd | 0400000) requests
+self-promotion to a shared regular-file cursor; invalid FD16 and
+mismatched or extra flag bits still fail. Nonregular descriptors require
+no cursor. Promotion allocation failure leaves the source intact.
+LH040 denotes a shared cursor address in the second descriptor word;
+canonical vnode and existing metadata remain unchanged. A cursor is
+three MM KERNEL_DYNAMIC words, owner015: offset, refcount, unlocked
+wait event. No new static BSS or process u-area words. DUP increments
+the shared reference; RUN publishes references only at the existing
+all-mappings-validated commit boundary. READ/WRITE/SEEK hold the cursor
+lease over provider calls; wait is interruptible. CLOSE retains its
+entry on sync or last-reference MM refusal; last successful release
+frees the cursor. Explicit poisoned-volume FD abandonment drops the
+same reference. DSH promotes opened redirection files and duplicated
+sources, preserving the old ABI for other callers.
+Integrated source FILE baseline +29 cases pass GCC/KCC on SIMH/AAP;
+K02 source-linked RUN/PIPE checks and two mutants pass. Real GCC96K
+D6FS7/7 and DSH31/31 CLEAN (two concurrent writers, 160 reuse cycles).
+Remaining qualification: real provider/MM refusal, held-cursor
+STOP/CONT/termination, KCC kernel and pressure. No installation.
+
 ## v1100: preserve display-list MM failure through replacement rollback
 
 The DPY FILE close (`WRITE_WORDS` count zero) already preserved the

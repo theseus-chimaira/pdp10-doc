@@ -125,6 +125,214 @@ not load the interactive window. No writable scratch/backing store
 is required for the shell overlay design. The standard build measured
 below is monolithic.
 
+### V115 dynamic prompts
+
+Regular source supports dynamic PS1/PS2 as specified in DSH_DESIGN.MD.
+Private minimal V114-derived V115: resident TEXT +98, pinned interactive
+TEXT +3 (429 total), unchanged BSS, initial10278 words versus10180.
+Both normal and STRIP pairs verify. Regular GCC monolithic minimal/standard
+links pass at12156/13173 initial words respectively. Standard completion
+retains PS2 on redraw (one standard-only state word). Prompt host18/18,
+ordinary expansion differential126016 cases, real 96K GCC minimal disk
+16/16 CLEAN, PS12288 sampled. Full native KCC, standard guest, tape and
+pressure/no-reload acceptance remain open. Further size optimization follows
+the pending feature phase; the 12/16 KW runtime gates remain unchanged.
+
+### V116 command resolution
+
+Regular and private compact sources implement COMMAND, COMMAND -V and
+WHENCE as specified in DSH_DESIGN.MD. The same counted argument vector
+and PATH search are used, with no RUN/WAIT for lookup. Private V115-derived
+executor TEXT5086 (+209), initial10487 (+209), rounded floor11264 unchanged.
+Normal and STRIP bundle verification and four exact replay hashes PASS.
+Real GCC compact and regular KCC monolithic96K disk21/21 each CLEAN;
+host name classification30 and packed RUN tests pass. Regular minimal
+GCC/KCC links: initial12351/15757. KCC PS17408 sampled, not compact or
+high-water qualification. Full release qualification remains open,
+including native compact KCC and tape.
+
+### V117/V118 native EXEC (partial qualification)
+
+Native V2 adds 38 kernel object TEXT words, zero BSS, and retains V1.
+V118 compact initial10666 (+179), executor TEXT5256, extra BSS1; shared
+RUN/EXEC packing, exact V116 source controls, both overlay pairs verified.
+Real native V2 mask6/6 and DSH18/18 GCC96K disk CLEAN. Same PID/argv/env,
+private FD cleanup, nested SOURCE, redirections, functions, substitution,
+and normal failure recovery tested. Host RUN/EXEC packing and builtin32
+pass; regular GCC/KCC builds link.
+
+### V119-V122 EXEC/FD correctness
+
+V120 fixes the VM_NONE executive-continuation deadlock and protects the
+replacement startup vector across postcommit provider close. All four
+forced 256K V1/V2 plain and canonical compressed cases pass. Native selector
+18 cases and two mutants; dispatcher/close controlled provider test PASS.
+V122 executor TEXT5378, initial10788 (+122 from V118), no added BSS.
+Private FDs remain >=3, originally absent stdio restored, inherited FDs
+preserved, refused restore stops evaluation. Host ownership tests and
+native V120 kernel96K V122 EXEC18/18 and FD7/7 CLEAN, including all eight
+stdio combinations and inherited FD7 across nested SOURCE/EXEC. Full physical provider refusal and final release/profile qualification
+remain open.
+
+### V125 RUN and interactive descriptor ownership
+
+RUN omits mappings for absent standard streams; one presence snapshot
+serves both short and wide request construction. Nonstandard inherited and
+private shell descriptors are not mapped by RUN. V125 executor TEXT5428,
+compact initial10838 (+50), no added BSS. Native 16 child cases (8 stdio
+patterns, with/without stdout redirection), FD7/7 and EXEC18/18 CLEAN.
+History/completion share private FD acquisition/close; host read/write and
+close refusal tests pass. Regular standard GCC/KCC links pass; GCC initial
+13720 history off, 14330 history on. Full release/profile qualification
+remains separate.
+
+### V127 common GETOPTS scanner
+
+`libc/s6_getopt-v1.c/.h` is a zero-heap, zero-global-state reusable
+SIXBIT scanner. DSH retains only variable publication, cursor and adapter.
+Compact scanner198 TEXT, executor5762 (+334), BSS+1, initial11412 (+574).
+Normal/STRIP validated, real GCC96K guest24/24 CLEAN, sampled PS13312
+(not high-water; misses 12K target). Standalone scanner23 host and23
+native each GCC/KCC SIMH/AAP; builtin34. Regular GCC/KCC links and libc
+archive build PASS, initial13302/16954 respectively (KCC exceeds16K).
+Full release qualification remains open; no installed DSH or libc change.
+
+### V128 extended parameter expansion
+
+Existing SIXBIT brackets support :-, :=, :+, :? with lazy alternatives,
+shared range/quote evaluation and four bracket levels. No new BSS.
+Executor TEXT5795 (+33), expansion TEXT716 (+380), compact initial11825
+(+413), both overlay pairs verified. GCC96K guest24/24 CLEAN, host25/25,
+six legacy suites (126016 ordinary expansion comparisons,18 prompts,
+7 editor cases) PASS. Regular GCC/KCC links PASS, initial13648/17326.
+Sampled PS13312; 12K runtime and KCC16K remain unmet. Full pressure,
+stack-depth and profile/tape acceptance pending. No install.
+
+### V129 loop control
+
+BREAK/CONTINUE [N] implemented through ordinary evaluator unwinding;
+positive count bounded by active loop depth, function/SOURCE isolation,
+invalid usage status2. Corrected RETURN/EXIT handling in loop conditions.
+Executor TEXT5892 (+97), BSS+2, compact initial11924 (+99), no kernel
+increase. Both overlay pairs verified. Compact and regular GCC/KCC
+shells each26/26 DCS live probes CLEAN on GCC96K kernel, builtin38/38.
+Regular initial13734/17428, sampled PS15360/19456; compact PS13312.
+Full tape/profile/pressure qualification remains open; no install.
+
+### V132/V133 native trap adapter
+
+TRAP EVENT FUNCTION / TRAP EVENT -, four events through existing function
+slots, native EVENTMASK/GETEVENTS, three additional BSS words. Interruptible
+WAIT retains child/group; READ preserves target; EXIT runs once on normal
+finalization. Initial12317 (+393 from V129), sampled PS14336. GCC96K
+focused guest24/24 CLEAN. Capture interruption/recursive dispatch and full
+release qualification remain open.
+
+### V134/V135 bounded locals and file status
+
+LOCAL NAME [VALUE], four per function call, default empty/unexported,
+dynamic scope including SOURCE. Reserved/hidden descriptor flags; original
+payload ownership on stack and allocation-free unwind, OPTIND cursor saved.
+One BSS word, 13-word frame plus saved pointer. V135 fixes last-command
+status loss at file EOF. Compact executor6544 TEXT (+290), variable274
+(+13), initial12621 (+304). Eight native full-table/allocator-failure
+configurations PASS; V135 GCC96K guest37/37 CLEAN. Regular GCC/KCC links
+PASS initial14437/18249. Sampled PS14336; full stack high-water and tape/
+pressure/profile qualification pending. No install.
+
+### V136 multiple READ and partial terminal EOF
+
+Counted READ destinations, existing 64-char limit, up to23 names; single
+name retains full line, multiple split SIXBIT space and final remainder.
+Empty EOF no store; partial terminal Ctrl-D assigns and returns1. Native
+caught interruption no store/status2; overlong terminal input drained.
+Kernel retains one-shot EOF after partial cooked line. No new BSS.
+Executor TEXT6714 (+170), compact initial12791 (+170), PS14336 sampled.
+GCC96K READ37/37 and trap24/24 CLEAN, host22/22, packed-reader2896 each
+full/packed-only PASS. Regular GCC/KCC links PASS initial14609/18433.
+Full pressure/tape/standard/compact KCC qualification open; no install.
+
+### V137-V141 remaining language features
+
+V137/V138 ordered STDERR redirection and TTY/known-pipe duplication,
+max3 operations, native S6REC diagnostics and rollback. Regular-file
+merge refuses status1: existing native DUP/RUN copy file offsets by design.
+No kernel semantic change or append workaround. V138 compact initial13108,
+redirect guest22/22 CLEAN. Whole-line history substitution !!, !1..16,
+!PREFIX in history-enabled primary prompt, history-only native12/12 CLEAN.
+V139 bounded literal here-doc, one per line, last << DELIM, eight S6REC
+words total, prefill one pipe, no extra process; native17/17 CLEAN.
+Regular source-serialized background group does not support opaque body.
+V140 isolated builtin/function pipeline stages use native atomic RUN
+snapshot <=192 total words: private visible variable/export/alias/function
+and argument state. No inherited jobs/traps or nested pipeline/background
+in worker. Compact initial14519, executor8355 TEXT,7 DATA,17 BSS; sampled
+PS16384. Native GCC96K pipeline16/16 and V138+V139 regression34/34 CLEAN.
+V141 corrects compact alias representation, initial14530, TEXT8366;
+native bounds39/39 CLEAN including alias/function state and oversized
+RUN snapshot refusal/partial launch cleanup. Sampled PS16384.
+V140 regular GCC size gate refuses17016, KCC links above budget. Full release,
+regular worker runtime, stack/pressure/job-control qualification pending.
+Shared-offset file duplication and worker restrictions remain explicit
+limits, not full language closure. No optimization or installation.
+
+### V145 integrated shared-file redirection
+
+V144 candidate integrated in regular FILE/RUN/syscall and DSH sources.
+Explicit cursor promotion, shared position across DUP/RUN, ordinary
+unmarked offsets remain independent. Three dynamic words per cursor,
+one MM extent slot, zero new permanent DATA/BSS; FILE +142 TEXT.
+Compact initial14531, sampled PS16384. Integrated FILE baseline +29
+cases in each GCC/KCC x SIMH/AAP configuration PASS; K02 actual
+commit/drop extraction and two mutants PASS. Fresh integrated GCC96K
+kernel, compact DSH31/31 and real MM/D6FS7/7 CLEAN, including 160
+allocation/release cycles. Regular DSH runtime, full KCC kernel and
+pressure/held-cursor lifecycle acceptance open. No installation.
+
+### V146-V148 nested foreground and background here documents
+
+V146 nested pipeline foreground stages inherit the worker group and
+wait/reap exact direct children. Partial launch failure sends TERM
+only to those children. Native18/18 plus group/cancellation12/12 CLEAN,
+4 host cases; compact initial14629. Indirect descendant cleanup, actual
+STOP/CONT/forced termination and nested background jobs remain open.
+V147/V148 regular group uses the compact validated 0137 postfix wire
+instead of source serialization. Here documents work in background
+groups; materialize only active sequential subtree for SOURCE budget.
+Both receivers drain promised body on heap refusal; host8/8 each.
+Existing control-pipe death risk remains. Final native GCC96K regular
+and compact32/32 each CLEAN, including repeated long-list SOURCE.
+Compact initial14637, TEXT8473 DATA7 BSS17, sampled PS16384.
+Regular diagnostic16712 initial, PS18432; unchanged release gate rejects.
+Full KCC/pressure/tape/standard acceptance open, no installation.
+
+### V149/V150 control-channel broken-reader recovery
+
+Explicit SYS_WRITE_PIPE_NOEVENT modifier for group control writes;
+closed reader returns -1 instead of fatal PIPE. Ordinary data writes
+unchanged. Kernel +12 TEXT, compact +1 TEXT, no permanent state growth.
+Native GCC96K7/7, compact here/SOURCE32/32, injected early receiver death
+11/11 CLEAN; exact host transport10/10 each. Compact initial14638,
+TEXT8474 DATA7 BSS17, sampled16384. Four regular sources integrated.
+Regular diagnostic16713 initial, sampled18432; unchanged size gate
+refuses. Native32/32 CLEAN with SOURCE output redirected (first run
+failed due to TTY interleaving). KCC/pressure/descendant cleanup open.
+
+### V167 scoped worker and local background integration
+
+Exact V156 patch integrated after V166 GCC/KCC96K native pressure7/7
+CLEAN each. Real MonitorFS SWAP observation before normal scoped EXIT
+and mandatory cancellation; process/FILE slot balance, descendant
+retirement, EOF and independent sibling preserved. Normal BRK growth
+6144; forced16384 GCC/18432 KCC, three SWAP observations per run.
+Local jobs use one inherited-group supervisor, atomic bounded snapshot,
+WAIT/JOBS/%slot; FG/BG refused126 and unwaited jobs cancelled at EXIT.
+Kernel +134 TEXT vs V149, zero permanent state; compact initial14752,
+executor8584 TEXT/7 DATA/17 BSS, sampled PS16384. Regular diagnostic
+V155 initial16854 (V156 regular size not measured here), release gate
+unchanged. Actual late RUN, physical provider/MM refusal, exact backing
+extent balance, full KCC DSH and broad release testing remain open.
+
 ## Qualified measurements
 
 Matched private GCC v260, V54:

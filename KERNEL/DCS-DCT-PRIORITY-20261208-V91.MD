@@ -100,3 +100,11 @@ gcc-off.wtgRFj/kcc-off.tcspBE (fixed V54 repeats),
 gcc-off.stpfa5/kcc-off.BCFnoY (fixed V90 repeats),
 pi4-multitty-v91.C7W28J (sequential). Trace parser and wrapper
 use actual SIMH debug logs, not a mocked interrupt model.
+
+## Follow-up V158-V161 (2026-12-08)
+
+The later two-job workload independently exposes DRM236 PI2 completion
+blocking Type136 PI3. V160 moves the PDP6 DMA completion to guarded
+shared PI4, with GE tail registration. See DSK270.MD for actual
+DRL timing, native guard tests and qualification limits. DCS V91
+correction remains unchanged.
