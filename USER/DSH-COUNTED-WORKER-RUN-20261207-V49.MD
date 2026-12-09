@@ -2,7 +2,7 @@
 
 V49 consolidates the executor's two previous RUN argument
 representations. This dated report records its own matched test scope.
-Current state: DSH.MD. Open DSH work: DAIMOS DSHTODO.MD.
+Current state: DSH.MD. Open DSH work: DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation
 

@@ -1,7 +1,7 @@
 # DSH tape profile: actual startup/parser overlay pair (v8)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 The v9 token-lifetime correction resolves the stored-function
 regression described below. See DSH-TOKEN-LIFETIME-20261206-V9.MD.

@@ -1,7 +1,7 @@
 # DSH: native packed record primitives and exact BRK observation (v28)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 V28 replaces the portable record pack/size/unpack implementations on
 GCC/PDP-6 with native leaf routines using BLT, bounded signed IDIVI,

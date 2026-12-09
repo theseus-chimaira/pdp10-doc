@@ -2,7 +2,7 @@
 
 Source-linked status: 2026-12-07, V54 accepted shell; V47 literal-pooling
 experiment only. This summary describes the implementation and measured
-results. All DSH development tasks are in DAIMOS DSHTODO.MD.
+results. All DSH development tasks are in DAIMOS TODO_USERSPACE.MD.
 USER/DSH_DESIGN.MD defines the language and ABI contract;
 DAIMOS PROJECT-STATE.MD and the versioned DSH reports retain test history.
 

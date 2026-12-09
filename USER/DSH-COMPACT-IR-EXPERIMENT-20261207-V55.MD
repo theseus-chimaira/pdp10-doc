@@ -2,7 +2,7 @@
 
 This report records an isolated format experiment, not an accepted
 shell build. V54 remains the source-matched production candidate.
-Current shell status: DSH.MD. Open work: DAIMOS DSHTODO.MD.
+Current shell status: DSH.MD. Open work: DAIMOS TODO_USERSPACE.MD.
 
 ## Motivation
 

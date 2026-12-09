@@ -1,7 +1,7 @@
 # DSH: token arena lifetime and stack-overflow repair (v9)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 The positional frame optimization is implemented in
 DSH-POSITIONAL-VIEWS-20261206-V10.MD; the measurements below

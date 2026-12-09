@@ -1,7 +1,7 @@
 # DSH: compact positional argv, first small-shell implementation (v25)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 V26 supersedes post-expansion compaction with direct packed expansion.
 See DSH-DIRECT-PACKED-ARGV-20261207-V26.MD for the matched one-page

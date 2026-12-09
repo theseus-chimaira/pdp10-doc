@@ -148,4 +148,4 @@ daimos-dsh-argv-bounds-test-20261207-v70.c and .sh.
     edcore-dsh-live-v4-gcc-off.l6593v (V69 focused)
     edcore-dsh-live-v4-gcc-off.LO6clb (retained V69 nested)
 
-Active work in DAIMOS DSHTODO.MD.
+Active work in DAIMOS TODO_USERSPACE.MD.

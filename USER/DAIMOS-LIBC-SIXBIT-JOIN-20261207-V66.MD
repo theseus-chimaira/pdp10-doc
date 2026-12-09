@@ -170,4 +170,4 @@ routines demonstrate established packed word/byte-copy
 techniques, not a drop-in replacement. No algorithm or ABI
 change to u_s6_join was made in V67.
 
-Active work: DAIMOS DSHTODO.MD.
+Active work: DAIMOS TODO_USERSPACE.MD.

@@ -2023,7 +2023,8 @@ The inspector validates the executable magic, entry and image limits,
 DXR1/DXR2 file shape, BSS/flag bounds, compressed payload length and
 text metadata/TX2 tag before publishing that four-word description.
 The loader interprets it in `FULL` mode (DXR1/2 plain, DXR2 compressed
-via the existing D6LZ36 decoder), or `PURE_PREFIX` mode (DXR2 PURE,
+via the then-existing D6LZ36 decoder, superseded by grouped
+D6CODEC at v1464), or `PURE_PREFIX` mode (DXR2 PURE,
 copy exactly the missing prefix and write **no** mutable word). The
 current compressed-prefix case returns unsupported and triggers the
 already proven full-image restore fallback. Neither mode allocates

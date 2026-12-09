@@ -1,7 +1,7 @@
 # DSH smaller pinned lexer/parser window (V51)
 
 V51 is a source-matched incremental shell qualification. Current
-state: DSH.MD. All remaining DSH work: DAIMOS DSHTODO.MD.
+state: DSH.MD. All remaining DSH work: DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation
 

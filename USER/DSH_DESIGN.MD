@@ -3,7 +3,7 @@
 Status: frozen language and ABI contract, reconciled with V54 (2026-12-07).
 Scope: native DSH, command interface and SIXMD contracts.
 Current implementation and measured acceptance: USER/DSH.MD.
-All planned DSH work: DAIMOS DSHTODO.MD.
+All planned DSH work: DAIMOS TODO_USERSPACE.MD.
 
 ## 1. Purpose
 
@@ -18,7 +18,7 @@ The current DAIMOS kernel, libc and userland/dsh sources are authoritative
 for implemented behavior. This document retains frozen language decisions,
 including any explicitly noted discrepancy with the implementation.
 USER/SIXMD.MD specifies the command-manual metadata format.
-USER/DSH.MD describes the tested current state; DSHTODO.MD owns unresolved
+USER/DSH.MD describes the tested current state; TODO_USERSPACE.MD owns unresolved
 implementation and acceptance work. Compiler or assembler defects are
 fixed at their source. No obsolete DAIMOSV1 SYSCTL/DEVIO compatibility
 ABI is required.
@@ -757,7 +757,7 @@ Completion is advisory: missing, invalid or unsupported metadata
 does not prevent ordinary command execution. Full SIXMD manuals
 are not parsed on TAB. The current standard implementation is
 resident. Semantic metadata format is defined in SIXMD.MD; future
-DSH work is tracked in DSHTODO.MD.
+DSH work is tracked in TODO_USERSPACE.MD.
 
 ## 14. Overlay architecture
 
@@ -777,7 +777,7 @@ overlay build uses the common DAS DOVL02 loader and packer:
 The combined DSHOVL02 file is read-only. V54 measurements confirm
 startup-only loads and no repeated loads during loops, SOURCE or
 functions. Actual DTFS/TSFS integration and RAM gates are tracked
-in DSHTODO.MD. See DSH-CHAINED-OVERLAYS-20261207-V32.MD and
+in TODO_USERSPACE.MD. See DSH-CHAINED-OVERLAYS-20261207-V32.MD and
 DSH-FUNCTION-STORE-20261207-V46.MD. No writable scratch/backing
 store is required for this design.
 
@@ -1106,7 +1106,7 @@ This tool belongs with userland/build tools, not inside DSH.
 
 Public utility and common-library development is tracked in DAIMOS
 TODO.MD. DSH-specific tasks, regression requirements, optimization
-candidates and deferred features are tracked only in DSHTODO.MD.
+candidates and deferred features are tracked only in TODO_USERSPACE.MD.
 Completed DSH implementations and source-matched test results are
 described in USER/DSH.MD and the dated DSH reports.
 

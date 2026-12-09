@@ -185,4 +185,4 @@ daimos-dsh-flat-arena-owner-20261207-v63.sh.
     edcore-dsh-live-v4-gcc-off.8Nur2P (V62 wide control)
     edcore-dsh-live-v4-gcc-off.GT0NDf (V63 initial root HALT)
 
-Active work: DAIMOS DSHTODO.MD, kernel fail-stop kcore-todo.md.
+Active work: DAIMOS TODO_USERSPACE.MD, kernel fail-stop kcore-todo.md.

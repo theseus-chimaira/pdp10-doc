@@ -4,7 +4,7 @@ V56 is an isolated feasibility build, not an accepted production
 shell. V54 remains the accepted source-matched baseline. The user
 selected 10 KW (10240 initial words including stack and load origin)
 as the optimization goal for the chained minimal profile on
-2026-12-07. Active tasks and acceptance gates are in DAIMOS DSHTODO.MD.
+2026-12-07. Active tasks and acceptance gates are in DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation and boundary
 

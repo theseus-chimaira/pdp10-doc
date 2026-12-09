@@ -1,7 +1,7 @@
 # DSH: bounded short RUN scratch and exact wide requests (v37)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 P1.5 audit: rerun installed p10fold against the actual v36 resident
 object list. Minimum run lengths 1 and 2 each yield 25 nonoverlapping

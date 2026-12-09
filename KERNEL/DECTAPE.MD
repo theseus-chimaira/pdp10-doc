@@ -288,6 +288,13 @@ The historical notes following this section do not supersede the target.
 
 ## Reading guide and authority
 
+The v1464 grouped D6CODEC production cutover supersedes every historical
+D6LZ36 payload/decoder description below. Current TSFS uses the grouped
+decoder (d6codec_decode_buffer_v1458); current producers/checkers share
+the v1452 block-codec sources. See KERNEL/D6CODEC-BLOCK-CUTOVER-V1464.MD.
+The older V1/V1.1 descriptions are format history, not instructions to
+restore D6LZ36. The unified TSFS redesign remains separate.
+
 - **Implemented:** the existing native DTFS engine and TSFS V1.1 media,
   subject to current DAIMOS source and `PROJECT-STATE.MD`.
 - **Historical proposal:** sharded metadata, offline placement and independent

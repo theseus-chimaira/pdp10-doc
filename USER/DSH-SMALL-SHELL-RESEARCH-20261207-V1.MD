@@ -1,7 +1,7 @@
 # DSH: storage techniques from small historical shells
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 Research baseline: DSH v24, private GCC v248. Initial minimal overlay
 12531 words, rounded 13312; PS sample 14336. The last matched high-water
@@ -104,7 +104,7 @@ proposed as a replacement; mark lifetimes and explicit promotion can
 reduce ownership bookkeeping and fragmentation.
 
 The candidate experiments and acceptance tasks are consolidated in
-DAIMOS DSHTODO.MD. The source observations above are research evidence,
+DAIMOS TODO_USERSPACE.MD. The source observations above are research evidence,
 not an additional implementation queue.
 
 ## Evidence and limits

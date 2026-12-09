@@ -54,7 +54,7 @@ explicit V129 compact shell fixture, unchanged image-size limit.
 Seven historical extracted leaf scripts have stale dependency/constant
 links (not behavior results). Full swap, physical provider-contention and
 low-memory acceptance still open. No deployment. See PROJECT-STATE.MD
-for exact evidence directories and DSHTODO.MD for shell integration.
+for exact evidence directories and TODO_USERSPACE.MD for shell integration.
 
 ## V167: opt-in structured process lifetime (2026-12-08)
 

@@ -1,7 +1,7 @@
 # DSH: in-place token-to-AST compaction (v21)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 V22 releases unused compact argument and node capacity before
 evaluation; see DSH-AST-TRIM-20261207-V22.MD. The original v21

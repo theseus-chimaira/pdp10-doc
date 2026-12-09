@@ -1,7 +1,7 @@
 # DSH direct packed SIXBIT append and record access (V52)
 
 Source-matched incremental qualification, 2026-12-07.
-Current state: DSH.MD. Open work: DAIMOS DSHTODO.MD.
+Current state: DSH.MD. Open work: DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation
 

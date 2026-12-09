@@ -1,7 +1,7 @@
 # DSH: scoped arena experiment v35 and shared packed reader v36
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 P1.4 lifetime allocation experiment, following the small-shell research.
 V35 grows the token allocation in place to append AST nodes if possible;

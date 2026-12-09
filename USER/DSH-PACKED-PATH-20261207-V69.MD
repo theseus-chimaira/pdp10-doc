@@ -168,4 +168,4 @@ probes/daimos-dsh-packed-path-20261207-v69.txt.
     edcore-dsh-live-v4-gcc-off.e1wtPM (V66 initial fixture error)
     edcore-dsh-live-v4-gcc-off.P2O37A (V69 initial fixture error)
 
-Active work in DAIMOS DSHTODO.MD.
+Active work in DAIMOS TODO_USERSPACE.MD.

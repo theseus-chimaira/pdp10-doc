@@ -2,7 +2,7 @@
 
 Isolated parser feasibility result. V54 remains the accepted shell.
 The user-defined chained minimal initial target is 10240 words,
-including stack and load origin. Open work: DAIMOS DSHTODO.MD.
+including stack and load origin. Open work: DAIMOS TODO_USERSPACE.MD.
 
 ## Representation and implementation
 

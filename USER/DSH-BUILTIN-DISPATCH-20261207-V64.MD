@@ -163,4 +163,4 @@ probes/daimos-dsh-builtin-20261207-v64.txt.
     edcore-dsh-live-v4-gcc-off.tHnhtK (V63 root HALT)
 
 Actual-terminal evidence under terminal-v64 in experiment root.
-Active tasks in DAIMOS DSHTODO.MD and kcore-todo.md.
+Active tasks in DAIMOS TODO_USERSPACE.MD and kcore-todo.md.

@@ -2,7 +2,7 @@
 
 ## 2026-11-11 v1488: no cross-profile size comparisons
 
-The latest v1486 48K physical LOWMEM guest measured 49152 total
+The dated v1486 48K LOWMEM guest measured 49152 total
 words, 16271 resident words, and 23320 process words across five
 consecutive DATE/MEMSTAT samples, with four of 12 process slots
 occupied and no MEMFS mount. This is live accounting, NOT a
@@ -13,8 +13,8 @@ against the same-revision production EXEC 218 (+180). It is
 unlinked and cannot be treated as a measured full-image increase
 or shrink. Current full-profile fixed KCORE, installed MRES,
 KINIT transient stack and live lowmem RAM budgets must be measured
-separately. 32K testing is suspended; all dated v188 and earlier
-measurements below remain historical. See
+separately. Retain the current 32K kernel-only regression; full 32K
+userspace remains deferred. All measurements here are dated. See
 `STATUS/KCORE-RELEASE-AUDIT-V1488.MD` and DAIMOS/SIZEOPT.MD.
 
 ## Historical source inventory (consolidated 2026-11-03)

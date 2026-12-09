@@ -1,7 +1,7 @@
 # DSH: typed eight-word AST nodes (v33)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 P1.3 first typed-node experiment. IF's extra child and SIMPLE's flags
 occupy a union word. Left/right and redirect/argument fields remain

@@ -1,7 +1,7 @@
 # DSH shared job-control TTY paths and bounded pipeline scratch (V50)
 
 Source-matched incremental acceptance on 2026-12-07. Current DSH
-status: DSH.MD. All pending work is in DAIMOS DSHTODO.MD.
+status: DSH.MD. All pending work is in DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation and defect
 
