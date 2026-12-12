@@ -124,7 +124,7 @@ Original unchanged optional PURE MRES DXR SHA256:
 Private real physical evidence:
 `$TMPDIR/daimos-k05-target-free-lost-reply-v1897-real/`.
 Full DAIMOS design/state:
-`design/kcore-k05-physical-target-free-lost-reply-v1897.md`.
+`archived historical report (V1897)`.
 Executable physical testkit:
 `tests/validation/pure-k05-target-free-lost-reply-v1897/`.
 Testkit targets:

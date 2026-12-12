@@ -1,3 +1,92 @@
+## V20261211.31 - Shared seven-register return tail
+
+Scheduler selection, finalization and WAIT, VM startup and two EXEC
+frames use kret_restore7_v20261211_31. Its input is the seven saved
+AC10..16 words at the top of the original caller frame. EXEC loader
+and lowmem EXEC first remove their thirteen or two local words.
+BLT restores the registers, AC0 scratch and AC1..7 preserved; the
+original return address and stack depth are retained. The alternate
+EXEC frame and APR-changing BRK commit remain separate. No extra
+stack storage, one added tail JRST. Fixed KCORE -16 (9606/9622),
+MRES/KINIT/DATA/BSS unchanged. Native frame test on both CPUs and
+scheduler, finalizer, WAIT and startup regressions pass; minimal
+32K guest passes. Full live EXEC/RT pressure, nested PI acceptance,
+timing and stack watermark remain open.
+
+## V20261211.29 - Incoming-link runqueue removal and shared wake commit
+
+Remove a runnable slot through the incoming RH link address, either
+the canonical slot-valued head or the predecessor's scheduler word.
+The predecessor LH is unchanged. CHLD and event wakes share the
+existing wait-state commit and tail enqueue; STOP remains stopped,
+SLEEP becomes RUN, and RT/idle kick and PI register preservation are
+unchanged. Direct bitfield operations shorten parent eligibility,
+adoption, WAIT and TTY session scans. Native v20 on both CPUs tests
+head/middle/last/missing removal, duplicate enqueue, event wake/STOP,
+register preservation, INIT adoption, zombie WAIT and orphan cleanup.
+Scheduler/timer, reaper and TTY retry native regressions and minimal
+32K guest pass. proc_pdp6 TEXT 2626 -> 2591; fixed KCORE -35 words
+(9643/9659), DATA/BSS/MRES/KINIT unchanged. Full guest scheduler/RT
+pressure, nested PI acceptance, timing and stack watermark remain open.
+
+## V20261210.25 - Compact process hierarchy and parent notification
+
+Native LDB/DPB replace shift/mask sequences for live/zombie scope,
+child pgrp and NEWSESSION publication and event UID admission. The
+packed layout, session/group rules and credential checks are unchanged.
+CHLD notification compares the masked scheduler word once, preserving
+STOP and unrelated wait semantics. Native event/WAIT regression on
+both CPUs covers hierarchy, zombie scope, wrong session and parent
+wakeup. Across V25 fixed KCORE -37 (9752/9768); MRES/KINIT and resident
+data unchanged. Minimal 32K guest passes. Full live hierarchy pressure,
+timing and stack watermark not requalified.
+
+## V20261210.14 - Shared non-sleeping process finalization
+
+EXIT/TERM and unpublished RUN rollback share the stack-reservation
+refusal check, TTY-before-VM release, u-area-before-runq removal and
+first retry-clock epoch reset. The idle retry scan reads the checked
+stable u-area marker once, without interpreting live runq links as
+SIDL rollback flags. PREVM retains the VM/TTY retry owner; committed
+post-VM cleanup retries only the u-area. EXIT status, scoped lifetime,
+sleeping FILE/HUP work, parent adoption and zombie publication remain
+separate from unpublished RUN rollback. No persistent state added.
+
+Native v869/v892/v894/v1081/v1085/v1098/v1102/v1107/v1937 pass,
+including their exercised negative controls. Historical tests have
+been aligned with current armed-marker and retry-clock contracts.
+The candidate saves 16 fixed decimal words on both CPUs: PDP-6
+10580, KA10 GCC/KCC 10596. MRES unchanged; minimal 32K D6FS/TTY guest
+passes with 193 words beyond the unchanged boot stack reservation.
+KINIT unchanged. Shared calls can increase transient stack use by one
+word; no new timing/watermark or full live process lifecycle acceptance.
+
+## V20261210.13 - Shared dispatch classification and retry
+
+RT selection, ordinary candidate selection/locality and final dispatch
+use one local classification leaf. VM_NONE requires a valid held
+executive continuation, ordinary resident work is local, and VM=0 is
+local only for fatal-close with an actual stable u-area. The shared
+classifier refuses to fetch FDCTL through a missing u-area. Ready-once
+still does not admit physical VM=0. Normal candidates still require a
+backing record for disk service; global pressure and per-owner retry
+expiry are shared with RT. Priority, cyclic rank and resident tie
+preference are unchanged. No new persistent state.
+
+Retain the intrusive run queue provisionally. It uses one global head
+and existing descriptor RH links, avoiding full-table scans at ordinary
+dispatch. The shared classification calls add transient stack/branches;
+execution-time effects have not been benchmarked.
+
+Native v1256/v1257 locality, v120 VM_NONE (18 cases), v879 fatal-close,
+v884 reaper, v1493 checked release, v1507 independent retry/RT/wrap,
+and v1316/v1317 swap-in/rollback pass with their negative controls.
+Fixed KCORE saves 48 decimal words on both CPUs, PDP-6 span 10596,
+KA10 GCC/KCC 10612. MRES sizes unchanged; actual minimal 32K D6FS/TTY
+guest passes with 177 words beyond the unchanged boot stack reserve.
+No KINIT changes. Full live exchange, physical trace and timing remain
+separate qualifications. Isolated candidate, not release acceptance.
+
 ## V130/V131: native caught events without process growth
 
 See [PROC-EVENTMASK-20261208-V131.MD](PROC-EVENTMASK-20261208-V131.MD)

@@ -121,7 +121,7 @@ foreign MM ownership and genuine terminal cleanup without
 bypassing the foreign-event TRANSITION safety guard.
 
 Production design:
-`DAIMOS/design/kcore-k05-dual-owner-reconcile-v1902.md`.
+`archived historical report (V1902)`.
 Tests:
 `daimos-testkit/tests/validation/pure-k05-reconcile-v1902/`.
 Accepted private physical evidence:

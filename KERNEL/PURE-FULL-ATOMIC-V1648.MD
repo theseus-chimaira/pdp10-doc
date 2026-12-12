@@ -34,7 +34,7 @@ on native PDP-6: omitted authoritative suffix overlay exits
 `0706` octal and intentionally leaked target on source-free
 invalid refusal exits `01004` octal. Both are rejected.
 
-DAIMOS report: `design/kcore-p1e-full-mm-atomic-native-v1648.md`.
+DAIMOS report: `archived historical report (V1648)`.
 Testkit: `tests/validation/pure-full-atomic-v1648/`, commit
 `500d023`, branch
 `test-kcore-p1e-full-mm-atomic-v1648-20261117`.

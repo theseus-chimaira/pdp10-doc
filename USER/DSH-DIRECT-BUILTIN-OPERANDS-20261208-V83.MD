@@ -88,3 +88,10 @@ dsh-validator-test-v83.OSqQXN, dsh-eq-text-v83.adMLQf,
 edcore-dsh-live-v4-gcc-off.BC222W, edcore-dsh-live-v4-kcc-off.BzaMrW,
 dsh-v83-replay.l4pinw1_, dlink-strip-dsh-v76.7uzmqc4d.
 V54 remains accepted. No install or commit.
+
+## V201 production integration (2026-12-09)
+
+Direct counted operand handling is integrated into the regular DSH
+executor, including the later loop-control builtins. See DSH.MD V201
+for production measurements and qualification. V83 private-shell
+measurements remain historical.

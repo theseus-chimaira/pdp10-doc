@@ -7,7 +7,7 @@ K01 v1718 closes permanent MM failure ownership and checked
 retry. K02 v1730 closes process-owned resource cleanup across
 EXIT, EXEC and failed RUN. K04 v1801 closes teardown recovery
 under its bounded physical acceptance; see
-`KERNEL/KCORE-K04-CLOSURE-V1801.MD`.
+`archived historical report (V1801)`.
 
 K03 v1803 closes **by explicit architectural policy**. The
 requester-only BRK physical-NOMEM termination already enabled
@@ -15,7 +15,7 @@ in production (`PROC_OOM_BRK_ENABLED_V1000,1`) remains ON.
 F12/F13 v1298 accepted this behavior for the defined 256K
 PDP-6 profile with 64/64 mandatory gates and independent
 Android/Linux media evidence; see
-`KERNEL/OOM-F13-PRODUCTION-ACCEPTANCE-V1298.MD`. The v1739/
+`archived historical report (V1298)`. The v1739/
 v1743 physical refusal checks and v1802 source guard further
 cover owner retention and cause discrimination. Existing
 swapping is preferred over killing another process to recover

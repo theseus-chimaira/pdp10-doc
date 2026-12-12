@@ -1,3 +1,17 @@
+# 2026-12-12 installed AAP version
+
+The current AAP master `20bb6a1` is built and installed in
+`$PDP10_PREFIX/bin`. It includes the earlier Type 166 timing, Type 161C
+memory and Type 555 independent transport-motion changes. The upstream
+consolidated build script now installs the headless variant as
+`pdp6-aap`; `pdp6_headless_v1`, `pdp6_s`, `pdp6_n`, and the AAP tools
+are also rebuilt. The graphical `emu/pdp6` remains available in the
+source checkout and was rebuilt separately. The DAIMOS dta2dtr converter
+is unchanged. The separate `pdp6-aap-batch-v1` adapter is rebuilt from
+this exact AAP source. Headless launch/quit and the existing V1837
+word-frame BLT test through p10run AAP deposit/step both pass. No full
+DAIMOS boot qualification or physical timing validation is implied.
+
 # 2026-11-19 APR read-only diagnostic interface
 
 For PDP10-testkit's bounded instruction probes, PDP-6 emulator local
@@ -188,7 +202,7 @@ DECTAPE TRACES WERE REMOVED, TOGETHER WITH RAW DECTAPE WORD-AUDIT HOOKS,
 THE EXTRA TYPE-551 `STATE`, `POS`, AND `PHASE` INSPECTION VIEWS, AND THE
 DIAGNOSTIC-ONLY LOGICAL APR PULSE-TIME COUNTER. THE HEADLESS EXECUTABLE
 NO LONGER OFFERS THE OPTIONAL `-T` OR `-D` DEBUG SWITCHES. HISTORICAL
-CAPTURES DESCRIBED IN `STATUS/AAP-BOOT-DEBUG-20261016-V1.MD` STILL DOCUMENT
+CAPTURES DESCRIBED IN `archived historical report (V1)` STILL DOCUMENT
 EARLIER INVESTIGATIONS, NOT AVAILABLE TRACE INTERFACES.
 
 FUNCTIONAL TYPE-626 INPUT PRESERVATION, APR CORRECTIONS, DECTAPE HARDWARE

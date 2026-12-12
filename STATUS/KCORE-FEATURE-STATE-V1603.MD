@@ -38,7 +38,7 @@ KCORE and raw-media oracle rejects **44** false observations:
 and 13 original mapped physical PI2/media witnesses.
 
 Physical testkit reference:
-`tests/validation/daimos-p1c-two-owner-cache-logfault-physical-v1603.md`.
+`archived historical report (V1603)`.
 Exact accepted raw evidence:
 `$TMPDIR/daimos-p1c-composite-v1603.Z4dCmb`,
 `$TMPDIR/daimos-p1c-v1603-fullguest-run1.log`.
@@ -114,4 +114,4 @@ review and 32K RAM-footprint optimization remain on HOLD. VERSION
 RAM, syscall ABI, module or media-format change in v1602/v1603.
 
 DAIMOS full detailed matrix:
-`design/kcore-p1c-final-physical-acceptance-v1603.md`.
+`archived historical report (V1603)`.

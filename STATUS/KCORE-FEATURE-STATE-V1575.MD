@@ -52,4 +52,4 @@ No automatic media continuity detection, no physical interlock, no
 automatic repair of DIRTY reels and no durable rejection of an
 abandoned legacy DTVOL1/V1 reel without operator quarantine. P0-A
 closed, P1-C/D/E remain open. Authoritative DAIMOS design:
-`design/kcore-dtfs-operator-discard-v1575.md`.
+`archived historical report (V1575)`.

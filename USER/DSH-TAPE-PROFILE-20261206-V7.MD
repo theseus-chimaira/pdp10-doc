@@ -3,7 +3,7 @@
 This report records the V7 profile selection, first startup split and
 the diagnostic run at that revision. It is not the current shell
 layout. Current design and measured state are in DSH_DESIGN.MD and
-DSH.MD; all pending DSH work is maintained in DAIMOS DSHTODO.MD.
+DSH.MD; all pending DSH work is maintained in DAIMOS TODO_USERSPACE.MD.
 
 The frozen tape-profile contract uses the full shell language and
 existing resource limits, with editor/history/completion disabled.

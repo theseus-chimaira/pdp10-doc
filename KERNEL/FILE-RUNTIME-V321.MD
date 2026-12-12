@@ -1,3 +1,141 @@
+## V20261211.33 - Shared mapped word I/O and blocking read frame
+
+Ordinary mapped READ/WRITE and bounded record append share the
+argument handoff and mapped return, preserving each count/flag
+contract. The fixed leaf selector survives VM translation in AC5.
+TTY and PIPE blocking reads allocate precisely 21 or eight staging
+words and restore the saved original pushdown pointer. The maximum
+local frame depth remains 27 or 14 words, respectively. Mapping is
+released before the provider call and acquired again for result
+copying. The pathname lookup return also shares hold release and
+normalizes failure to zero. Syscall dispatcher TEXT 655 -> 637;
+fixed KCORE -18 (9476/9492), KINIT/MRES/DATA/BSS unchanged. All six
+builds, 83 native syscall cases on both CPUs and two minimal 32K
+guest repetitions pass. Native cases exercise controlled relocation
+while reading, not real live swap pressure. Runner log/exit race
+corrected without weakening completion or exit checks. Full PIPE
+contention, KA10 guest, timing and stack watermark remain open.
+
+## V20261211.28 - Smaller FILE mount-owner scan
+
+Scan all stable u-areas, cwd and occupied FILE records using only
+AC1..7, no four-word callee-saved frame. The full mount identity,
+process bounds and stable-u-area ownership remain unchanged.
+Native v1523 including seven negative controls and v1531 including
+four negative controls pass, as do the current native FILE and
+minimal 32K guest. FILE TEXT 1202 -> 1189; across V28 fixed KCORE
+-27 words (9678/9694), MRES/KINIT unchanged. Full contention and
+stack watermark not requalified.
+
+## V20261211.27 - Shared parent mutation and create frame
+
+Parent resolution plus write/search admission is one common leaf for
+both RENAME parents, create operations and UNLINK/RMDIR. SYMLINK
+retains its counted-target validation and joins the MKDIR/MKFIFO
+selected-provider frame. Preserve each caller's lookup/access failure
+normalization and exact provider return. The existing STAT/TRUNCATE
+return frame, UID9/GID9 packing and access-result sequence are shorter;
+FILE lock relies on the existing AC2-preserving descriptor lookup.
+FILE runtime TEXT 1229 -> 1202, fixed KCORE -27 (9705/9721), unchanged
+KINIT/MRES/DATA/BSS. Six links, real minimal 32K guest, native FILE
+creation/rename/permission and integrated FILE/VFS RENAME pass.
+The parent walk has two additional transient stack words; SYMLINK
+also saves AC10. Full live mutation, KA10 guest, shared-cursor pressure,
+timing and stack watermark remain open.
+
+## V20261211.26 - Register-preserving VFS read-only admission
+
+Internal read-only probe uses AC7 as vnode/scratch and AC0 as boolean,
+keeping all six request registers. Public query still returns AC1,
+preserves AC0/4..7, and uses AC2/3 as scratch. CREATE, SYMLINK, RENAME
+and UNLINK/SETATTR no longer need register-save frames for admission;
+TRUNCATE/WRITE share their existing request/PURE ownership frame.
+MOUNT restores the four saved arguments with BLT and constructs its
+vnode by DPB. Provider free-lease admission excludes caught bits in a
+single ANDCAM and retains the distinct recursive and foreign-owner
+rules. No change to storage representation or policy. VFS TEXT
+933 -> 913, fs_mres TEXT 212 -> 210; fixed linked KCORE -20 words
+(9732/9748), unchanged MRES/KINIT/DATA/BSS. Native mutation and STAT
+frame regressions, provider lease and fatal-event controls, DTFS/PURE
+ownership tests, all six builds and actual minimal 32K guest pass.
+The public read-only wrapper adds one transient call word; mutation
+frames shrink. Full live mutation, contention, KA10 guest, timing
+and stack-watermark qualification remain open.
+
+## V20261210.23 - Shared VFS and mapped syscall frames
+
+Provider LOOKUP and PARENT inherit the original six-bit mount identity
+through the same LDB/DPB helper. CREATE uses direct bitfield extraction
+and insertion; only LOOKUP substitutes mounted targets. Parent and
+parent-name lookup share mount-slot bounds and root crossing, preserving
+AC2/3. Native first/second/two-pointer mapping wrappers invoke a fixed
+kernel leaf selected in AC6, with the original mapping hold and release
+contract. Record append reuses the bounded span helper. VFS CHOWN and
+UTIME reuse the CHMOD mutation frame. No resident state change.
+
+VFS TEXT 946 -> 933, syscall dispatch TEXT 685 -> 655. Fixed KCORE
+9916/9932 (43 words saved), KINIT/MRES unchanged. All six links, real
+minimal 32K D6FS TTY/MonitorFS guest, 74 native syscall ABI cases and
+selected parent/lookup/owner regressions pass. Historical integrated
+RENAME/SYMLINK fixtures blocked by stale dependencies. Full live
+mutation, record-media, timing and stack-watermark qualification open.
+
+## V20261210.22 - Shared FILE/PIPE operations
+
+NEW and DUP use one first-free descriptor scan with the existing
+sixteen-entry limit and mount-owner admission before publication.
+SEEK shares the WORD I/O cursor-release epilogue. Descriptor cloning
+and RUN inheritance use the exact packed PIPE vnode test in
+pipe_add_ref; full mount bits still participate. PIPE read/write
+share entry validation, frame, wakeup and exit, retaining RH read
+count and write LH modifier, separate EOF/EPIPE and wait semantics,
+eight native-word ring and transactional last-reference MM release.
+Some non-PIPE descriptor cloning/inheritance now incurs a short
+rejecting call. No representation or persistent-state change.
+
+PIPE TEXT 338 -> 315 and FILE runtime TEXT 1238 -> 1229. Linked fixed
+KCORE -36 words (PDP-6 9959, KA10 GCC/KCC 9975), MRES/KINIT unchanged.
+Native FILE table-full/hole, PIPE ring wrap/short transfer, typed
+final-close and interrupted FIFO OPEN rollback tests pass, as do
+mount identity/inheritance and owner/barrier regressions. Real
+minimal 32K D6FS TTY/MonitorFS guest passes with 112 words beyond
+the unchanged stack reservation. Full live FIFO/shared-cursor pressure,
+KA10 guest and timing/watermark qualification remain open.
+
+## V20261210.21 - Shared pathname syscall frames
+
+CHMOD/UTIME resolve a pathname and check ownership through a shared
+leaf returning the exact vnode or zero. CHOWN/MEMFS MOUNT use one
+root-checked path/two-scalar frame and an explicit kernel leaf selector.
+Preserve mode truncation, full TIME36, full-width scalar arguments,
+provider return codes and mapping release before provider mutation.
+No resident data or interface change. Native 64-case syscall ABI test
+passes including ownership/refusal and mapping lifetime. Actual minimal
+32K D6FS TTY/MonitorFS guest passes. Full live mutation/MEMFS mount and
+stack/timing qualification remain open. Across V21, fixed KCORE saves
+11 words, PDP-6 9995 and KA10 10011; MRES and KINIT unchanged.
+
+## V20261210.16 - Shared FILE admission and MonitorFS namespace ownership
+
+Character and word I/O share descriptor lookup, non-directory/append
+classification, requested permission and cursor acquisition. Character
+read/write share their completion frame, retaining read EOF and error
+semantics and incrementing the exact offset only on success. Bulk
+record/pipe modifiers retain separate checks. The native word syscall
+preflight preserves buffer/fd/count in AC2/6/7 without redundant stack
+saves across the AC1-only FILE lookup and vnode-mask leaves.
+
+The existing pinned MonitorFS MRES owns synthetic parent and component
+names, synthetic root/MONITOR lookup and readdir, and their shared name
+table. VFS retains mount crossing, generic provider fallback and raw
+readdir. New MFS exports 8..11 replace the old external format-slot
+binding; the formatter remains internal. Necessary MINIT binding only.
+Native FILE read/write and path tests, and an actual minimal 32K D6FS
+boot with cooked TTY plus root/MONITOR enumeration, provider fallback,
+CTY/process chdir/getcwd and parent checks pass. Full live cursor
+pressure and timing remain unmeasured. MFS grows 185 resident words;
+combined configured lowmem fixed+MRES shrinks 70 across the V16 pass.
+
 ## 2026-12-08 V149: explicit nonfatal word-pipe control write
 
 WRITE_WORDS count LH=1 (SYS_WRITE_PIPE_NOEVENT, 01000000U) opts into

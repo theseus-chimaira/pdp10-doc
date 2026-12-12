@@ -1,3 +1,17 @@
+## V20261210.9 - Mutable RAM compression retired
+
+Runtime process bitmap compression, mode3, both bitmap codecs, optional
+build configurations, mutable eligibility publication and all compressed
+owner commit/restore/terminal/recovery transactions are removed by
+operator decision. Compression-specific reports are retained in Git history.
+Uncompressed RAW PURE suffix preservation remains an independent
+optional memory service; ordinary disk swap and file/boot compression
+are unchanged. Legacy DXR TX2 eligibility markers are ignored by the
+DAIMOS loader; new DAIMOS DLINK output cannot request that feature.
+Native RAW DROP/restore and marked executable compatibility tests pass.
+The current isolated candidate saves 17 fixed words and five RAW PURE
+MRES words relative to V8. No stack reservation change was made.
+
 ## 2026-11-27 v2000: runtime stack acceptance policy
 
 Representative written-stack watermarks and overflow/bounds regressions
@@ -6,135 +20,6 @@ results and substantial increases. Exhaustive worst-case AC17 analysis
 and stack reservation sizing follow feature stabilization; neither is a
 K15 acceptance gate. Retain the current private and idle reservations
 and keep diagnostic code out of production builds.
-
-## 2026-11-27 v1999: written-stack and preliminary DROP PI measurements
-
-The test-only stack watermark scans downward from the last legal
-push word instead of stopping at the first untouched canary.
-Native sparse, empty, monotonic and bounds tests pass PDP6/KA10;
-old bounds and backing/BRK regressions pass. Mode stamps ensure
-same-tree diagnostic flag changes regenerate native assembly and C
-canary initialization. Default OFF process object byte-identical.
-Test-only private EXIT and idle FULL scan boundaries added.
-
-Actual 48K GCC strict directory DSH, diagnostic build:
-private written maximum113 of205 words, idle110 of255 usable
-words (256-word reservation includes empty base). Idle10 before
-DROP and110 after FULL. Independent physical canary checks,
-bitmap242/raw3200, FULL16384, stable shell variable/identity,
-two typed WAIT57s, normal HALT and unchanged tapes/images PASS.
-Instrumented fixed image +39 words, BSS+2; MRES length unchanged.
-This is a written watermark, not exhaustive AC17 tracking or a
-universal upper bound. No stack shrink or production growth.
-
-Separate original uninstrumented v1996 image, actual source-bound
-DROP, global PI states1/0/0/1, saved CONI0276 unchanged, RT owner0.
-SIMH SHOW TIME inner369029 and outer369318 simulation units;
-four corrupted replays reject. Full lifecycle and hashes PASS.
-No conversion to hardware time or RT deadline claim. FULL latency,
-RT-active workload, and worst-case stack remain open. Default OFF.
-DAIMOS c31405a4/1902b5a, testkit 5ef56a3.
-
-## 2026-11-27 v1998: continuous real DSH MM high-water
-
-Repeated the accepted v1997 48K direct DSH workload using unchanged
-v1996 GCC PDP6 KCORE/MRES and private TSFS tapes. All 71 physical MM
-word watches armed at the first prompt; 103 writes through normal
-HALT, 21 stable states including initial. Exact native writer objects
-reassembled byte-identically and matched their physical PCs.
-Intermediate descriptor shifts are replayed but not counted as
-allocations. Independent held/restored tables agree; final replay
-MM8 is not a separate post-HALT snapshot. Eight negative controls
-reject. Actual committed ownership and fixed/unavailable RAM:
-
-| Stage | Occupied/reserved | Free words |
-|---|---:|---:|
-| Initial prompt | 40880 | 8272 |
-| After BRK | 41904 | 7248 |
-| Before DROP commit | 41789 | 7363 |
-| DROP committed | 25647 | 23505 |
-| Pressure child admitted | 36280 | 12872 |
-| FULL peak | 42402 | 6750 |
-| Restored | 41904 | 7248 |
-| Final replay | 25256 | 23896 |
-
-FULL retains pinned bitmap242 and pinned destination16384 plus
-256-word loader workspace (498 extra words vs restored state).
-Max MM13/32. The disjoint DROP destination adds at most242 words to
-the precommit total while copying from the original pinned APR,
-giving conservative bound42031 below FULL peak. No production RAM
-or code change. Accepted for this workload, not universal capacity
-or timing; stock foreground workload, RT latency and stack remain
-open. Default OFF. DAIMOS 0650383, testkit f822d57.
-
-## 2026-11-27 v1997: controlled real DSH terminal wake
-
-Actual 48K GCC PDP6 strict swapless directory v1996 package.
-Real DSH payload unchanged; test-only PURE and mutable DXR flags.
-Compact TSFS test media independently verified against stock
-formatter. Test INIT establishes normal controlling CTY and
-independently creates pressure; no production changes.
-
-DSH slot2/uarea055250 APR15360 grows to16384 after SET.
-A separate pressure child APR10240 is admitted while DSH sleeps
-in mode3, exact unpinned bitmap owner056000/242 words versus
-RAW suffix3200. Independent canonical decode contains the SIXBIT
-variable. After typed pressure-child WAIT57, actual terminal wake
-restores APR16384 at074000 with identical slot/uarea/backing/
-credential, opcode signatures and variable; escrow cleared.
-Shell WAIT57, HALT and unchanged root/source hashes pass.
-MM descriptor checkpoints10/13/10; six corrupted replay controls
-reject. Inactive APR saving16142 words, suffix saving2958
-(92.4%), not whole-system peak saving.
-
-Controlled real DSH compressed wake subgate accepted. Stock
-ordinary/marked INIT/LOGIN/DSH SET pass, both external ECHO
-time out before child publication, without mode3; stock foreground
-workload remains separate. Continuous high-water, RT latency/stack
-and failure recovery remain open. Default OFF.
-DAIMOS d683816, testkit d5c88a6.
-
-## 2026-11-27 v1996: bidirectional directory placement
-
-The optional directory DROP transaction can now use a higher disjoint
-sector-aligned gap when its entire bitmap fits before the next APR
-boundary, without consuming an otherwise usable full APR. Existing
-lower placement and exact pinned original identity are preserved.
-The validated MM table is reordered in either direction, without an
-extra descriptor, allocation, owner, persistent word or recovery tag.
-GCC/KCC MRES5493/6540 (+33/+36), BSS0, fixed KCORE unchanged.
-Both compiler package switches and native PDP6/KA10 placement,
-FULL/terminal, dirty DROP recovery regressions and mutants pass.
-Matched physical 48K RAW/lower/bidirectional workloads have identical
-INIT/COMP/POST bytes, admit 5/5/8 children, free4950/16088/6691,
-MM18/18/25, largest aligned spans2560/3584/3584. Five251-word bitmap
-owners consolidate into two groups; one RAW and two resident children.
-All8 waits, four compressed TERM, restored EXEC4096->2048, final
-MM/HALT and root integrity pass; eleven corrupted traces rejected.
-Physical64K retains12-child fixture ceiling, exact lifecycle,
-MM33/free1758/aligned512, eleven trace mutants reject. 48K capacity
-improvement accepted, not maximum capacity. Real DSH mode3,
-continuous peak RAM, RT latency/stack, remaining K16 and default
-activation remain separate. DAIMOS1f973524, testkit a3bf12a.
-
-## 2026-11-27 v1995: healthy 48K directory lifecycle acceptance
-
-Matched fresh GCC PDP6 strict swapless TSFS images, RAW and
-bitmap directory, both admit five v1987 workload children and
-pass typed WAIT, exact final MM, HALT and unchanged root media.
-Directory three stopped compressed children terminate without
-restore; slot3 actual FULL then marked-to-unmarked EXEC changes
-4096-word APR to 2048 while preserving slot/u-area. Eleven
-corrupted directory traces reject. Both pressure tables have
-18 extents. RAW retains five3584-word spans; directory four251
-and one3584. Free RAM4950->16088 (+11138), largest aligned
-span2560->3584, usable rounded APR2048->3072. No sixth child:
-the existing lower-only placement can fragment physical RAM
-even with ample total free words. MRES3258->5460 and fixed
-KCORE -8, no new production change. This accepts the healthy
-48K lifecycle only, not a capacity increase, real DSH mode3,
-RT latency/stack, failure recovery or default enablement.
-Testkit036d92c (v1995 topic branch).
 
 ## 2026-11-26 v1959: K09 functional integration CLOSED
 
@@ -164,7 +49,7 @@ subsystems' historical tests not all replayed in v1959.
 
 K09 scoped PDP-6 simulator functional acceptance closed
 after review of K01-K08 prerequisites and all K09 gates.
-No default enablement: RAW PURE/mode3 OFF. Deferred 16K
+No default enablement: RAW PURE OFF. Deferred 16K
 ceiling and net memory optimization remain open; previous
 budget misses retained and add30 where DSK installed.
 Physical hardware/release qualification and repository
@@ -271,7 +156,7 @@ error-handling implementations. No production kernel change.
 
 Functional acceptance is separate from optimization. Per v1952,
 the 16K target and size tuning are deferred; neither is a K09
-closure gate. RAW/mode3 remain OFF by default.
+closure gate. RAW PURE remains OFF by default.
 
 ## 2026-11-26 v1951: physical KCC resident budget
 
@@ -310,7 +195,7 @@ At 512-word RAW prefixes, five packed children save 2560 owner
 words gross, less than PURE's 3879 installed words. Eight such
 owners are required just to offset the module, excluding
 transient restore allocation. The correctness tests are not
-a demonstration of net RAM savings. Keep RAW/mode3 default OFF.
+a demonstration of net RAM savings. Keep RAW default OFF.
 
 Evidence: $TMPDIR/k09-budget64-v1951.d5Qr6j. The independent
 verifier reconciles actual physical MM with linked package sizes;
@@ -389,7 +274,7 @@ withdrawn; the complete later v1947 replay replaces it. No code,
 image, ABI or resident RAM change. PI6 observed inside FULL and
 after rollback, not inside PI-disabled sections. Wider physical
 root/controller matrices and KCC production acceptance remain K09,
-KA10 remains K17. RAW PURE/mode3 remain OFF by default.
+KA10 remains K17. RAW PURE remains OFF by default.
 
 ## 2026-11-26 v1946 acceptance correction
 
@@ -418,7 +303,7 @@ Both failed FULL transactions retain the exact original unpinned
 target, and retain READ_SUSPECT. Original reel return permits five
 exact WAITs and leak-free retirement. No additional resident RAM or
 production image changes. See `PURE-K07-SOURCE-RECOVERY-V1945.MD`.
-K08/K09 and native KA10 K17 remain open; RAW PURE and mode3 remain
+K08/K09 and native KA10 K17 remain open; RAW PURE remains
 OFF by default. Dated development-branch notes below are historical.
 
 ## 2026-11-19 v1684: two RAW PURE executable owners during FULL (C89 native PASS)
@@ -449,7 +334,7 @@ prerequisites also pass. No production KCORE/MM/MRES source, ABI, RAM
 or boot image was modified. Acceptance is **native component scope**;
 this is not the nine-owner physical PI6/secondary-DTFS loss/unmount/
 rename or intermediate high-water release gate. See DAIMOS
-`design/kcore-pure-multiowner-source-lifetime-v1684.md` and
+`archived historical report (V1684)` and
 `daimos-testkit/tests/validation/pure-multiowner-source-v1684/README-v1684.md`.
 
 ## 2026-11-19 v1674: 48K PDP-6 physical RAW PURE high-water PASS
@@ -480,7 +365,7 @@ workload, not an execution-time-neutral scheduler worst-case proof.
 SIMH write watches affect elapsed time; intermediate descriptor-array
 shifts are replayed but not mistaken for actual committed allocations.
 This does **not** close PI6 fault-injection, ROOT=auto/DSK/DRM, KCC
-FULL-profile, compressed mode3, KA10, 32K boot or mainline integration.
+FULL-profile, KA10, 32K boot or mainline integration.
 See DAIMOS `design/kcore-pure-runtime-highwater-48k-v1674.md` and
 daimos-testkit `tests/validation/pure-runtime-highwater-v1674/README-v1674.md`.
 
@@ -498,9 +383,9 @@ are validated; five physical witness mutations and a forged summary
 are executed and rejected. This is source-linked physical evidence,
 not a mainline production acceptance, not a newly completed paired
 simulator invocation, and not a continuous runtime high-water proof.
-Bitmap mode3 is OFF. PI6 fault pressure, other root classes and KA10
+PI6 fault pressure, other root classes and KA10
 remain unaccepted. See DAIMOS
-`design/kcore-pure-raw-reclaim-48k-v1673.md` and testkit
+`archived historical report (V1673)` and testkit
 `tests/validation/pure-runtime-reclaim-v1673/README-v1673.md`.
 
 ## 2026-11-17 v1645: physical PI6 partial wake under immutable PURE backing
@@ -552,7 +437,7 @@ guard checkpoint. Those, uncertain MM rollback, 32K/64K
 regressions and complete transient peak RAM remain OPEN.
 The old native DTFS v1522 source fixture remains stale.
 PURE OFF by default; strict 32K optimization HOLD. DAIMOS:
-`design/kcore-p1e-pi6-staged-backing-v1645.md`.
+`archived historical report (V1645)`.
 
 ## 2026-11-17 v1644: writable PURE backing guard and owner release
 
@@ -591,7 +476,7 @@ race freedom or uncertain MM rollback. General 32K/64K
 regressions, matched transient peak RAM and old native DTFS
 v1522 fixture modernization remain open. PURE OFF by default;
 strict 32K optimization HOLD. Detailed DAIMOS report:
-`design/kcore-p1e-backing-guards-physical-v1644.md`.
+`archived historical report (V1644)`.
 
 ## 2026-11-17 v1643: real secondary DTFS FULL read fault recovered
 
@@ -632,7 +517,7 @@ READ_SUSPECT media bit was not sampled. Older native DTFS v1522
 testkit source extraction is stale after v1575/v1561; it has
 NOT been accepted as a current-tree PASS. PURE disabled by
 default; strict 32K optimization HOLD. DAIMOS report:
-`design/kcore-p1e-secondary-backing-physical-v1643.md`.
+`archived historical report (V1643)`.
 
 ## 2026-11-17 v1642: real selected-root read failure during PURE FULL
 
@@ -664,7 +549,7 @@ non-root source; immutable source/unmount protections; concurrent
 PI6/uncertain MM rollback; general 32K/64K cache layouts and
 matched transient peak RAM. PURE OFF by default, strict 32K
 optimization HOLD. DAIMOS report:
-`design/kcore-p1e-tsfs-root-read-failstop-v1642.md`.
+`archived historical report (V1642)`.
 
 ## 2026-11-17 v1641: physical rollback after one injected loader error
 
@@ -695,7 +580,7 @@ Real VFS/source-loss/immutable-unmount failure, concurrent PI6/
 uncertain MM rollback, 32K/64K cache regressions and matched
 transient peak remain OPEN. PURE OFF by default; strict 32K
 optimization HOLD. DAIMOS report:
-`design/kcore-p1e-full-loader-error-rollback-v1641.md`.
+`archived historical report (V1641)`.
 
 ## 2026-11-17 v1640: actual physical FULL NOMEM rollback and retry
 
@@ -725,7 +610,7 @@ is now accepted. Physical VFS failure/source-loss/unmount and
 concurrent PI6/MM uncertain rollback remain OPEN, as do 32K/
 64K cache regressions and transient matched peak RAM. PURE OFF
 by default, strict 32K optimization HOLD. DAIMOS report:
-`design/kcore-p1e-full-nomem-physical-v1640.md`.
+`archived historical report (V1640)`.
 
 ## 2026-11-17 v1639: matched six-owner physical RAM savings verified
 
@@ -756,7 +641,7 @@ OPEN: actual transient memory peak, source lifetime/unmount
 failures, PI6/MM loader rollback, 32K/64K cache profiles and
 final feature acceptance. PURE OFF by default; strict 32K
 optimization HOLD. DAIMOS report:
-`design/kcore-p1e-six-owner-physical-ram-v1639.md`.
+`archived historical report (V1639)`.
 
 ## 2026-11-17 v1638: original physical FULL v1391 relocation accepted
 
@@ -785,7 +670,7 @@ Still OPEN: interrupted/failed FULL and PI6/MM owner rollback,
 immutable source loss/unmount, broad 32K/64K cache regression,
 matched peak/net physical RAM and full P1-E feature freeze.
 PURE default OFF; strict 32K KCORE optimization HOLD.
-DAIMOS report `design/kcore-p1e-physical-full-relocation-v1638.md`.
+DAIMOS report `archived historical report (V1638)`.
 
 ## 2026-11-16 v1637: six physical 48K PACKED child restorations
 
@@ -803,7 +688,7 @@ PACKED ownership and false WAIT success. No new production code.
 FULL relocated restore, source failure/unmount, concurrent PI6/
 MM rollback, 32K/64K cache regression and matched net/peak RAM
 remain OPEN. PURE remains OFF by default; strict 32K HOLD.
-DAIMOS report `design/kcore-p1e-bcache-pressure-restoration-v1637.md`.
+DAIMOS report `archived historical report (V1637)`.
 
 ## 2026-11-16 v1636: physically recovered six-child 48K capacity
 
@@ -825,7 +710,7 @@ and multisource tests PASS. No child was PACKED in this fitting
 six-child workload, so subsequent seventh-RUN RAW pressure/
 restoration and source/PI6/FULL, 32K/64K, physical net/peak
 RAM gates remain OPEN. PURE OFF by default, strict 32K HOLD.
-See DAIMOS `design/kcore-p1e-bcache-low-physical-v1636.md`.
+See DAIMOS `archived historical report (V1636)`.
 
 ## 2026-11-16 v1635: physical BCACHE high slab displaces first parent
 
@@ -845,7 +730,7 @@ cache owner/span controls rejected by testkit v1635. No production
 change is made here: validate any general-purpose low placement
 on complete original 48K/64K/32K process and cache workloads.
 PURE default OFF; strict 32K optimization HOLD. DAIMOS report:
-`design/kcore-p1e-bcache-parent-placement-v1635.md`.
+`archived historical report (V1635)`.
 
 ## 2026-11-16 v1634: original PURE MRES compiler-only size test
 
@@ -862,7 +747,7 @@ under the v1633 fixed parent APR geometry. No production flags
 or code were changed. Next consider validated source helper
 consolidation, with all restoration/rollback behavior preserved.
 PURE OFF by default, strict 32K HOLD. DAIMOS report:
-`design/kcore-p1e-mres-compiler-size-v1634.md`.
+`archived historical report (V1634)`.
 
 ## 2026-11-16 v1633: physical APR corridor threshold under PURE
 
@@ -880,7 +765,7 @@ PASS/reject in daimos-testkit v1633. A module-size improvement
 is only a hypothesis pending complete physical guest validation;
 no MM owner or process allocation workaround was introduced.
 PURE OFF by default; strict 32K HOLD. See DAIMOS
-`design/kcore-p1e-apr-corridor-bound-v1633.md`.
+`archived historical report (V1633)`.
 
 ## 2026-11-16 v1632: physical equal-five-owner RAM comparison
 
@@ -897,7 +782,7 @@ Prior history differs (ON after a refused sixth RUN, OFF before
 the sixth), so these are sampled, not complete physical peaks.
 The source-linked MM audit and fake-owner mutants PASS/reject.
 No production changes. Design report in DAIMOS:
-`design/kcore-p1e-equal-five-memory-v1632.md`. PURE remains OFF
+`archived historical report (V1632)`. PURE remains OFF
 by default; strict 32K size optimization HOLD.
 
 ## 2026-11-16 v1631: PURE increases aggregate free but reduces admission
@@ -927,7 +812,7 @@ feature-performance limitation, NOT demonstrated compiler/MM
 corruption. The compared snapshots have different child counts;
 do not claim equal-load net or peak savings until measured.
 Default PURE OFF, strict 32K optimization HOLD. See DAIMOS
-`design/kcore-p1e-matched-capacity-regression-v1631.md`.
+`archived historical report (V1631)`.
 
 ## 2026-11-16 v1630: physical slot-2 in-place PURE claim and commit
 
@@ -947,7 +832,7 @@ and v1612 service tests PASS. Thus the FIRST restored child's
 fast in-place path is accepted; full-APR fallback and failure
 atomicity still require independent physical acceptance. No
 production code or MRES layout change, PURE default OFF.
-See DAIMOS `design/kcore-p1e-first-inplace-restore-v1630.md`.
+See DAIMOS `archived historical report (V1630)`.
 
 ## 2026-11-16 v1629: real 48K PACKED to user execution/WAIT accepted
 
@@ -975,7 +860,7 @@ Installed GCC PURE MRES costs 1758 words; positive whole-system
 net/peak saving is NOT yet established. Exact fast/full restore
 and concurrent immutable source/failure rollback remain OPEN.
 Default PURE OFF, strict 32K optimization HOLD. DAIMOS report:
-`design/kcore-p1e-48k-packed-lifecycle-v1629.md`.
+`archived historical report (V1629)`.
 
 ## 2026-11-16 v1628: no RAW omissions during accepted 64K lifecycle
 
@@ -995,7 +880,7 @@ observed 48K five-PACKED-child resource-pressure case. Keep the
 parent alive after the sixth RUN's expected VM creation refusal,
 then prove every child restore/WAIT/EXIT and physical MM cleanup.
 Default PURE OFF, 32K optimization HOLD. See DAIMOS
-`design/kcore-p1e-64k-physical-owner-matrix-v1628.md`.
+`archived historical report (V1628)`.
 
 ## 2026-11-16 v1627: six-child 64K physical process lifecycle passes
 
@@ -1013,7 +898,7 @@ functional lifecycle is accepted on this 64K profile, but
 physical PACKED MM owner snapshots, concurrent backing loss,
 full/relocated restore failures and net/peak RAM remain OPEN.
 No production kernel/MM/MRES/ABI code change, PURE OFF by default.
-See DAIMOS `design/kcore-p1e-64k-full-lifecycle-v1627.md`.
+See DAIMOS `archived historical report (V1627)`.
 
 ## 2026-11-16 v1626: physical PURE MM fit and six-child 64K BRK
 
@@ -1038,7 +923,7 @@ child completions follow failed parent cleanup, not full WAIT.
 The next independent lifecycle gate must check parent WAIT/EXIT
 without confusing *when* PURE omission happened with correct
 process termination. Whole-system RAM and 32K remain unaccepted.
-See DAIMOS `design/kcore-p1e-mm-geometry-v1626.md`.
+See DAIMOS `archived historical report (V1626)`.
 
 ## 2026-11-16 v1625: physical RUN VM-creation refusal, not scheduler timeout
 
@@ -1061,8 +946,8 @@ resource error, and do not claim a positive RAM saving before
 counting the installed 1758-word GCC PURE MRES plus scratch.
 Default PURE OFF; strict 32K size work remains deferred.
 DAIMOS design reports:
-`design/kcore-p1e-physical-run-admission-v1624.md` and
-`design/kcore-p1e-exec-load-nomem-v1625.md`.
+`archived historical report (V1624)` and
+`archived historical report (V1625)`.
 
 ## 2026-11-15 v1605: PURE owner contract for KA10/KI10 portability
 
@@ -1077,8 +962,8 @@ segment. KI10 uses 512-word noncontiguous physical page frames:
 the same immutable backing and lifecycle contract applies, but
 PDP-6 physical extent and prefix algorithms do not. No
 runtime VM vtable is added on PDP-6. See
-`KERNEL/MULTI-CPU-PORTABILITY-V1605.MD` and
-`DAIMOS/design/kcore-p1e-ka10-portable-boundary-v1604.md`.
+`archived historical report (V1605)` and
+`archived historical report (V1604)`.
 
 ## 2026-11-16 v1621: restored child executes user code on PDP-6
 
@@ -1457,7 +1342,7 @@ before cleanup to capture AC2 and the exact MM
 owner state. No production ABI or KCORE/MRES code
 changed, and PURE remains default OFF.
 
-See DAIMOS `design/kcore-p1e-brk-geometry-v1615.md`.
+See DAIMOS `archived historical report (V1615)`.
 
 ## 2026-11-16 v1614: fix host/native DLINK PURE address proof
 
@@ -1494,7 +1379,7 @@ production MM. No kernel or module memory growth.
 P1-E remains disabled by default.
 
 See DAIMOS
-`design/kcore-p1e-linker-pure-address-v1614.md`.
+`archived historical report (V1614)`.
 
 ## 2026-11-16 v1613: physical 64K no-AUXST1 PURE boot
 
@@ -1592,7 +1477,7 @@ schedule/EXEC/WAIT/EXIT lifecycle or successful
 net/peak physical RAM acceptance has yet been
 demonstrated. Compression remains deferred. The
 source/measurement record is DAIMOS
-`design/kcore-p1e-pure-mres-minimize-v1612.md`.
+`archived historical report (V1612)`.
 
 ## 2026-11-16 v1611: experimental no-BACKSTORE PURE MRES (default OFF)
 
@@ -1637,7 +1522,7 @@ remain open. Compression and other CPU backends are
 not enabled.
 
 Source, size and acceptance detail:
-`design/kcore-p1e-swapless-service-v1611.md` in DAIMOS.
+`archived historical report (V1611)` in DAIMOS.
 
 ## 2026-11-16 v1610: authoritative slot-0 DISK/PACKED selection
 
@@ -1676,7 +1561,7 @@ executable, a small no-BACKSTORE PURE service, live
 zero-copy inactive DROP and complete prefix/FULL slot-0
 wakeup with PI6/EXEC/WAIT/failure tests. Compression
 is still deferred. DAIMOS source/evidence:
-`design/kcore-p1e-slot0-mode-v1610.md`.
+`archived historical report (V1610)`.
 
 ## 2026-11-16 v1609: production terminal PACKED/RAW owner cleanup
 
@@ -1716,7 +1601,7 @@ P1-E1 real immutable VFS lifetime, E2 slot-0 RAW DROP,
 E3 complete prefix/FULL restoration, E4 scheduler/PI6/
 RUN/EXEC/EXIT/WAIT and E5 full physical PDP-6 tests
 remain OPEN. No RAM codec or paging is enabled.
-See DAIMOS `design/kcore-p1e-packed-terminal-v1609.md`.
+See DAIMOS `archived historical report (V1609)`.
 
 ## 2026-11-15 v1608: staged P1-E1 source admission
 
@@ -1737,7 +1622,7 @@ calls the staged transactions; no physical swapless boot,
 VFS provider lifetime or PI6 process reclamation is accepted
 by this test. P1-E1 production and E2-E5 remain OPEN.
 DAIMOS design and exact evidence:
-`design/kcore-p1e-source-admission-v1608.md`.
+`archived historical report (V1608)`.
 
 ## 2026-11-15 v1607: source-matched KCORE completion checklist
 
@@ -1765,7 +1650,7 @@ common policy retains writable state and executable ownership,
 not a presumed physical APR prefix or single contiguous user
 pointer. No future CPU port is planned, and no paging or shared
 segment code is part of the current P1-E work.
-See `KERNEL/MULTI-CPU-PORTABILITY-V1606.MD`.
+See `archived historical report (V1606)`.
 
 ## 2026-11-11 v1488: active swapless PURE integration boundary
 
@@ -1815,35 +1700,6 @@ BACKSTORE, restricted MEMFS XIP and swapless PURE RAM feature integration is
 finished. Production D6LZ36 and raw disk/drum swapping are unchanged.
 
 # Swapless process-memory reclamation
-
-**v1451 finalized test-only bitmap codec:** the independent PDP-6
-RAM-only encoder+decoder now totals **30 TEXT words, zero BSS**,
-preserves AC10..AC15 without a stack frame, and packages as a
-**36-word transient / 30-word resident MRES**. It deliberately
-contains *no untrusted-data validation* because MM alone owns
-both source and packed images. Exact preflight, buffer lifetime,
-process state/restore and root-profile gating remain separate
-work. See KERNEL/D6CODEC-BITMAP-TRUSTED-OPTIMIZATION-V1451.MD.
-
-**2026-11-10 v1432 evidence:** A native 55-word PDP-6
-zero-presence-bitmap encoder/decoder compresses real cold
-DSH mutable suffixes to 314/524/677 words (from
-3200/3200/5248) using 24,658-41,400 encoder instructions.
-This is test-only capacity evidence, NOT a production feature:
-finish PURE-only reclaim and real MM/32K/48K acceptance first.
-Never encode on every SLEEP. The same bitmap **expands
-typical nonzero-heavy compiled DXRs by ~2.7%**, so it does
-not replace TSFS's general-purpose executable/file codec.
-See KERNEL/SWAPLESS-BITMAP-COMPRESSION-V1432.MD.
-
-Status: accepted KCORE direction, 2026-11-09 v1375. **Staged PURE-only
-and zero-copy transactions pass through v1382; no production scheduler or full
-swapless guest acceptance.** This document supersedes the earlier proposal
-for executable-opt-in *compressed disk swap* (old decision 5/P0-D). Raw
-disk/drum process swapping is unchanged. Compression of disk-swap records is
-not part of the release plan.
-The old P0-D *feature-list* label must not be confused with DAIMOS's
-separate v1298 **P0-D OOM fault/regression matrix**, which stays accepted.
 
 ## v1391/v1392: APR-bounded FULL DXR restoration and KCC correctness
 
@@ -1899,7 +1755,7 @@ EXEC regressions pass on the corrected installed KCC; its fresh
 optimized release build matches the tested binary. The cleaned
 v1392 test also passes on the old compiler, so a smaller
 independent old-failing repro and full compiler matrix remain open.
-See `TOOLCHAIN/KCC-SYMBOLIC-FOLD-20261110-V1392.MD`.
+See `archived historical report (V1392)`.
 
 | Isolated PDP-6 source | TEXT words | Static DATA/BSS |
 | --- | ---: | ---: |
@@ -2023,7 +1879,8 @@ The inspector validates the executable magic, entry and image limits,
 DXR1/DXR2 file shape, BSS/flag bounds, compressed payload length and
 text metadata/TX2 tag before publishing that four-word description.
 The loader interprets it in `FULL` mode (DXR1/2 plain, DXR2 compressed
-via the existing D6LZ36 decoder), or `PURE_PREFIX` mode (DXR2 PURE,
+via the then-existing D6LZ36 decoder, superseded by grouped
+D6CODEC at v1464), or `PURE_PREFIX` mode (DXR2 PURE,
 copy exactly the missing prefix and write **no** mutable word). The
 current compressed-prefix case returns unsupported and triggers the
 already proven full-image restore fallback. Neither mode allocates
@@ -2525,768 +2382,13 @@ descriptor/codec/code costs; this alone cannot justify adding 1376
 resident text words. The v1376 RAM compressor remains optional and
 unlinked. No disk swap behavior was changed.
 
-## v1376: first staged codec component accepted (not a process feature)
-
-The DAIMOS source now contains `system/kernel/core/kpack_ram_rle_v1376.c`
-and its header, **unlinked from production**. It is a no-allocation,
-lossless 36-bit-word codec for zero runs, repeated nonzero words and raw
-literals. It does not require aligned output, disk sectors, an MM table,
-BACKSTORE or any dynamic scratch buffer. A measurement pass computes the
-exact output length; the caller must reject allocations that would not
-produce net physical-RAM savings, including metadata and restore headroom.
-This is intentionally a simple memory-first staging baseline, not a claim
-that its compressed size or CPU cost beats grouped D6codec.
-
-`daimos-testkit/tests/system/swapless-ram-codec-v1376` verifies host
-roundtrips, exact-capacity refusal, malformed control/length rejection
-and the maximum 18-bit word count. The native regression in
-`tests/validation/swapless-ram-codec-v1376` compiles the same C source
-with KCC and runs its encode/decode and failure ABI on a real PDP-6
-SIMH instruction path. Both PASS. KCC/DAS/DLINK independently accept
-the implementation (449 text words, zero static data/BSS in the isolated
-KCC-linked object). **449 words is too expensive to accept without a
-complete swapless KCORE/MRES savings comparison**; neither compression
-nor PURE-only inactive-state publication is integrated into production.
-The initial PURE-only no-compression lifecycle must still be established
-before any scheduler admission or RAM-compression integration.
-
 ## Applicability and exclusions
 
-This mechanism is for configurations with **no process backing device**,
-especially the build-time minimal `ROOT=tape TAPE_AUX=none TAPE_TMPFS=0`
-profile. Discovering a disk or drum at runtime must not implicitly enable
-disk swap or alter this mode. The initial target is stopped, sleeping or
-otherwise schedulable-but-inactive user processes; the current running
-process, active executive continuations, real-time pinned owners and any
-unresolved VM/MM/provider transaction cannot be discarded or compressed.
-
-Two independently enabled techniques are permitted:
-
-1. **PURE executable-text dropping.** On a process with validated immutable
-   executable backing and a software-immutable PURE prefix, retain all
-   changeable state in RAM and omit the reconstructible PURE prefix from its
-   inactive representation. At restoration, reload that prefix from the
-   original vnode, *then* restore saved writable words exactly.
-2. **Opt-in RAM compression of changeable process memory.** An approved
-   process may retain a lossless compressed copy of its mutable user image
-   **in managed RAM** while inactive. If compression is not worthwhile or
-   cannot be completed atomically, preserve its original resident image.
-   There is no disk record, disk fallback or BACKSTORE allocation.
-
-PURE dropping is not synonymous with MEMFS execute-in-place (XIP): a normal
-PURE DXR is still copied to a private APR extent while executing, whereas
-restricted XIP executes from a pinned MEMFS-owned extent under a different
-trusted no-write policy. Neither feature adds general shared text mappings.
-
-## 2026-11-26 v1976: executable admission accepted (K10)
-
-DXR2 TX2 left-half bit 17 (0400000 octal) is the independent
-COMPRESSIBLE_MUTABLE eligibility flag; the remaining 0377777 mask
-preserves the uncompressed text count. DAIMOS initialized-image bound
-remains 0300000 octal. Legacy DXR1/DXR2 are unchanged. The file's BSS,
-COMPRESSED payload and PURE flags remain independent. Old DAIMOS
-loaders reject marked files; new loaders accept old files. Marked
-RT_REQUIRED is invalid; raw XIP is a separate format. Host and native
-DLINK provide --COMPRESSIBLE-MUTABLE, and the host file compressor,
-INITFS/D6FS writers and uncompressed DAS DXR check/convert tools
-understand the marker. No system executable is marked by default.
-
-The existing EXEC reservation excludes concurrent backing mutation
-through STAT, validation, payload and attachment. The marked regular
-file must be root-owned and not group/other writable, but the caller
-need not be root. Credential bit31 holds the admitted current-image
-property, distinct from UID/GID/UMASK and the existing four-bit backing
-identity. SIDL RH040 stages the flag; RH02 remains rollback. RUN copies
-the child's new eligibility, EXEC commit/rollback replaces/restores it,
-late KINIT transfers staged identity before SRUN, terminal detach clears
-it only after success. No new per-slot/u-area word. Future FORK, absent
-from the current ABI, must inherit eligibility only, not storage mode.
-
-Matched native PDP-6 64K lowmem disk KCC KCORE: 10840 initialized +269
-BSS -> 10869+269 (+29 permanent instruction words; zero BSS or process
-word growth). Native loader/attach/detach 26 cases, RUN 64 cases and EXEC
-nine cases with executed negative mutants PASS. Full marked PDP6/KA10
-64K disk lifecycle PASS; actual non-root EXEC with 28 malformed cases
-and identity retention PASS. Native DLINK self-linked executable reads
-its own marked TX2 and runs. Testkit b67ca49; DAS d5b7696. K10 is closed
-within the current ABI. K11-K16 are separate gates: no mode3 publication,
-no installed bitmap codec, no net RAM or physical compressed lifecycle
-claim. RAW PURE and mode3 remain default OFF.
-
-## 2026-11-26 v1977: bidirectional bitmap directory codec (K11)
-
-The staged mode3 codec stores ceil(N/36) presence-mask words in a
-contiguous directory, followed by every nonzero literal in original
-RAW order. The first RAW word in each group corresponds to bit35;
-unused low bits of the last mask are zero. Literals must be nonzero,
-and exactly consumed. This has the same size as interleaved v1451,
-but is a different stream layout. No persistent disk representation
-is involved. Replace the old staged producer/verifier/decoder together
-when integrating; do not interpret a v1451 stream as the new directory.
-
-An exact read-only count and overlap preflight precede stores. Both
-forward and reverse traversal consume a RAW word before its literal
-store, and store a mask only after reading its complete group. Decode
-consumes masks and needed literals before writing RAW, checking their
-two independent unread intervals. Preflight uses the exact same
-native schedule as execution. Normal refusals preserve both spans
-and independent count. Unexpected write-pass failure is hard -6,
-not ordinary RAW fallback: source/count may already have changed,
-so future MM recovery must quarantine rather than resume or publish.
-No codec scratch array or additional per-process word. The caller must
-hold stable exclusive physical spans across both passes; preflight
-alone cannot prove MM ownership, source survival or atomic publication.
-
-Native PDP6 and KA10 each pass 2760 exact independent ledger/arena
-cases (1202 successful,862 overlap refusals,696 no gain), including
-50 reverse-only encodes and99 reverse-only decodes, and288 geometries
-unsafe in both directions. Synthetic5248-word zero/sparse inputs,
-end-aligned and in-place expansion, canonical checks, four executed
-unsafe mutants, and injected late write error pass. Final KCC frontend
-262 TEXT + native walker133 =395 staged words, zero DATA/BSS. No
-installed KCORE/MRES growth or live compression savings claimed.
-K11 leaf closed; K12-K16 ownership, atomic DROP, FULL restore,
-lifecycle and recovery remain open. RAW PURE/mode3 default OFF.
-Testkit fcd228f; DAIMOS design/kcore-k11-v1977.md.
-
-## 2026-11-26 v1978: exclusive original-prefix lease (K12)
-
-The staged first mode3 preparation uses only the process's own
-still-allocated reconstructible PURE prefix. The exact full APR owner
-and separate unpinned KERNEL_DYNAMIC u-area (01000+slot,0410 words)
-are proved against the whole MM table. Reuse normal PURE lifecycle,
-mount identity and provider availability checks, with explicit marked
-mutable eligibility, no BACKSTORE, noncurrent SLEEP/STOP and no live
-RT lease. Caller owns TRANSITION, global PI exclusion and the same
-synchronous executive continuation until commit/cancel. Pin from zero
-to one and verify the actual original owner, not the reply alone.
-The candidate directory is written at original APR base, with capacity
-bounded by the PURE skip. The RAW suffix is untouched. No new extent,
-MM descriptor, scratch slab or permanent metadata. If the entire
-shrinking stream will not fit, refuse cleanly and use ordinary RAW.
-A separate dynamic scratch or VFS lease is not part of this design.
-
-Word067 initially retains the original suffix identity with old DROP
-kind for clean pin uncertainty. Before a possible store, set both old
-DROP/PREFIX kind bits (a new kind the old recovery refuses). RH is zero
-until successful encoding, then exact encoded count, not a provisional
-target address. The caller-stack lease holds original VM word, backing,
-u-area base and packed executable identity (four words). Normal refusal
-leaves bytes intact and clears escrow only after proving the unpinned
-original owner. Unexpected write-pass fault retains dirty RH0 and has
-no valid cancellation lease. Do not treat it as ordinary RAW fallback.
-
-Successful preparation is NOT a runnable resident image: PURE text
-has been overwritten. Cancel only in the same synchronous PI window,
-against the original identity and once-pinned full extent. Commit
-existing RAW rebase, prove exact pinned original suffix, publish
-mode2 with VM base0, and prove pin retirement before clearing escrow
-and TRANSITION. Refused rebase retains dirty full extent; refused
-unpin retains committed RAW under TRANSITION. Lost replies reconcile
-only with exact MM witnesses. Never release a dirty resident image
-merely because its pin is gone. Old RAW recovery/unlock rejects the
-combined dirty kind; deferred recovery requires separate design.
-
-Native PDP6/KA10 each72 prepare/cancel calls, actual MM and PI,
-real RAW fallback and exact released-prefix allocator reuse, six
-executed unsafe controls pass. Default RAW DROP object byte-identical;
-optional object adds414 TEXT, zero DATA/BSS, four temporary identity
-words (not total stack high-water). Testkit ea0be1b. K12 staged
-prefix-only lease accepted. K13-K16 still open: directory verification
-and mode3 atomic commit, FULL restore, scheduler/terminal lifecycle,
-deferred dirty recovery, live net RAM and interrupt latency. Full
-PI-off codec latency is not measured; no live activation or RT/device
-latency guarantee. RAW PURE/mode3 defaults OFF. See DAIMOS
-design/kcore-k12-v1978.md for exact evidence.
-
-## 2026-11-26 v1979: atomic compressed ownership (K13)
-
-The staged prefix-only DROP verifies the directory candidate against
-all original RAW words using the canonical decoder in read-only
-comparison mode. No second decoded buffer. The original full APR
-PROCESS owner remains pinned and unchanged until this comparison
-and the exact lease checks succeed. The new MM leaf verifies complete
-managed geometry, unique full original owner, sole pin, sector-rounded
-prefix and strictly shrinking encoded length contained in that prefix.
-Under global PI exclusion it shrinks the original descriptor in place,
-sets PACKED_PROCESS and consumes the sole pin. No separate unpin,
-allocation or physical move follows the MM commit. No extra owner
-record, permanent metadata or scratch allocation is required.
-
-The caller reconciles the exact sole unpinned encoded owner at the
-original base, not the MM reply alone. It publishes original backing,
-VM base0, mode3 in the existing map, and clears dirty escrow and
-TRANSITION in the same PI window. Candidate corruption or a refused
-MM commit with intact original lease selects RAW cancellation. False
-success, foreign owner, uncertain pin or failed RAW cancel remains
-quarantined. Hard codec write failure is not a clean RAW fallback.
-The original RAW suffix must not be accessed after bitmap publication.
-
-The actual reclaim source selects the staged transaction only under
-DAIMOS_PBM_COMMIT_V1979. Old interleaved v1667 restore is forbidden with
-that flag. No installed build enables it. Unmarked/no-fit/no-gain
-clean refusals may use ordinary RAW DROP after exact original-owner
-and zero-escrow proof. A live RT lease currently refuses this staged
-path, including RAW fallback. Default RAW service is unchanged.
-
-Native PDP6/KA10 each47 commit/reclaim calls, six executed unsafe
-controls, K11/K12 regression suites PASS. Actual allocator reuses
-all848 released words of a synthetic1024-word image; retained176
-words decode exactly after overwrite. Incremental staged TEXT1135:
-codec/verifier456, DROP object1281 vs RAW691 (+590), MM commit89.
-Reclaim service901 words unchanged in size. Zero DATA/BSS or per-slot
-growth. Disabled RAW DROP object byte-identical. Testkit d3759f8.
-K13 staged gate accepted; K14-K16 must complete directory FULL
-restore, actual scheduler/terminal lifecycle, deferred dirty and
-uncertain-owner recovery, PI latency/stack costs and net RAM payback.
-No installed mode3 support or live net-memory claim. See DAIMOS
-design/kcore-k13-v1979.md for exact evidence.
-
-## 2026-11-26 v1980: bounded directory FULL restoration (K14)
-
-Staged directory mode3 restore retains the original bitmap while a
-separate full APR extent is allocated, pinned and loaded using the
-existing v1391 bounded immutable DXR loader. Reuse the v1917 exact
-owner-pair proof, v1922 MM table validation and v1664 atomic finish.
-The original aligned bitmap length must fit the derived PURE prefix
-and shrink RAW. Exact stable u-area, executable identity and mode are
-required. Both pins are witnessed before payload I/O. Decode and
-compare run with normal PI behavior under pins and TRANSITION.
-
-Revalidate owners and private continuation identity after backing I/O
-and after codec passes. Atomic finish deletes the bitmap and consumes
-the destination pin; only an exact sole unpinned APR and original
-identity authorize mode0 publication. Clean rollback retires target
-before source pin, proving each mutation regardless of reply. Word067
-holds original source and target with both old kind bits, refusing
-legacy RAW recovery. Uncertainty retains escrow and TRANSITION.
-No checksum authenticates valid-shaped corrupted source data.
-
-Native PDP6/KA10 each52 calls: real K13 DROP, bounded DXR loader,
-plain/compressed backing with actual fixed decoder, exact mutable
-restore, allocator reuse, no-fit, descriptor exhaustion, I/O and
-ownership faults. Six executed unsafe variants and v1839/v1855/v1919
-RAW regressions PASS. Synthetic bitmap176 + APR1024 =1200 peak image
-words versus disjoint RAW FULL1792. One temporary full aligned extent
-and descriptor required; no separate scratch. K14 incremental TEXT872
-(739 frontend,133 existing finish), combined staged TEXT2007, zero
-DATA/BSS. Disabled RAW FULL DOBJ byte-identical. Testkit 333f07f;
-DAIMOS dd65001b, design/kcore-k14-v1980.md.
-
-K15/K16 still own actual dispatch, terminal/VM destroy, deferred
-uncertain-owner recovery, physical acceptance, PI latency, stack and
-net RAM. No installed target enables the directory restore. Mode3
-remains disabled in production builds.
-
-## 2026-11-26 v1981: directory slot-zero service (K15 staged subgate)
-
-Under the staged directory restore flag the existing PURE service
-selects v1980 FULL for mode3 and original RAW PREFIX/FULL for mode2.
-The old interleaved v1667 selection is incompatible. READY_ONCE is
-derived from the committed resident state, including lost successful
-restore replies. The shared clean mode3 retry proof checks exact sole
-unpinned bitmap geometry, stable u-area, backing and marked identity,
-VM0 and zero escrow under PI exclusion. Missing backing availability
-does not prevent safe inactive retry unlock. No payload writes or
-pin retirement occur at unlock. Dirty bitmap transactions remain held
-and do not arm legacy RAW recovery; the latter rejects combined kind.
-
-Native PDP6/KA10 each46 service/unlock operations and five executed
-unsafe controls PASS; K14 52/CPU and six controls PASS. Complete
-production service source linked to real MM and bounded loader with
-controlled scheduler requests/VFS/fault replies, not actual scheduler
-or PI6 delivery. FULL1785->1904 (+119), service901->955 (+54), total
-incremental staged2180 (+173) TEXT, zero DATA/BSS. Disabled objects
-byte-identical. Testkit2c48581, DAIMOS1a135f34.
-
-Only this staged service subgate is accepted. K15 terminal exact-span
-PREVM identity, VM destroy and actual RUN/EXEC/EXIT/WAIT/scheduler
-lifecycle remain open. No new installed flag; fixed mode3 destroy
-refusal and default OFF remain. See DAIMOS design/kcore-k15-service-v1981.md.
-
-## 2026-11-26 v1982: directory terminal ownership and staged VM destroy
-
-The directory terminal export reuses u-area BRK word0407 as an exact
-encoded length,,physical base escrow only after nonreturning terminal
-exclusion. The caller must already have excluded returning executive
-stacks. Word067 LH records terminal bit31, both kind bits29/30 and
-original source sector; RH remains saved EXIT status. PREVM rearm
-preserves the identity. Neither executable backing identity is changed
-before exact release. No additional u-area word.
-
-Require an inactive noncurrent TRANSITION owner, exact stable u-area,
-mode3, marked saved backing, absent APR, no live FILE or user map,
-valid MM table and sole K13-geometry PACKED_PROCESS. Record original
-span even if pinned; refuse pins without retiring them. Retry uses
-exact escrow, never a replacement base/length. Reconcile MM free
-reply against absence of the entire original interval and all user
-owners. Foreign intersection or uncertain owner remains quarantined.
-No executable reload, bitmap decode or allocator is needed. On exact
-absence publish mode0, clear terminal escrow and BRK, preserving EXIT
-status/lifecycle flags. Common detach retires backing and credential
-identity; caller retains TRANSITION until terminal finalization.
-Mode2 uses unchanged RAW v1609 terminal.
-
-The staged VM destroy assembly selection delegates zero-APR
-nonresident release to the existing terminal gateway, reducing the
-routine from73 to65 TEXT words. The default VM gate and disabled RAW
-FULL objects are byte-identical. No installed target supplies the
-new terminal or VM selection. Native PDP6/KA10 each65 direct detach
-and65 staged VM operations, actual PREVM preservation instructions,
-real MM and common detach; six unsafe variants rejected. K14/service
-and v1920 RAW regressions PASS. +336 incremental MRES TEXT, cumulative
-2516, or2508 with the staged VM gate; zero DATA/BSS or per-slot growth.
-Testkit6d684e2, DAIMOS08b51176; see design/kcore-k15-terminal-v1982.md.
-
-This completes the staged terminal/VM subgate only. K15 still needs
-source-built package integration and actual scheduler/PI6, RUN/EXEC,
-EXIT/WAIT and complete finalizer stack exclusion. K16 deferred recovery,
-physical/latency/stack and net RAM acceptance remain open. Default OFF.
-
-## 2026-11-26 v1983: experimental source-built directory PURE MRES
-
-DAIMOS_PBM_DIRECTORY_V1983=1 selects the directory DROP, bounded FULL,
-terminal and staged VM destruction chain as one source-built package.
-Requires strict swapless TSFS PURE, excludes historical v1667 and
-retains the existing KA10 optional PURE boot guard. Default OFF.
-Existing three-export MRES ABI unchanged; all codec/MM leaves remain
-MRES-only. Mode stamps invalidate generated code and fold plan on
-representation changes. GCC/KCC directory->RAW->directory switches
-in the same build directory reproduce identical images and package.
-Incompatible historical format/non-strict builds refused.
-
-Actual linked resident PURE MRES GCC3258->5359, KCC3885->6401 words,
-zero BSS. Fixed KCORE -8 words both; net additional2093/2508 words.
-No per-process storage growth. Native PI6 fault, restore reply, EXEC
-handover and stack-lifetime regressions PASS. Testkit4e6dc7d,
-DAIMOSa3de5036, see design/kcore-k15-package-v1983.md.
-
-Physical diagnostic: actual 64K source-built TSFS image, unmarked INIT
-and independently linked marked compressed child, three root members
-validated. Bounded replay installed PURE and admitted three children
-(first unmarked, two marked compressed), then timed out before the
-pressure checkpoint. No verified mode3 restore or full lifecycle
-trace. Package subgate accepted; actual scheduler/PI6, RUN/EXEC/EXIT/
-WAIT/finalizer and K16 dirty recovery, latency, stack/net RAM and
-physical acceptance remain open. No production qualification.
-
-## 2026-11-26 v1984: actual directory/RAW pressure and RT fallback
-
-Matched original v1983 source-built GCC 64K strict TSFS PDP-6 SIMH
-images, identical independently linked INIT/COMP bytes. Directory
-admitted8 sleeping children (1 RAW3584,7 bitmap239); RAW admitted9
-(9 RAW3584). Full APR4096, omitted prefix512. Exact stable u-area,
-map and all MM intervals independently verified. Equivalent RAW
-saving23415 gross,21322 net after measured resident overhead2093.
-Directory31078 free, largest 02000-aligned free span3584; RAW5908
-free, largest aligned1536. Admission capacity REGRESSION -1 despite
-large aggregate free memory. Clean bitmaps retain their original APR
-base; fixed mm_compact skips PACKED_PROCESS. Safe mode3 placement or
-consolidation is required before activation; do not make type4 RAW
-or dirty/pinned extents generically movable. Existing source escrow
-can represent 0200-aligned bases; placement redesign remains open.
-
-Actual slot-zero mode3 restore for slot3, original source150000/239,
-separate APR160000/4096, exact once-pinned pair at atomic finish.
-Peak image4335 words. Original RAW child exited first. All8 directory
-and all9 RAW guest sparse-data and exact WAIT status checks reached Z.
-Both original observers rejected concatenated ZV1983_Z_STOP and
-stopped before final MM/HALT. Parser corrected; independent transcript
-verifier and eight falsified traces reject as required. Physical
-PI6/READY_ONCE, EXEC, nonresident terminal and final MM acceptance
-remain open. Neither simulator left running.
-
-RT exclusion now belongs to codec admission/lease validation rather
-than shared ownership proof, preserving ordinary RAW fallback under
-live RT lease. KCC/GCC optional DROP +2 TEXT, default KCC byte-identical.
-K13 49/CPU both compilers plus8 mutants; K12 72/CPU KCC plus6 mutants;
-GCC FULL52/service46/terminal65/VM65 per CPU plus17 mutants PASS.
-No fixed KCORE or persistent process storage growth. Physical
-measurements precede RT correction. DAIMOS4b4982bb, testkit13aae53;
-see design/kcore-k15-physical-v1984.md. K15/K16 remain open. Default OFF.
-
-## 2026-11-26 v1985: atomic directory placement and matched 64K capacity
-
-Place the verified candidate during the original pinned DROP, before
-publishing mode3. Reuse existing read-only mm_find_fit under global PI
-exclusion and the original full owner. Prefer lowest free 0200-aligned
-gap below original APR; no fit retains original in-place commit.
-The shared atomic MM leaf validates destination arena/disjointness,
-original exact pinned PROCESS and sorted table before BLT and backward
-descriptor reorder. No additional descriptor, scratch, allocation,
-per-process word or fixed KCORE instructions. Proposed destination
-sector and encoded count saved in word067 with bit31 plus both kind
-bits and retry tag; original VM base persists until publication.
-Exact destination witness reconciles lost reply; false success or
-uncertain owner quarantined. On clean refusal exact original pinned
-owner authorizes original RAW cancellation. No generic movement of
-published type4 RAW or bitmap. FULL/unlock/terminal use sector-aligned
-source geometry in placement profile; RAW and full APR geometry unchanged.
-Dirty placement recovery remains open.
-
-Existing experimental directory flag selects the complete placement
-chain. Native GCC/KCC each25 DROP/commit/direct MM,4 FULL,2 terminal
-calls/CPU (PDP6/KA10); six mutants per compiler reject. Full descriptor
-table, independent namespace shift, exact old APR reuse and overwrite,
-actual moved-source bounded loader and PREVM terminal retry. All older
-placement-OFF native suites PASS. GCC/KCC linked directory5460/6504
-words (+101/+103 vs v1983 incl RT correction), RAW3258/3885 and fixed
-KCORE DXR byte-identical. No BSS/per-slot growth. No new toolchain defect.
-
-Matched source-built 64K PDP-6 physical SIMH with identical INIT/COMP
-fixture hashes:12 admitted children (fixture ceiling) vs9 RAW and8
-original bitmap. Four239-word bitmap owners at octal061400,062400,
-063400,064400, one3584 RAW and seven4096 resident children. 33 valid
-nonoverlapping extents;1837 free, largest aligned1024. Equivalent
-RAW saving13380 gross/11186 net after actual2194 overhead. Capacity
-regression eliminated in this matched workload, not a maximum claim.
-Actual slot3 restore and finish from061400/239 to160000/4096, each
-pinned once, peak4335. All12 sparse data and exact WAIT status checks,
-final child storage/user extents/u-areas absent, normal HALT. Independent
-verifier plus five corrupted final-state controls PASS. Simulator stopped.
-DAIMOS9729d2ef/361ad933, testkit4df3cf2/6028851; see
-design/kcore-k15-placement-v1985.md in DAIMOS.
-Matched 64K placement/capacity and successful RUN/SLEEP/restore/EXIT/
-WAIT/final MM subgates accepted. K15 actual PI6/READY_ONCE, EXEC,
-nonresident terminal and K16 dirty recovery, latency/stack, real DSH/48K
-remain open. Default OFF.
-
-## 2026-11-26 v1986: actual directory PI6 and first dispatch
-
-Validation only, unchanged v1985 kernel and MRES, no RAM growth.
-The actual native scheduler selector and directory service were
-source-linked with real MM/FULL/codec and an independent resident
-peer. GCC/KCC on PDP-6 and KA10 each pass44 selections and16 service
-calls; six unsafe selector mutants per compiler reject. READY_ONCE
-wins exactly one selection, including lost successful restore reply,
-then normal ranking resumes. Clean failure permits a peer and later
-retry; dirty uncertainty and stale READY cannot dispatch.
-
-The unchanged source-built GCC 64K physical image independently
-passes actual clock PI6 inside TAPE during relocated mode3 FULL.
-Slot3 source061400/239, destination160000/4096, exact once-pinned
-pair and all239 bitmap words preserved across interrupt. Saved
-executive PC032131; PI6 tick17905, finish/READY/dispatch/guest19058.
-Actual idle-service return020335 publishes READY01003; first dispatch
-020043 chooses slot3 and consumes the hint. The same guest emits
-its checked marker, all12 WAITs complete, exact final MM and normal
-HALT. All ten corrupted-trace controls reject. Earlier scoped run
-stopped at READY because the observer rearmed its current PC;
-isolated SIMH probe confirmed this monitor behavior, and the
-corrected observer guards service entry instead.
-
-Healthy physical PI6/READY_ONCE gate closed. Actual EXEC after
-restoration, genuinely nonresident terminal destruction and physical
-fault injection remain separate acceptance gates. A PIPE-held
-returning executive stack must not be remotely destroyed. K16
-uncertain recovery, latency/stack, real DSH/48K remain open.
-Experimental directory profile only, default OFF.
-
-DAIMOS865ea7e8, testkit96889a8.
-Evidence relative TMPDIR: pure-directory-pi6-v1986.aHbEE0,
-verified-final-v1986.txt and trace-controls-v1986.log.
-See design/kcore-k15-pi6-v1986.md in DAIMOS.
-
-## 2026-11-27 v1987: actual nonresident terminal and restored EXEC
-
-Validation only, unchanged source-built GCC 64K PDP-6 kernel/MRES/
-KINIT from v1985. Repack user fixtures and private TSFS root tapes,
-no added kernel instructions, state or test hooks.
-
-The physical guest creates two PIPE children and user-mode spinners.
-Authorized TSTP and exact STOPPED waits establish stopped owners
-with saved user-mode PCs and no returning executive wait class.
-Pressure admits12 children: slot2 RAW3584, slots3..6 bitmap251 each,
-slots7..13 resident4096. Actual foreign TERM of stopped mode3
-slots4/5/6 at octal063000/064200/065400 retires original251-word
-bitmap owners without restoration, with no live FILE or reservation.
-All10 stopped children complete exact TERM/WAIT. Mode map, user
-extents and u-area owners retired.
-
-The remaining marked slot3 restores061600/251 to160000/4096,
-checks sparse data and executes distinct unmarked PURE POST.
-Actual EXEC entry000147 and proc_exec_enter024311 witness a
-new2048-word APR, same slot/u-area, changed backing record,
-cleared mutable eligibility/escrow and no EXEC reservation.
-All12 exact exit waits, final MM/modes and normal HALT. All three
-root tapes unchanged. Independent full verifier and eleven
-corrupted physical trace controls pass. Historical native v1934,
-v1982, v1985 and refreshed v1681 finalizer regression pass;
-v1681 now links actual v1937 stack reservation guard and rejects
-its bypass as a fifth unsafe native mutation.
-
-Healthy 64K foreign mode3 TERM and post-restore EXEC accepted.
-Physical PREVM refusal/retry and fault-boundary integration,
-uncertain recovery, RT latency/stack, real DSH/48K remain open.
-Do not infer physical failure acceptance from native controls.
-Default OFF.
-
-DAIMOS89d0255d, testkit1b0942c.
-Evidence relative TMPDIR: pure-directory-lifecycle-build-v1987.Qwey5T,
-pure-directory-lifecycle-physical-v1987.JkKVum,
-verified-final-v1987.txt, trace-controls-v1987.log.
-See design/kcore-k15-lifecycle-v1987.md in DAIMOS.
-
-## 2026-11-27 v1988: complete directory finalizer and physical PREVM retry
-
-Validation only; original v1985/v1987 kernel, MRES and KINIT unchanged.
-The full original native finalizer/reaper, backoff, parent eligibility,
-u-area release, executive-stack guard, relocated mode3 DROP, common
-detach and MM pin/unpin/free execute together. GCC/KCC PDP6/KA10
-each21 calls, eight unsafe mutants per compiler reject. Exact original
-span and payload, repeated refusal, lost successful free, one ZOMB,
-no second HUP, source and u-area retirement, cleared retry word.
-Outer session/TTY/notification/adoption services are controlled fixtures.
-
-Actual 64K v1987 physical workload:12 children, first stopped bitmap
-terminal slot4 source063000/251. One external test-owned MM pin
-introduced at actual terminal entry. Real idle backoff/retry ticks
-8042/8074, delay16->32->64. Exact original span, status0400001,
-payload, MM table, backing, credential, saved PC and u-area retained.
-Only external test pin removed at second idle terminal entry.
-Original kernel retires owner and completes typed WAIT. All10 stopped
-TERM waits, restored slot3 EXEC, all12 EXIT waits, exact final MM and
-normal HALT, unchanged root tapes. Independent verifier and11 corrupted
-trace controls PASS. Private retry word after successful scan is
-verified natively, not sampled in the physical trace. No production
-growth. Known-pin physical PREVM gate accepted.
-
-K16 dirty FULL/DROP recovery, source loss, physical FULL faults,
-latency/stack and real DSH/48K remain open; default OFF.
-DAIMOS b5a5552d, testkit b93f4f6. Evidence relative TMPDIR:
-pure-directory-prevm-physical-v1988.IuWoyT (physical.clean,
-audit-v1988.log). See DAIMOS design/kcore-k15-prevm-v1988.md.
-
-## 2026-11-27 v1989: staged exact directory FULL escrow and rollback
-
-Directory encoded length is not derivable from VM geometry. The new
-staged FULL transaction retains it in word067 RH (15 bits, with
-three phase bits), original source sector and kind/retry tag in LH.
-The aligned original BRK floor in word0407 LH lends ten low bits:
-version, reserved poison bit, and eight-bit destination APR index.
-The original high floor bits and every current-BRK bit are retained.
-Require positive aligned floor, floor <= current <= VM words and
-current > words-02000 before borrowing these bits. An invalid target
-address poisons the field rather than being interpreted as absent.
-
-HOLD has no deferred authority. PAIR authorizes exact original target
-unpin (source1/target1), FREE exact target retirement (source1/
-target0), SOURCE exact original bitmap unpin after proven target
-absence. Revoke authority before MM mutation, rearm only upon exact
-unchanged ownership, and recheck stable identity after each operation.
-Clear borrowed BRK bits before publishing or unlocking. Explicit
-slot-zero rollback has no allocation, backing I/O, decode, or
-deferred FULL publication. Uncertain or source-loss cases remain
-quarantined. Trusted stable metadata and continuity of owned pins are
-required; the encoding is not an allocation generation or content
-authentication scheme.
-
-Host original helper oracle passes16,777,216 arithmetic round trips.
-Native GCC/KCC PDP6/KA10 each82 FULL attempts/80 explicit recoveries,
-including relocated bitmap and controlled grown VM with unaligned
-BRK. Nine unsafe source variants per compiler reject. Historical
-v1985/v1988 regressions PASS. Staged FULL TEXT GCC1801->2178 (+377),
-KCC2240->2698 (+458); DATA/BSS0, no fixed/per-slot permanent words.
-Both OFF directory and RAW-only objects byte-identical to v1988.
-
-Native staging only; not selected in installed profile. Actual idle
-arming/backoff, physical FULL fault replay, dirty DROP, irrecoverable
-source loss/corruption policy and real DSH/48K/latency/stack remain
-open. Default OFF. DAIMOS390ac172, testkit96addb4. See
-design/kcore-k16-full-escrow-v1989.md in DAIMOS.
-
-## 2026-11-27 v1990: directory FULL rollback in the idle service
-
-Optional DAIMOS_PBM_IDLE_RECOVER_V1990 requires the strict experimental
-directory profile, default OFF. Word067 bit32 is now set only for
-authorized PAIR/FREE/SOURCE phases; HOLD clears it while retaining
-the exact source, count, destination and original heap escrow. The
-existing reaper skips HOLD even during an unrelated retry scan.
-Standalone v1989 format is unchanged with the new option disabled.
-
-Only a new synchronous FULL refusal can arm the shared retry clock,
-after the exact saved identity and MM owner/pin proof. The original
-armer temporarily replaces word067; restore its escrow under PI
-exclusion. Deferred retries do not reset backoff. Tagged service
-commands route mode3 to exact directory rollback, other modes to
-the original RAW handler. Successful rollback restores the original
-heap and inactive unpinned mode3, never READY or resident APR; the
-ordinary later FULL can reload and dispatch. Ambiguous MM revokes
-authority to HOLD; malformed preflight remains untouched and may
-keep retry polling without authorizing MM mutation.
-
-Native GCC/KCC PDP6/KA10 each82 FULL,80 explicit rollback and127
-service/deadline calls using original armer, deadline, reaper and
-backoff instructions. Real MM, codec, bounded loader and service;
-outer interrupt handoff controlled. Delay16..512, cap, clock wrap,
-early refusal, HOLD exclusion, cursor preservation and mixed RAW/
-directory scan accepted. Eight unsafe variants per compiler reject.
-Standalone v1989 OFF regression passes. Host16,777,216 round trips.
-
-Actual linked package OFF/ON/OFF/ON reproducible on both compilers.
-GCC5460->5917 resident words (+457); KCC6504->7055 (+551); BSS0.
-Fixed KCORE DXR unchanged between modes, no new per-process word.
-Physical FULL fault/clock/recovery, matched capacity, dirty DROP,
-source loss, real DSH/48K and latency/stack still require acceptance.
-DAIMOS ff8bd0c0, testkit09d4935. See
-design/kcore-k16-idle-recovery-v1990.md in DAIMOS.
-
-## 2026-11-27 v1991: physical directory FULL known-pin rollback
-
-Actual source-built strict TSFS 64K PDP6 GCC image with v1990 idle
-recovery. Original v1987 INIT/COMP/POST DXR bytes and fixed KCORE
-identical; linked PURE MRES5917 words. Both matched workloads
-admit12 children (fixture ceiling): four bitmap251, one RAW3584,
-seven resident4096. 33 descriptors, free1789->1332 (-457 exactly
-the additional MRES cost), largest APR-aligned gap512 unchanged.
-
-Actual slot3 source062400/251, provisional APR160000/4096, both
-pin1. Three scoped test-only instruction replacements refuse
-atomic finish, initial target unpin, and first deferred target
-unpin. Each original instruction restored at the actual stack
-return PC with AC1=-1. No artificial process/owner/pin/clock/
-scheduler/payload state; controlled refusal, not hardware failure.
-
-Original fixed armer and real idle retry ticks21375/21407,
-delay16->32->64. Exact original MM table, payload, backing,
-credential, saved PC and heap escrow retained until recovery.
-Second recovery retires exact provisional APR and owned source
-pin, restores original BRK010000,,010000, clears escrow and
-TRANSITION, no READY. Retry clock clears before real ordinary
-FULL retry. Subsequent marked-to-unmarked EXEC retains slot and
-u-area, all12 typed EXIT waits, final MM/HALT PC0, unchanged tapes.
-Independent full audit and11 corrupted trace controls pass.
-
-No production growth. Physical known-pin PAIR acceptance;
-FREE/SOURCE faults remain native-only. Dirty DROP, irrecoverable
-source loss/corruption, RT latency/stack, real DSH/48K and optional
-KA10 boot still open. Default OFF. DAIMOS18a44866, testkit4748e68.
-See design/kcore-k16-physical-full-v1991.md in DAIMOS.
-
-## 2026-11-27 v1992: physical directory FULL FREE/SOURCE rollback
-
-Known-pin FULL rollback in all three authorized phases is now
-physically qualified in the strict experimental 64K PDP6 GCC profile:
-v1991 PAIR, v1992 FREE and SOURCE. The v1992 test rebuilds the v1987
-guest sources and current image; historical temporary artifacts are
-unavailable, so no historical binary identity claim. PURE MRES5917
-words/BSS0, no production changes. At pressure12 children (fixture
-ceiling), four bitmap251, one RAW3584, seven resident4096, 33
-descriptors, free1334 and largest aligned gap512.
-
-Actual FULL finish refused, then target FREE refused twice after
-target unpin. Real target FREE commits on second deferred retry;
-source UNPIN is refused twice, with target field zero and exact
-source pin1. Fourth idle retry completes. Original clock deadlines
-6362/6394/6458/6586, delay16->32->64->128->256. Five scoped original
-leaf entry substitutions restored at actual stack return PCs. No
-artificial owner, scheduler, clock or payload state. Exact whole MM
-table, source bytes, backing/credential/PC, BRK escrow and inactive
-mode3 until rollback succeeds. Original heap restored, no READY,
-pending retry cleared before normal FULL. Restored EXEC, all12
-typed waits, final MM/HALT, unchanged tapes PASS. Independent audit
-and15 corrupted trace controls pass.
-
-Source-built DAIMOS-specific mkauxstore and mkdtfs used for test
-media (installed standalone CLI incompatible/missing respectively).
-No shared tool replacement or new demonstrated compiler/assembler
-defect. No net RAM saving inferred from the two-word difference in
-free memory versus historical v1991. Dirty DROP, ambiguous owner
-physical tests, irrecoverable source loss/corruption, RT latency/
-stack, real DSH/48K and optional KA10 boot remain open. Default OFF.
-Controller loss/return design discussion is deferred until K16
-completion. DAIMOS ca107f7e, testkit8e320f4.
-See design/kcore-k16-physical-full-v1992.md in DAIMOS.
-
-## 2026-11-27 v1993: exact directory dirty DROP recovery
-
-The experimental DAIMOS_PBM_DIRTY_DROP_V1993 option requires the
-directory idle recovery profile and defaults OFF. Capture the original
-four-word synchronous lease before encoding into the disjoint PURE
-prefix. A bounded write-pass failure or refused candidate commit may
-discard dirty text by rebasing to the original untouched RAW suffix.
-Never make a dirty resident image runnable. Arbitrary physical
-corruption outside the codec store contract is not covered.
-
-Original u-area backing and word067 preserve the suffix sector, full
-APR length /02000, and executable credential. REBASE and UNPIN
-authorize only the original transaction pin. HOLD has no retry
-authority. RH marker0600000 excludes valid FULL phases and directory
-candidate lengths even if the storage map is inconsistent. Revoke
-authority before MM operations, revalidate the exact identity and
-owner afterward. Publish mode2/base0 only after exact RAW rebase;
-retire only the original suffix pin. Exact unpinned RAW clears
-escrow/TRANSITION. Original shared idle clock and backoff; no READY,
-new pin, allocation, I/O, BRK borrowing or added per-process words.
-Legacy RAW unlock must reject dirty HOLD. Uncertain witnesses refuse
-rather than adopting another owner.
-
-Native GCC/KCC PDP6/KA10 each25 counted DROP calls plus actual reclaim,
-real MM and original idle service; controlled outer interrupt handoff.
-Repeated rebase/unpin refusal, lost replies, partial prefix store,
-changed owner/geometry/pin/credential, post-call identity loss,
-wake SRUN, absent mount, healthy directory and legacy RAW pass.
-Six unsafe mutants per compiler reject. The initial single-bit
-marker collision was reproduced and corrected; final regression
-passes. Original v1990 KCC OFF regression passes.
-Linked MRES GCC5917->6377 (+460), KCC7055->7620 (+565), BSS0.
-Actual OFF/ON/OFF/ON packages repeatable, fixed KCORE unchanged;
-GCC OFF matches v1992 physical build. Invalid modes refuse.
-
-Native and linked staging accepted, not physical dirty DROP replay.
-Ambiguous physical ownership, irrecoverable source-loss/corruption,
-latency/stack, real DSH/48K and optional KA10 boot remain open.
-Controller loss/return discussion deferred until K16 completion.
-DAIMOS af048d25, testkit90ee89c.
-See design/kcore-k16-dirty-drop-v1993.md in DAIMOS.
-
-## 2026-11-16 v1622: optional mutable bitmap compression contract (historical design)
-
-The native v1451 zero-presence bitmap encoder/decoder (30 TEXT
-words, zero BSS) is tested independently, not production-linked.
-Only a validated executable explicitly marked
-COMPRESSIBLE_MUTABLE may compress its mutable suffix. PURE
-prefix omission is independent of this opt-in. EXEC replaces
-eligibility, fork inherits it, and the stored RAW/BITMAP format
-is tracked separately. At v1622 neither the executable flag nor the compression transition
-was implemented; v1976 implements and validates admission only. The existing DXR
-COMPRESSED flag identifies the file payload, not RAM eligibility;
-the three occupied flag bits above the 15-bit BSS field require
-an audited backward-compatible header extension.
-
-Prefer an ownership-preserving, overlap-safe in-place encoder
-instead of allocating another full mutable image. Preflight
-exact bitmap size and scratch needs read-only; incompressible
-images remain RAW. Before any in-place source overwrite,
-prove non-failing completion under an exclusive process lease
-or exact recovery of a partially transformed stream. No
-intermediate representation may become runnable or published.
-
-The preferred temporary spill location during encoding is
-the process's own still-owned and pinned reconstructible PURE
-prefix, released only after the last scratch read. Restore
-obtains an independent lease, because the original prefix and
-compressed tail may already be partially reused by other
-processes. The resident fs_block_workspace is 0200 octal words
-and also serves serialized VFS/BCACHE: it is NOT free scratch.
-Borrow it only with a verified exclusive, cache-invalidating
-lease that excludes nested filesystem I/O, callbacks and
-deadlock. A pinned no-reclaim dynamic MM extent is a fallback;
-avoid a new permanent scratch slab by default. Prove the
-precise forward/reverse/shifted overlap bounds rather than
-assuming one 36-word-group bitmap per group suffices.
-
-Every reconstruction destination must be fully MM-owned and
-pinned before writing. Test forward and reverse decode (including
-restoration from the end), partially reused prefix or tail,
-another owner occupying a gap, and safe disjoint full-APR
-relocation when overlap cannot be proved. Preserve the only
-valid encoded image and immutable backing on every refusal.
-Prioritize native and physical functional/rollback tests in
-daimos-testkit; do not impose a standalone codec efficiency
-benchmark during this integration phase. This does not change
-the later production linked-size and peak-RAM acceptance gates.
-Authoritative checklist: DAIMOS KCORE.MD and TODO.MD v1622.
+RAW PURE is an optional service for configurations without process backing.
+An inactive process may omit reconstructible immutable executable text,
+retaining its entire mutable suffix verbatim in RAM. Restore the complete
+contiguous APR mapping before scheduling the process again. Ordinary disk
+swap and compressed executable files are separate mechanisms.
 
 ## Hardware and layout invariants
 
@@ -3312,7 +2414,7 @@ solely from a compressed-executable header.
 
 Persist the original logical image word count, PURE boundary, executable
 vnode/mount generation and source integrity contract, retained mutable
-word count, actual representation type and exact encoded word count.
+word count, actual representation type and exact retained word count.
 Reuse existing authoritative process/u-area/storage-map fields where
 possible; measure any extra per-slot state against actual RAM savings.
 A process must never be marked resident while its full APR image is absent.
@@ -3324,29 +2426,19 @@ A process must never be marked resident while its full APR image is absent.
   Obtain and retain the executable/provider lifetime guard *before*
   publishing an inactive representation. Reject write, truncate, unlink
   and unmount while an inactive process depends on that source.
-- **Opt-in:** compression eligibility belongs to the validated current
-  executable or explicit privileged policy, not an untrusted user bit.
-  Default is uncompressed. EXEC resets admission; any supported fork must
-  define eligibility inheritance. The actual RAM representation is recorded
-  independently from eligibility.
-- **Reclaim:** quiesce the candidate with valid scheduler, PI6 and MM owner
-  state. Either retain an independent MM destination as previously specified,
-  or use the v1622 overlap-safe in-place design only after proving exclusive
-  ownership, sufficient spill and non-failing/recoverable source transformation.
-  Validate complete encoding/count before publishing the shorter extent or
-  releasing any original process words. Never publish a partial stream,
-  overwrite another owner's memory, write hidden disk backing or release
-  pinned scratch while it is live.
-- **Benefit test:** reject non-shrinking compression *after* accounting for
-  encoded words, metadata, preserved context and temporary peak RAM. Try
-  PURE omission without compression when beneficial. If there is no
-  provable net gain, keep the original resident image.
+- **Reclaim:** quiesce the process with valid scheduler, PI6 and MM owner
+  state. Preserve the exact uncompressed mutable suffix. Publish the new
+  extent and storage mode only after the checked MM transaction succeeds.
+  Never release a pinned or uncertain owner.
+- **Benefit:** measure retained suffix, metadata, temporary peak RAM and
+  restoration headroom. Keep the resident image when dropping text cannot
+  safely recover memory.
 - **Restore:** reserve a complete APR-aligned process extent (including
   writable words), including the overlap source only under an explicitly
   proven safe MM transaction. Choose forward/reverse reconstruction or
   disjoint relocation based on present ownership, not the former address
   range. Reconstruct immutable PURE from the guarded vnode,
-  restore/decompress mutable words, validate exact counts and ownership,
+  restore mutable words verbatim, validate exact counts and ownership,
   then atomically publish runnable process state. On failure, retain the
   original inactive representation and its backing guards; do not run a
   partial image. A nonrecoverable lost backing source is a typed failure,
@@ -3376,28 +2468,6 @@ A process must never be marked resident while its full APR image is absent.
    bytes retained verbatim in RAM and **no** compression requirement.
    Verify native PDP-6 resume, repeated cycles, executable protection,
    low-memory and failure rollback.
-4. Only then add explicitly marked mutable-RAM compression using the tested
-   v1451 bitmap codec where feasible. Establish header admission, read-only
-   size/spill preflight, source ownership, overlap-safe encode/decode,
-   direction selection, interrupted-transaction recovery and safe fallback.
-   Prioritize functional native PDP-6 and real-guest tests rather than a
-   standalone codec speed/efficiency benchmark. Do not link duplicate codecs.
-   Keep the whole-system linked-size/peak-RAM gate for production activation.
-5. Integrate scheduler reclamation and VM/BRK/EXEC teardown, prove bounded
-   memory-pressure progress, then run mixed PURE/non-PURE,
-   compressible/incompressible, multiple inactive processes, provider
-   failure, parent WAIT and interrupt/preemption tests. All new tests live
-   in `daimos-testkit`, including SIMH and PDP6-AAP where applicable.
-6. Repeat the full KCC linked permanent-size and real physical high-water
-   checks. Only production-enable after accepted 32K swapless native
-   tests; keep the disk/drum raw-swap build behavior unchanged.
-
-The inactive `proc_packed_*` v1-v46 sources are **historical prototypes**:
-they are not linked into the production process lifecycle. Their MM
-ownership and rollback ideas may be reviewed, but their old compressed
-disk-swap eligibility/representation plan is retired. Do not reactivate
-them by renaming or linking them without source-level integration and
-independent native acceptance.
 
 ## Status of production source at this decision
 

@@ -1,0 +1,41 @@
+# DSH: consolidated implementation and measurement reference V15
+
+DSH.MD and DSH_DESIGN.MD describe the shell contract.
+DAIMOS TODO_USERSPACE.MD owns the remaining optimization and acceptance.
+The following are dated, scoped results, not release claims.
+
+- V54 private compact implementation: packed tokens and AST, actual-length
+  argv/glob records, one-word variable descriptors, counted RUN builder,
+  shared short-request scratch and bounded wider allocation. Minimal and
+  standard guest probes plus wide RUN and nested SOURCE/function
+  qualification total 414/414. V50/V53 provide additional TTY/FG and
+  substitution results. Parser differential 156186 inputs, expansion
+  differential 126016 cases; no production installation from this result.
+- V102 approved compact intermediate: 10233 initial words including
+  origin, parser window and 1024-word stack; 356/356 guest probes.
+  V103 valid pressure witness: raw BRK12883, rounded VM13312, SP9962;
+  exceeds the 12288-word runtime ceiling. V114 private candidate:
+  initial10180; repeated V103 raw12208/VM12288 PASS, distinct V111
+  raw12497/VM13312 FAIL. These do not establish worst-case fit.
+- V90 regular shared stdin repair: consume exactly one command record
+  on nonterminal stdin; READ and children may consume later records.
+  Preserve EOF/error status and SOURCE's private buffering.
+- V93 positional contract: $0 retains shell/script identity; function
+  operands use a bounded frame restored on return. Do not restore
+  the earlier positional divergence.
+- V115-V193 source features are distinct from the private compact
+  candidates. V193 on-demand basename-indexed semantic completion
+  supports declared option placement and operand classes, literal
+  quote/escape prefixes, safe conservative fallback, no command
+  execution or executable freshness scan. Missing metadata must not
+  block executable admission. Standard private DCS runs 27/27 each,
+  native descriptor/bundle/help 12/12, clean media. Current regular
+  size gate remains open; see PROJECT-STATE and TODO_USERSPACE.
+- Required limits remain DSH_IMAGE_LIMIT=036000 octal, <=12KW
+  minimal/tape runtime and <=16KW standard. Eventual 8KW is a goal,
+  not a new release gate. Retain the approved language and resource
+  limits, measure native peak RAM and avoid redundant executors.
+
+Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
+corresponding repository. Browse that snapshot for exact original
+reports, provenance, measurements, commands and negative results.

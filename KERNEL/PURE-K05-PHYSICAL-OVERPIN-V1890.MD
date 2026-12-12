@@ -78,7 +78,7 @@ The simulator intentionally exits at the postfault physical clock
 checkpoint, **not** at native child WAIT or machine HALT. v1890
 does not physically read slot3's process TRANSITION bit; the
 **separately accepted v1891 physical run now does**. See
-`KERNEL/PURE-K05-PROCESS-QUARANTINE-V1891.MD` for verified original
+`archived historical report (V1891)` for verified original
 slot3 TRANSITION, VM base zero, unaffected peer process descriptors
 and four physical negative mutants. Independent user child EXIT/WAIT
 after the fault and recovery of a permanently corrupt pin remain
@@ -88,6 +88,6 @@ K05-K09 production integration. The fix itself is v1855;
 v1890 is its source-linked full-system physical fault witness.
 
 DAIMOS design report:
-`design/kcore-k05-physical-overpin-v1890.md`.
+`archived historical report (V1890)`.
 Related accepted normal-run result:
-`KERNEL/PURE-K05-EXACT-PINNED-FULL-V1855.MD`.
+`archived historical report (V1855)`.

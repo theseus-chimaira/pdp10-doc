@@ -72,7 +72,7 @@ No production C/ASM, KCORE/PURE IMAGE, BSS, process storage,
 or default feature policy changed. Testkit:
 `daimos-testkit/tests/validation/pure-k05-held-pi6-v1909/`.
 DAIMOS design:
-`DAIMOS/design/kcore-k05-held-pi6-v1909.md`.
+`archived historical report (V1909)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-held-pi6-v1909-physical-v1/`.
 

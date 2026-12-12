@@ -3,7 +3,7 @@
 Status: frozen language and ABI contract, reconciled with V54 (2026-12-07).
 Scope: native DSH, command interface and SIXMD contracts.
 Current implementation and measured acceptance: USER/DSH.MD.
-All planned DSH work: DAIMOS DSHTODO.MD.
+All planned DSH work: DAIMOS TODO_USERSPACE.MD.
 
 ## 1. Purpose
 
@@ -18,7 +18,7 @@ The current DAIMOS kernel, libc and userland/dsh sources are authoritative
 for implemented behavior. This document retains frozen language decisions,
 including any explicitly noted discrepancy with the implementation.
 USER/SIXMD.MD specifies the command-manual metadata format.
-USER/DSH.MD describes the tested current state; DSHTODO.MD owns unresolved
+USER/DSH.MD describes the tested current state; TODO_USERSPACE.MD owns unresolved
 implementation and acceptance work. Compiler or assembler defects are
 fixed at their source. No obsolete DAIMOSV1 SYSCTL/DEVIO compatibility
 ABI is required.
@@ -272,6 +272,8 @@ Required special parameters include:
 $@ is a bounded space-joined word, not implicit field splitting.
 
 V128 extends named-variable expansion within the same SIXBIT brackets.
+Since V206 these operators are standard-only; minimal rejects active
+extended operators with status 2, without assignment side effects.
 `:-` supplies a value when the variable is unset or empty; `:=` also
 assigns it, preserving export status and resetting the GETOPTS cursor
 when assigning OPTIND. `:+` expands its operand only when the variable
@@ -368,12 +370,14 @@ Assignment syntax is:
 
     NAME=VALUE
 
-Assignment creates/changes a shell variable but does not export it by default.
+Assignment creates/changes a shell variable but does not export it by default. Since V206 SET is no longer a builtin;
+use NAME=VALUE for assignment. Bare SET listing is removed. For
+independent long names and values that cannot fit a single assignment
+word, use READ NAME with input redirection.
 Environment entries inherited at startup begin marked exported.
 
 Shell-state commands include:
 
-    SET
     UNSET NAME
     EXPORT NAME
     EXPORT NAME=VALUE
@@ -389,7 +393,7 @@ Duplicate declaration in the same frame and declarations outside a function
 return 2. Nested functions see the active binding and can shadow it again;
 SOURCE shares the active function frame. Ordinary assignments without LOCAL
 remain global or update the visible caller binding. UNSET hides a local
-without releasing its name/slot; SET/EXPORT can revive it. The original
+without releasing its name/slot; assignment/EXPORT can revive it. The original
 one-word descriptor (including export and payload ownership) is saved in
 the frame; two spare bits identify reserved/hidden locals. Unwind frees
 only the local payload and restores the original descriptor without
@@ -730,8 +734,8 @@ use `# ` and `> ` respectively; an explicitly empty value prints nothing.
 Stored templates are expanded once at display time using the existing
 parameter syntax. For example:
 
-    SET PS1 '$USER:$PWD:$?> '
-    SET PS2 'MORE> '
+    PS1='$USER:$PWD:$?> '
+    PS2='MORE> '
 
 Single quotes preserve the template when assigning it. `$PWD` and `$[PWD]`
 are virtual only during prompt expansion: query the actual current directory,
@@ -757,29 +761,250 @@ Completion is advisory: missing, invalid or unsupported metadata
 does not prevent ordinary command execution. Full SIXMD manuals
 are not parsed on TAB. The current standard implementation is
 resident. Semantic metadata format is defined in SIXMD.MD; future
-DSH work is tracked in DSHTODO.MD.
+DSH work is tracked in TODO_USERSPACE.MD.
 
 ## 14. Overlay architecture
 
-One source tree provides standard and minimal profiles.
-DSH_PROFILE=minimal disables editor, history and completion without
-reducing the language or fixed limits. The experimental chained
-overlay build uses the common DAS DOVL02 loader and packer:
+One source tree provides standard and minimal profiles. The V195
+profile contract supersedes the earlier identical-language rule:
+minimal omits editor, history, completion, dynamic prompts, here
+documents and nested background jobs within group or pipeline workers.
+It retains functions, LOCAL, TRAP, aliases, GETOPTS, simple parameter
+expansion, substitution, ordinary job control, top-level background
+groups, and builtin/function pipelines. Since V206, extended
+parameter operators are standard-only and SET is removed in both
+profiles. Fixed resource and stack limits are unchanged.
+Since V196, minimal is a GCC-only build profile. The shared make
+policy rejects KCC/minimal at both userspace and boot entry points.
+KCC remains available for non-size-critical configurations; a native
+KCC minimal image is not an acceptance requirement.
+The experimental chained overlay build uses the common DAS DOVL02
+loader and packer:
 
 - DSHCORE: resident state, executor, expansion and job control.
 - DSHINIT: one-shot startup; no retained pointers or return addresses
   into the overwritten initializer.
 - DSHPARSE: pinned lexer/parser after startup, sharing the initial
-  1875-word window (V54), with three spare TEXT words.
-- Optional pinned interactive window: 426 words, loaded once by
+  1626-word window (V198, 1623 TEXT), with three spare words.
+- Optional pinned interactive window: 429 words reserved, loaded once by
   interactive/login paths, omitted for script workers.
 
 The combined DSHOVL02 file is read-only. V54 measurements confirm
 startup-only loads and no repeated loads during loops, SOURCE or
 functions. Actual DTFS/TSFS integration and RAM gates are tracked
-in DSHTODO.MD. See DSH-CHAINED-OVERLAYS-20261207-V32.MD and
+in TODO_USERSPACE.MD. See DSH-CHAINED-OVERLAYS-20261207-V32.MD and
 DSH-FUNCTION-STORE-20261207-V46.MD. No writable scratch/backing
 store is required for this design.
+
+### 14.1 Structural design constraints (V195 analysis)
+
+Since V197 the regular build uses one length-coded postfix body for
+parsed commands, stored functions, groups and workers. The parser emits
+own counted operands, children in grammar order and a trailing header
+(type, span, node count, argc, flags). The evaluator consumes that body
+directly; no AST clone/lower/lift is linked. A stored function owns its
+body followed by its counted name, with one descriptor word pointing
+to the name. Traps refer to stable slots. The worker boundary retains
+its checked V140/V62 framing and resource budgets. Since V198 the
+lexer and source collector use a consecutive counted-record stream,
+without a token pointer index. The reserve helper grows in place or
+copies the live prefix without publishing a failed append. At parse
+time the stream moves right once to reserve the maximum header count;
+if growth is refused, a separate exact output extent is used. Standard
+here-document collection locates the last delimiter by record count;
+its raw pending body is not scanned as tokens. The older indexed lexer
+and AST parser remain unlinked test oracles.
+Full native release and pressure acceptance remain open.
+
+Since V199 the common heap uses one live extent-size word immediately
+before the payload. On release the first payload word becomes the
+free-list link. Free spans of two words are sufficient; one-word
+remainders stay with the live extent. All clients use the public heap
+interface. Optional allocations still cannot cross an APR page; history
+reclamation and conservative history accounting remain unchanged.
+
+Since V200 each occupied alias slot owns a 14-word pair of plain
+counted name and value records. NAME=VALUE admits at most 64 chars;
+nonempty name plus value is at most 63, requiring at most 12 rounded
+payload words and two headers. Fixed capacity makes replacement
+allocation-free even at full table or under allocator refusal. Alias
+listing, WHENCE, expansion and worker snapshots consume the records
+directly. Stable slot order, alias/glob semantics and V140 framing
+remain unchanged. Use the existing raw SIXBIT slice and counted output
+library for shared operations; do not dereference a packed pair as a
+fixed SIXBIT structure.
+
+Since V201, CD, numeric builtins and job selectors borrow the
+validated plain counted argv records directly. CD passes the counted
+path to the syscall; decimal and octal parsing share u_s6_uint with
+the existing admission bounds. JOBS does not receive unused argv.
+Variable and alias operations materialize only necessary operands in
+a separate fixed-object helper; no command-name copy is required.
+No stack reserve or worker ABI change.
+
+Since V202 ordinary RUN and opaque pipeline-worker RUN share one
+standard-descriptor presence probe and packet footer (header and
+fd mappings). EXEC shares the counted path/argument/environment
+encoding but retains its distinct header and close-on-success mask.
+GCC uses the qualified V65 native leaves; the portable C encoder
+remains for hosted tests and KCC. Count/fill, exact wide allocation,
+192-word admission and the V140 wire remain unchanged. Since V203,
+worker snapshots read visible variable payloads directly, serializing
+their existing name/value lengths and export kind without fixed-string
+copies. The writer tracks chunk positions incrementally and fills the
+48-word RUN scratch while counting; only wide requests replay into an
+exact allocation. Reserve three map words in snapshot admission as
+before. No partial packet is submitted and no borrowed variable
+pointer survives RUN. Argument arena ownership remains open; the
+launch footer is not a new process ABI.
+
+Since V204 the completed postfix arena is returned to the source
+workspace for reuse by the next command. During evaluation the active
+body remains detached; nested SOURCE owns its temporary workspace
+contents and releases them at the file boundary. Function definitions
+own their copies. Parse failure releases the body; ordinary script
+cleanup releases the cached extent. This avoids repeated arena creation
+but retains unused capacity until reuse or cleanup. GCC uses the V87
+native packed argv store, insert and erase leaves with the existing
+52-word arena layout; the portable implementation remains for KCC and
+host tests. Logical argv order and physical record order remain
+independent. No V114 pre-expansion reuse until extended parameter
+side effects are accounted for.
+
+Use counted SIXBIT views as the common data plane. Borrow immutable
+operand records while their owner remains live; copy on mutation or
+ownership transfer, not by default. Preserve one-time lazy expansion,
+quote masks, alias/glob ordering and variable scratch lifetimes. Avoid
+simultaneous parser input/output, argv, launch and decoded snapshot
+copies where safe. Share bounded allocation and packed-record helpers
+rather than creating shell-specific copies of general library logic.
+
+V195 selective snapshots retain the existing V140 wire: irrelevant
+position/variable/alias/function sections have ordinary empty-list
+encodings. Unknown/dynamic commands and functions keep full snapshots.
+The standard profile retains its original snapshot selection. Neither
+RUN atomic admission nor scoped lifetime semantics changes. Keep
+complex execution isolated rather than running arbitrary builtins or
+functions in the parent and attempting partial state rollback.
+
+Overlay retention is the default: reuse the loaded image, protect live
+return addresses, and replace only on demand. A single fixed window
+has no eviction-priority choice. Multi-region priority policies must
+justify their metadata, lifetime and backing I/O costs. Prefer pinned
+hot parser/evaluator paths and startup-only worker decoding; a simple
+worker need not load the parser unless it evaluates source text. The
+current chained shell still pins the parser for its lifetime; dynamic
+worker/parser and GETOPTS overlays are design candidates, not current
+implementation. Account for the entire reserved window, not just DXR
+TEXT. Avoid repeated media repositioning, especially on tape.
+
+### V208 common state operations
+
+Production positional arguments use only borrowed plain counted
+records. Startup, function and SOURCE owners preserve their existing
+lifetimes; SHIFT advances the view. Snapshots copy the counted
+records directly without changing their wire format. The native
+variable library provides shared matching/first-free slot search
+and allocation/copy/publish. LOCAL borrows the search and store
+primitives but saves the original descriptor before publication;
+restoration frees the shadow and restores the original without
+allocation. Hidden-local visibility, export kind and OPTIND cursor
+remain unchanged. READ, GETOPTS and LOCAL share name validation;
+bare assignment/export retain their existing contract.
+
+### V209 borrowed variable views
+
+The variable read API exposes a const raw packed value pointer and
+explicit length. The owner is the existing variable binding; any
+mutation of that binding invalidates the view. Hidden/missing values
+return NULL, empty defined values return a nonnull pointer with zero
+length. Expansion appends directly through the shared bounded SIXBIT
+primitive, and GETOPTS reads directly. Parameter branch decisions
+consume the view before recursion. PATH, EXPORT and prompt use owned
+local snapshots; history/login append into their owned destinations.
+No global variable scratch and no extra heap header or payload word.
+Production iteration uses descriptors directly, not the removed
+fixed-object dsh_var_at API.
+
+### V210 common wait events
+
+A four-word job progress record holds group, last PID, remaining
+count and packed metadata. It is embedded in the existing heap job
+or lives temporarily on the stack for a fresh foreground command.
+A common wait-event engine handles blocking and nohang waits while
+retaining exact-child vs group selection and separate worker stop
+semantics. Blocking callers preserve the full native status separately
+from the existing packed job status. Publication copies progress and
+assigns/preserves serial order. No allocation on normal foreground
+completion. Nested exact-child scoped cancellation remains separate.
+The common engine does not execute traps or transfer TTY ownership.
+
+### V211 common launch paths
+
+Ordinary command resolution uses a single candidate operation for
+lookup and launch. Standard descriptors are installed before RUN;
+streamed worker transports still pass explicit mappings. Path
+construction shares packed append. A nonnull PID result selects
+launch-only simple-command execution. Pipeline creation uses its
+PID vector for cleanup and last-stage identity, recording children
+before checking post-RUN restoration failure. No worker wire,
+scope or resource-limit change.
+
+### V212 common builtin dispatch
+
+One native dispatcher selects builtins and shares numeric admission
+and defaulting for EXIT, RETURN, SHIFT, BREAK and CONTINUE.
+Existing native complex operation leaves and error contracts remain.
+The isolated V212 nine-bit operation stream and fused descriptor
+variants were larger than the native path and remain experiments
+in testkit, not production execution formats.
+
+### V213 common worker storage
+
+After bounded counted-record admission, worker import borrows name
+and value payloads directly into the native variable store and
+shared alias copy routine. Borrowed data stays within the owned
+receive extent until copied or execution completes. Both source
+function definition and validated snapshot function import share
+allocation, copy, publication and node accounting; admission and
+slot selection remain separate. Positional and command vectors
+share a bounded record reader. V140 atomic RUN and V62 streamed
+postfix validation, resource limits and isolation remain unchanged.
+
+### V214 in-place worker receive
+
+V140 consumes its native startup chunk records in place. The
+kernel's vm_space_startup establishes contiguous writable records
+below the initial stack pointer; first validate all lengths and
+adjacency, then remove headers with a forward overlapping copy.
+The resulting packed stream belongs to startup storage for the
+worker's lifetime. Positional and command records borrow it until
+execution completes. No heap ownership of the stream, no free,
+no reuse of the original chunk headers. The reserved startup stack
+extent is unchanged. Record admission, packet bounds and V62
+streamed transport remain unchanged.
+
+### V205 structural size research
+
+The measured V204 breakdown and architectural alternatives are recorded
+in [DSH structural size analysis V205](DSH-STRUCTURAL-ARCHITECTURE-20261209-V205.MD).
+Investigate common state operations, common process/job execution,
+a common logical worker request and a compact resident internal
+operations interpreter. Seek at least3000 structural TEXT words as a
+first milestone without relying on compiler optimization or code
+folding, reducing resource limits, or frequent overlay replacement.
+Operator decision 2026-12-11 retires the 10 KW TEXT/image-size
+target. Optimize actual RAM and execution cost without a fixed TEXT
+target. The separate peak logical VM limit of 12 KW remains unchanged.
+These are research candidates, not an implemented design. The
+implementation queue is in DAIMOS TODO_USERSPACE.MD.
+
+DSH remains C-first. V205 permits exceptional handwritten ASM for
+measured hot paths when absolute net RAM/code benefit and native
+performance justify the maintenance. The general utility-private
+50 percent size threshold is not mandatory for DSH; there is no
+replacement fixed percentage. Reuse shared library primitives first.
+No blanket ASM rewrite or toolchain correctness workaround.
 
 ## 15. Builtin policy
 
@@ -791,7 +1016,6 @@ Implemented builtins:
 
     EXIT
     CD
-    SET
     UNSET
     EXPORT
     UMASK
@@ -1106,7 +1330,7 @@ This tool belongs with userland/build tools, not inside DSH.
 
 Public utility and common-library development is tracked in DAIMOS
 TODO.MD. DSH-specific tasks, regression requirements, optimization
-candidates and deferred features are tracked only in DSHTODO.MD.
+candidates and deferred features are tracked only in TODO_USERSPACE.MD.
 Completed DSH implementations and source-matched test results are
 described in USER/DSH.MD and the dated DSH reports.
 

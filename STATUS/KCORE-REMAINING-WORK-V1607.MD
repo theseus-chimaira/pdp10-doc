@@ -117,8 +117,8 @@ runtime dispatch or extra PDP-6 mapping state.
 * `STATUS/KCORE-FEATURE-STATE-V1603.MD`: P1-C closed.
 * `STATUS/KCORE-FEATURE-STATE-V1601.MD`: P1-D closed.
 * `STATUS/KCORE-FEATURE-STATE-V1575.MD`: P0-B operator-trust acceptance.
-* DAIMOS `design/kcore-dtfs-media-retention-v1571.md`:
+* DAIMOS `archived historical report (V1571)`:
   physical strict-interlock gap.
 * `KERNEL/SWAPLESS-MEMORY.MD`: P1-E acceptance and v1451 staging.
-* `KERNEL/MULTI-CPU-PORTABILITY-V1606.MD`: PDP-6-first source policy.
+* `archived historical report (V1606)`: PDP-6-first source policy.
 * DAIMOS `PROJECT-STATE.MD`: v1298/v1351 OOM and current v1606.

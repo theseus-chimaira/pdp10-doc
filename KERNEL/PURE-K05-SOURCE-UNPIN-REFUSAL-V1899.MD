@@ -125,7 +125,7 @@ Unchanged optional PURE MRES DXR SHA256:
 Original private simulator evidence:
 `$TMPDIR/daimos-k05-source-unpin-refusal-v1899-real/`.
 DAIMOS state/design:
-`design/kcore-k05-physical-source-unpin-refusal-v1899.md`.
+`archived historical report (V1899)`.
 Runnable testkit physical preparation, independent oracle and
 negative controls:
 `tests/validation/pure-k05-source-unpin-refusal-v1899/`.

@@ -27,7 +27,7 @@ their own cleanup has finished.
 ## Acceptance evidence
 
 The accepted 256K PDP-6 physical experiments are documented
-in DAIMOS `design/kcore-k04-closure-v1801.md` and its versioned
+in DAIMOS `archived historical report (V1801)` and its versioned
 predecessors. They include temporary and permanent real MM
 pins, independent two-owner retry, SIDL/PREVM/post-VM orderings,
 single-owner 17-bit clock wrap, fatal FILE-close refusal,

@@ -41,7 +41,7 @@ and V2 quiescence remain separately verified by v1649
 and v1647.
 
 DAIMOS report:
-`design/kcore-p1e-slot0-serialization-v1650.md`.
+`archived historical report (V1650)`.
 Testkit:
 `tests/validation/pure-slot0-serial-v1650/`,
 branch `test-kcore-p1e-slot0-serial-v1650-20261117`,

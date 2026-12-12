@@ -1,3 +1,49 @@
+## V20261210.16 - Provider-owned syscall front ends and 10K milestone
+
+D6FS MOUNT handoff and privileged RO raw-block inspection now enter
+the installed D6FS MRES through two fail-closed fixed gateways (exports
+19/20). The fixed VM span helper still owns complete mapping bounds and
+failure release. The mount leaf validates the target directory before
+the serialized provider call and uses constant D6FS provider/size,
+without retaining obsolete generic provider parameters on the stack.
+DTFS-only MOUNT decoding and marshalling similarly belong to existing
+DTFS MRES export 3; its internal mount-unit leaf is unchanged. The
+optional syscall native regression passes 52 cases including absent
+services, privilege, exact mapped bounds, target failure, provider
+return and mapping lifetime. Actual disk-only guest rejection paths
+pass; live secondary mount/RO raw media/DECtape guest tests remain open.
+
+V16 saves 314 fixed decimal words on both CPUs, PDP-6 10220 and KA10
+GCC/KCC 10236, achieving the intermediate 10240-word goal. Configured
+lowmem fixed+MRES 18190 -> 18120, full 24386 -> 24366. D6FS MRES
++59, DTFS +50 (full), MonitorFS +185. Normal 32K image end 077334,
+36 words beyond unchanged 0400 stack reservation; actual minimal D6FS
+TTY/MonitorFS guest passes. KINIT modified only necessary bindings.
+Strict final 8141-word gate remains unchanged. Isolated candidate,
+not full release acceptance.
+
+## V20261210.15 - Shared VFS mount/media validation
+
+Owner admission, quiescence acquisition/release and administrative
+poison validation use one published-slot lookup. It checks slot bounds,
+root publication, provider and embedded public mount ID before locating
+the media state. Barrier release still requires the exact original
+root and now also rejects a malformed embedded mount ID. DTFS legacy,
+V2 and D6FS retain their existing distinct state/admission rules.
+Administrative retirement still rejects namespace root and critical
+SWAP/LOGSTORE owners. DTFS drain and post-seal retirement share the
+same owner-then-scratch test; no provider yield occurs inside that gate.
+No additional persistent state or change to KINIT. Transient stack and
+execution-time effects have not been benchmarked.
+
+Native v1562/v1563/v1560/v1531/v1575 tests, reservation and namespace
+epoch guards and FILE path walk pass with the exercised negative
+controls. The isolated candidate saves 46 fixed decimal words
+(including one redundant FILE MOVE), giving 10534 PDP-6 and 10550 KA10
+GCC/KCC. MRES sizes unchanged; minimal 32K D6FS/TTY guest passes with
+239 words beyond the unchanged boot stack reserve. Physical media
+fault/recovery and full guest shared-cursor qualification remain open.
+
 ## 2026-12-09 V184: explicit ordered record append
 
 `SYS_WRITE_WORDS` accepts the count modifier `SYS_WRITE_RECORD_APPEND`
@@ -81,8 +127,8 @@ only the secondary mount slot. Three executed unsafe VFS
 ordering mutants were rejected. This verifies a clean
 *return-to-unmount* contract, not hot-unplug or revalidation
 of new media. Testkit `34fab36`, DAIMOS
-`design/kcore-nonroot-unmount-return-v1514.md` and
-`STATUS/KCORE-FEATURE-STATE-V1514.MD`.
+`archived historical report (V1514)` and
+`archived historical report (V1514)`.
 
 ## 2026-11-12 v1513: non-root media return, native D6FS PASS
 
@@ -100,7 +146,7 @@ recovery, stale-cache-on-media-replacement proof or dirty FILE
 handoff. These remain active recovery work for **non-root** D6FS.
 Confirmed boot-root media loss, by contrast, is a terminal KCORE
 condition, not a remount/reconstruction requirement. See
-`STATUS/KCORE-FEATURE-STATE-V1513.MD`.
+`archived historical report (V1513)`.
 
 ## AUXSTORE DBOOT conversion compatibility (v1194)
 

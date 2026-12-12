@@ -82,3 +82,9 @@ dsh-alias-bound-v98b.i3bASG,dsh-v98-replay._gwkw1_s,
 dlink-strip-dsh-v76._81f1vyt,edcore-dsh-live-v4-gcc-off.9lfTHT,
 kcc-off.wxIb1k. Regular DSH struct and source unchanged; integrate
 opaque pair representation with proper types in production.
+
+## V200 production integration (2026-12-09)
+
+Packed alias pairs are integrated into the regular DSH source. See
+DSH.MD V200 for actual production sizes and native qualification.
+The earlier private-candidate sizes remain historical.

@@ -80,7 +80,7 @@ No production C/ASM, KCORE/PURE image, BSS, process storage or
 default policy changed. Testkit:
 `daimos-testkit/tests/validation/pure-k05-parent-exit-v1910/`.
 DAIMOS design:
-`DAIMOS/design/kcore-k05-parent-exit-v1910.md`.
+`archived historical report (V1910)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-parent-exit-v1910-physical-v3/`.
 

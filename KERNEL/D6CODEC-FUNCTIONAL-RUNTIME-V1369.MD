@@ -75,4 +75,4 @@ actual DSK270/D6FS root now boot past KINIT into INIT, grouped
 LOGIN and DSH. A grouped ECHO executable runs through the real
 VFS/EXEC path and DSH exit returns to LOGIN. The test root has
 15 nodes, not the full distribution. See
-`KERNEL/D6CODEC-FULL-BOOT-V1370.MD`.
+`archived historical report (V1370)`.

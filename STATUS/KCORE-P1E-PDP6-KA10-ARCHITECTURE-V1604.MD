@@ -71,7 +71,7 @@ The fresh current-source native outcomes are PASS:
 | v540 real MM compact/VM APR activation/runqueue | PASS |
 
 See testkit
-`tests/validation/daimos-p1e-pure-prototype-regression-v1604.md`
+`archived historical report (V1604)`
 for invocation and preserved output logs. These tests do **not**
 constitute scheduler-integrated PURE, actual swapless cold boot,
 physical KA10 or peak 32K RAM acceptance.

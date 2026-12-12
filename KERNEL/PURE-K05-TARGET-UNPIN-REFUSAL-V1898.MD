@@ -109,7 +109,7 @@ Unchanged optional PURE MRES DXR SHA256:
 Original simulator evidence:
 `$TMPDIR/daimos-k05-target-unpin-refusal-v1898-real/`.
 DAIMOS design and physical state:
-`design/kcore-k05-physical-target-unpin-refusal-v1898.md`.
+`archived historical report (V1898)`.
 Executable testkit source and read-only independent audit:
 `tests/validation/pure-k05-target-unpin-refusal-v1898/`.
 Targets `make test-pure-k05-target-unpin-refusal-physical-v1898`

@@ -1,7 +1,7 @@
 # DSH: exact token arenas and compact AST nodes (v11)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 V21 reuses the lexer token arena at the parse boundary; see
 DSH-INPLACE-AST-20261207-V21.MD. The original v11 measurements

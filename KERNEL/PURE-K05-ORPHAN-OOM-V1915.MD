@@ -132,7 +132,7 @@ Byte-identical optional PURE SHA256:
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-orphan-oom-v1915/`.
 DAIMOS design:
-`DAIMOS/design/kcore-k05-orphan-oom-v1915.md`.
+`archived historical report (V1915)`.
 Original physical evidence:
 `$TMPDIR/daimos-k05-orphan-oom-v1915-physical-v4/`.
 

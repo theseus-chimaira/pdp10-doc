@@ -51,7 +51,7 @@ PURE image size, or default policy changed:
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-foreign-term-v1907/`.
 Implementation analysis:
-`DAIMOS/design/kcore-k05-foreign-term-v1907.md`.
+`archived historical report (V1907)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-foreign-term-v1907-physical-v1/`.
 

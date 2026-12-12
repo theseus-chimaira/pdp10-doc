@@ -33,7 +33,7 @@ reel-retention and WRITE interlock before lifting production
 v1555 DTVOL2 READ-ONLY. Never substitute a software-only lease,
 status poll or operator acknowledgement for an atomic mechanism.
 P0-B remains OPEN; zero production code/RAM growth in v1571.
-See `STATUS/KCORE-FEATURE-STATE-V1571.MD` and
+See `archived historical report (V1571)` and
 `HARDWARE/dectape.md`.
 
 ## 2026-11-12 v1520: optional native DTFS persistent 72-bit identity
@@ -60,7 +60,7 @@ zero new permanent data or fixed KCORE, and zero per-mount
 slab growth. **Retaining the ID does NOT implement automatic
 live media replacement**: post-error ID comparison, dirty/open
 FILE/vnode handling and silent media change remain OPEN.
-Details: `STATUS/KCORE-FEATURE-STATE-V1520.MD` and DAIMOS
+Details: `archived historical report (V1520)` and DAIMOS
 `design/kcore-dtfs-volume-id-v1520.md`.
 
 ## 2026-11-12 v1519: native DTFS kernel mount-admission verification
@@ -81,7 +81,7 @@ Cost +27 optional MRES code words, no permanent data or fixed KCORE.
 the native DTFS image has magic/owner markers but no unique volume
 identifier. Different-media replacement, old open FILE/dirty owners,
 and authoritative physical loss detection remain OPEN. See
-`STATUS/KCORE-FEATURE-STATE-V1519.MD` and DAIMOS
+`archived historical report (V1519)` and DAIMOS
 `design/kcore-dtfs-native-mount-validation-v1519.md`.
 
 ## 2026-11-12 v1518: DTFS failed read/write invalidates shared cache
@@ -99,7 +99,7 @@ tape-root KINIT/DTFS-TSFS MRES builds LINK; strict fixed-KCORE
 32K size gate still FAILS at `023241` octal. Controlled cost
 **+6 optional MRES code words, +0 data, +0 fixed KCORE**.
 This is NOT physical tape-removal sensing or safe automatic
-replacement-volume recovery. See `STATUS/KCORE-FEATURE-STATE-V1518.MD`
+replacement-volume recovery. See `archived historical report (V1518)`
 and DAIMOS `design/kcore-dtfs-io-error-cache-v1518.md`.
 
 ## 2026-11-12 v1516: exact physical TSFS root-set membership
@@ -124,7 +124,7 @@ removal detection and v1515 fatal dispatch are still OPEN:
 ordinary Type-136 read failures and watchdogs do not prove the
 selected TSFS-root tape was removed. Non-root DTFS removal remains
 nonfatal with checked revalidation. See
-`STATUS/KCORE-FEATURE-STATE-V1516.MD` and DAIMOS
+`archived historical report (V1516)` and DAIMOS
 `design/kcore-tsfs-root-member-v1516.md`.
 
 # DECtape filesystem: unified TSFS
@@ -287,6 +287,13 @@ estimated from source size or unconstrained simulator acceleration alone.
 The historical notes following this section do not supersede the target.
 
 ## Reading guide and authority
+
+The v1464 grouped D6CODEC production cutover supersedes every historical
+D6LZ36 payload/decoder description below. Current TSFS uses the grouped
+decoder (d6codec_decode_buffer_v1458); current producers/checkers share
+the v1452 block-codec sources. See KERNEL/D6CODEC-BLOCK-CUTOVER-V1464.MD.
+The older V1/V1.1 descriptions are format history, not instructions to
+restore D6LZ36. The unified TSFS redesign remains separate.
 
 - **Implemented:** the existing native DTFS engine and TSFS V1.1 media,
   subject to current DAIMOS source and `PROJECT-STATE.MD`.

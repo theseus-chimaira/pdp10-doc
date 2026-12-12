@@ -1,3 +1,44 @@
+## Raw overlapping 32K DSK bootstrap (V20261210.5 candidate)
+
+The PDP-6 lowmem disk-root candidate supports a raw DAIMON stream whose
+third word is `000000016000`. Its LH is zero (not compressed) and its
+RH selects the alternate image origin 016000. The legacy third word
+zero retains origin 030000; compressed streams retain their previous
+format. The DSK Stage1 rejects other alternate origins and compressed
+payloads with an alternate origin. Its temporary stack starts at 010000,
+below both load windows. No disk descriptor or filesystem ABI changes.
+
+The image prefix holds MINIT entries, padding for the conservative MRES
+placement bound, and the initialized KCORE source. The KINIT entry saves
+the bounded MINIT table on its bootstrap stack, then copies KCORE forward
+from the higher source to its final low address. Source/destination may
+overlap because the destination precedes the source. KCORE BSS is cleared
+after the copy. Only after these operations may MM clear its extent table
+and expose the contiguous free prefix above KCORE and the extent table.
+KINIT text and MRES package sources remain above that prefix; MRES placement
+and late reclamation otherwise retain their original semantics.
+
+The candidate is selected explicitly by
+`KINIT_OVERLAP_BOOT_V20261210_5=1` with PDP-6, LOWMEM, DSK, disk root,
+and `BOOT_CORE_WORDS=0100000`. It is not a new default or a qualification
+of tape/drum boot. The unchanged stack-safe image check remains mandatory.
+
+Measured GCC candidate: image origin 016000, prefix end 044750, image
+end 077100, stack reserve 0400. The preceding image end was 107611;
+the new layout recovers 4425 decimal words, leaving 192 beyond the
+reserved stack. KCORE is byte-identical to the preceding candidate
+(fixed span 11303 words, end 026131); its strict 8K gate still fails.
+
+Native PDP-6 SIMH reached `proc_boot_init`, `vm_enter_initial_user` and
+executed the real INIT V1 banner at 32K on newly formatted D6FS media.
+The instrumented image ended 077161, measured stack high-water 0337
+(223 decimal words), and retained 33 stack words of margin. The legacy
+030000 raw layout also reached INIT V1 at 64K. The repeatable test is
+`daimos-testkit` validation `daimos-kinit-overlap-boot-v20261210_5.sh`;
+it freshly builds INIT and uses disposable media for both cases. This
+qualifies boot through first-user execution, not login/DSH or the complete
+userspace inventory. Candidate and documentation remain unmerged.
+
 ### AUXSTORE conversion of explicit-zero DBOOT (v1194)
 
 The one-member disposable auxiliary-drum precursor uses a clean

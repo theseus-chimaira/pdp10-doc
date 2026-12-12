@@ -1,11 +1,11 @@
 # DSH: direct packed argument expansion (v26)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation
 
-P1.1 of DSH-SMALL-SHELL-RESEARCH-20261207-V1.MD now produces actual
+P1.1 of archived historical report (V1) now produces actual
 length counted SIXBIT records at expansion time. The temporary argv
 builder has a 24-word local payload, a 24-pointer index and four
 control words. A single fixed scratch record receives each expansion

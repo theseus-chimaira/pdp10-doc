@@ -72,5 +72,5 @@ image now PASS all five PDP-6 Stage-0/Stage-1 virtual-controller
 boots to KINIT entry. The Type-136 tests also verify refusal of
 an oversized header and malformed grouped control without entering
 KINIT or writing 030000. See
-`KERNEL/D6CODEC-STAGED-BOOT-ACCEPTANCE-V1365.MD` for these results.
+`archived historical report (V1365)` for these results.
 This is not production runtime activation.

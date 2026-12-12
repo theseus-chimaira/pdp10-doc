@@ -1,3 +1,17 @@
+## 2026-12-12: CONSOLIDATED INSTALLED SIMH
+
+The installed PDP-6, KA10, KI10, KL10 and KS10 binaries under
+`$PDP10_PREFIX/bin` now identify commit `65e27fdb5b8e1d0d3bc6bd795e0361f6f41b3ef8`.
+This includes the Type 166 arithmetic/shift corrections through 7211d5a,
+DCS receive/transmit completion latches and disconnected-line readiness,
+and the CTY PIA-zero interrupt clear. The local master fast-forward
+includes all fetched branches; no unique uncommitted source was found.
+All five register sanity checks and launch/exit smoke tests pass. The
+existing testkit CTY V352 and DCS TX V40 tests pass with their original
+control and new candidate. The earlier V40 private-model installation
+status below is historical. No claim of full OS or physical hardware
+qualification follows from these emulator tests.
+
 ## 2026-12-07 V40: DCS TRANSMIT READINESS CONSUMED BY DRIVER
 
 The v79 DCSB CONI readiness bit is now consumed by the PDP-6
@@ -292,7 +306,7 @@ VERIFIED CONFIGURATIONS (256K; DIAGNOSTIC `DSH_IMAGE_LIMIT=037000`):
 THE REPRODUCIBLE TESTKIT ENTRIES ARE
 `tests/validation/daimos-simh-dtc-selected-v34.sh` AND
 `tests/validation/daimos-simh-dtc-snapshot-v26.py` IN `daimos-testkit`.
-SEE `STATUS/PDP6-SIMH-TYPE551-REGRESSION-20261019-V34.MD` FOR TRACE VALUES.
+SEE `archived historical report (V34)` FOR TRACE VALUES.
 
 ## 8. TYPE 166 ROUNDED FLOATING ADD/SUBTRACT (2026-10-21)
 

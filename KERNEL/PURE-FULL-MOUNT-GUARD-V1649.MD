@@ -39,7 +39,7 @@ under PI6. That physical interleaving and clock/MM audit
 remain OPEN.
 
 DAIMOS:
-`design/kcore-p1e-full-guard-during-pin-v1649.md`.
+`archived historical report (V1649)`.
 Testkit:
 `tests/validation/pure-full-mount-guard-v1649/`,
 commit `5b51d68`, branch

@@ -1,3 +1,21 @@
+## V20261210.7: optional syscall ownership
+
+LOGCTL read/write/append/wait marshalling belongs to LOGSTORE MRES
+(export 5), and MTC write/control belongs to TAPE MRES (export 8).
+The fixed dispatcher preserves the root check, operation range, absent
+service refusal and historical STATUS result/buffer ABI. STORAGECTL
+keeps the independent SWAP enable bit semantics. DTC raw read/write
+marshalling also belongs to TAPE MRES (exports 6/7), bound only on a
+successful DTC probe; raw writes remain privileged. The existing raw
+block provider exports retain their ABI for filesystem and boot users.
+A shared fixed map-span leaf checks the complete user buffer, retaining
+its mapping only on success and releasing it on failure; D6FS raw RO
+read uses the same leaf. Native source-linked tests cover the actual
+mapping leaves, privilege, absent/present provider gates, exact boundary
+and refusal returns with controlled provider callbacks (32 checks).
+Native LOGSTORE append also passes; full live hardware I/O qualification
+of the new syscall marshalling remains open. Isolated candidate.
+
 # DAIMOS LOGSTORE V1
 
 ## 2026-11-11 v1484: correct direct-device register ABI and preserve AUXSTORE

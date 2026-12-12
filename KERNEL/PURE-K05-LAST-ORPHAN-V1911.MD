@@ -103,7 +103,7 @@ Unchanged optional PURE MRES:
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-last-orphan-v1911/`.
 DAIMOS design:
-`DAIMOS/design/kcore-k05-last-orphan-v1911.md`.
+`archived historical report (V1911)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-last-orphan-v1911-physical-v2/`.
 

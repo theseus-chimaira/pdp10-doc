@@ -98,7 +98,7 @@ Original optional PURE SHA256:
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-permanent-orphan-v1913/`.
 DAIMOS in-tree design:
-`DAIMOS/design/kcore-k05-permanent-orphan-v1913.md`.
+`archived historical report (V1913)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-permanent-orphan-v1913-physical-v1/`.
 

@@ -127,7 +127,7 @@ Original optional PURE MRES DXR SHA256:
 Real physical evidence:
 `$TMPDIR/daimos-k05-target-free-refusal-v1896-real/`.
 Detailed DAIMOS design/state:
-`design/kcore-k05-physical-target-free-refusal-v1896.md`.
+`archived historical report (V1896)`.
 Testkit source and runnable audit:
 `tests/validation/pure-k05-target-free-refusal-v1896/`.
 Targets `make test-pure-k05-target-free-refusal-physical-v1896`

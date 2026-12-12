@@ -124,7 +124,7 @@ Unchanged optional PURE MRES DXR SHA256:
 Original private simulator evidence:
 `$TMPDIR/daimos-k05-persistent-source-pin-v1895-real/`.
 Design and precise original owner table:
-`design/kcore-k05-physical-persistent-source-pin-v1895.md`.
+`archived historical report (V1895)`.
 Testkit implementation and executable acceptance:
 `tests/validation/pure-k05-persistent-source-pin-v1895/`, targets
 `make test-pure-k05-persistent-source-pin-physical-v1895` and

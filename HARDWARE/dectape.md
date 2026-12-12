@@ -27,7 +27,7 @@ Exact full-reel tests, original forward/reverse regressions and
 two executed unsafe code mutations establish the correction.
 This is separate from the site's operator-trust assumption about
 reel exchange; operator trust does not make a transfer bug safe.
-See `STATUS/KCORE-FEATURE-STATE-V1574.MD`.
+See `archived historical report (V1574)`.
 
 ## 2026-11-14 v1571: physically silent reel exchange, no generation interlock
 
@@ -60,7 +60,7 @@ write is permitted; mere polling, software epochs, RBN0 rereads,
 temporary select status and operator acknowledgments do not
 provide an atomic physical no-exchange guarantee. DAIMOS v1555
 therefore keeps production DTVOL2 READ-ONLY, with P0-B OPEN.
-See `STATUS/KCORE-FEATURE-STATE-V1571.MD`.
+See `archived historical report (V1571)`.
 
 ## 2026-11-12 v1517: PDP-6 Type-551 simulated detach status
 
@@ -84,7 +84,7 @@ states that its analog SELECT ECHO selection detector is not
 used with 550, 551 or 552 controllers. Therefore `DTB_ILL`
 is not an independently validated "reel removed" notification.
 
-See `STATUS/KCORE-FEATURE-STATE-V1517.MD`; no automatic
+See `archived historical report (V1517)`; no automatic
 root-tape HALT or new RAM state was introduced.
 
 # PDP-6 DECtape: sequential transfer and seek timing

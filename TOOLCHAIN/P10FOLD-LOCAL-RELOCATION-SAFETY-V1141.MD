@@ -1,3 +1,19 @@
+## V20261211.35 - Compatible subset selection, unchanged safety
+
+Select only an actual retained anchor and nonoverlapping compatible
+donors in each already admitted equivalence group. For fixed anchor,
+sorted equal-size intervals maximize disjoint donor count; select the
+best available anchor. Preserve original relocation and control-flow
+admission and independent DLINK verification. Deterministic tie order,
+no plan format changes. Group order remains greedy; no global optimum
+claim. Old min1 33 vs min2 54 words on V34 KCORE; new min1 71 and
+min2 56. The existing v1141 and v1277 negative controls pass, and new
+v35 demonstrates a partial-group recovery (five vs three words),
+rejects anchor removal and executes folded code on PDP-6 and KA10.
+Host tool built in isolation, not installed. No alternate-host or
+host-time requalification. DAIMOS uses the explicit V35 min1 option
+until tool integration; older default stays at two words.
+
 ## 2026-11-19 independent local relocation retest
 
 The Termux `$PDP10_PREFIX` contained a stale host P10FOLD that still

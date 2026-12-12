@@ -883,6 +883,11 @@ EVERY CLEANUP SHOULD PRESERVE OR IMPROVE THESE TESTS ON PDP-6 AND KA10.
 - [ ] LOOP OVER CHAR POINTER
 - [ ] LOOP OVER SHORT POINTER
 
+PDP-6-specific G5 status (2026-12-09, V584): all nine rows pass
+on base/pdp6, both integer ABIs, O0/O1/O2/Os, AAP and SIMH.
+Bounded root/form reference review complete. Cross-processor checklist
+remains open; see GCC-PDP6-PHASE-G5-ACCEPTANCE-20261209-V584.MD.
+
 ### G6. DATA LAYOUT TESTS
 
 - [ ] INITIALIZED CHAR ARRAY
@@ -894,6 +899,12 @@ EVERY CLEANUP SHOULD PRESERVE OR IMPROVE THESE TESTS ON PDP-6 AND KA10.
 - [ ] STRING TABLE
 - [ ] ARRAY OF STRUCTS WITH CHAR FIELDS
 - [ ] ARRAY OF PACKED STRUCTS
+
+PDP-6-specific G6 status (2026-12-09, V585): all nine rows pass
+on base/pdp6, both integer ABIs, O0/O1/O2/Os, AAP and SIMH.
+Independent physical DOBJ/DXR data, BSS extent and RH18 pointer
+oracle passed. Cross-processor checklist remains open; see
+GCC-PDP6-PHASE-G6-LAYOUT-20261209-V585.MD.
 
 ### G7. OPTIMIZER MATRIX
 
@@ -917,7 +928,115 @@ DO NOT RUN FULL SWEEPS AFTER EVERY PATCH. USE FOCUSED ROWS AFTER EACH PATCH AND 
 
 ---
 
-## 9. PHASE H: CLEANUP COMPLETION CRITERIA
+PDP-6-specific G7 and finite V54 status (2026-12-09, V586):
+PASS; Phase G complete in the supported PDP6/base domain. Reused
+924 natural configurations and the G5/G6 focused matrices.
+Final cross-CPU matrix remains deferred; see
+GCC-PDP6-PHASE-G-FINAL-20261209-V586.MD.
+
+## 9. PHASE H: OPTIMIZATION QUALITY
+
+User-defined policy (2026-12-09, V592). For each comparable, nontrivial
+benchmark case, require:
+
+- O1 strictly faster than O0.
+- O2 strictly faster than every other GCC optimization level.
+- Os strictly smaller than every other GCC optimization level.
+
+Policy clarification V1099 (2026-12-10, user direction): the above
+relative rankings remain optimization goals and diagnostics, not a
+per-patch rejection gate if another level improves past a level.
+Absolute image size, elapsed time and stack regressions remain gates;
+semantic and physical-access qualification remains mandatory. Never
+withhold an absolute improvement or deliberately weaken a level to
+restore a relative ranking. Record deficits and optimize the lagging
+level independently. Reassess retained candidates against current
+qualified code, without adding overlapping historical savings.
+
+Policy clarification V1236 (2026-12-10, delegated user decision):
+
+- Absolute resident image size and stack regressions remain gates.
+  Actual execution regressions remain a gate. A reproducible elapsed
+  time loss caused solely by changed placement may be classified
+  separately and does not by itself reject an otherwise beneficial
+  optimization. Prove the causal isolation on the current candidate:
+  identical executed instruction sequences and semantic/physical
+  effects, plus a controlled placement replay restoring the reference
+  timing. For changed executed code, independently qualify its actual
+  execution and show no intrinsic regression. Record all natural
+  elapsed-time losses, affected cells, magnitude, proof and scope.
+  An unexplained or mixed loss remains a rejection. No blanket timing
+  tolerance, no production padding or artificial layout preservation.
+  V1153 establishes historical evidence for V1143, not acceptance of
+  its rebase onto a newer candidate.
+- Valid C object accesses and pointer operations, including defined
+  one-past pointer formation, and documented target extensions/ABI
+  contracts remain mandatory. Do not require modulo-Y semantics for
+  synthetic record member/array addressing outside those contracts
+  merely because a raw encoded pointer can be manufactured. For a
+  local record walker, reliance on valid object bounds requires that
+  the supported layout actually ensures the relevant address sum
+  stays within Y, including legal negative indices and one-past
+  formation where applicable. If that proof fails, fix the lowering.
+  Preserve the existing V142D bounded typed local adjustment contract
+  (modulo-18-bit Y, correct P/S, preserved I/X), explicit native
+  pointer constructors and raw instruction semantics. No blanket
+  relaxation of synthetic controls or hardware-facing extensions.
+  V1230 shows a raw record-member discrepancy only, not a defined
+  C failure. Retain it as a diagnostic unless contract applicability
+  is established; do not impose its general repair as a release gate.
+
+These refinements supersede the corresponding open policy questions
+in V1153 and V1230; all other V1099 rules remain in force.
+
+Policy clarification V1709 (2026-12-11, user direction): equality
+is an acceptable final relative ranking in the finite benchmark
+matrix. O1 must be no slower than O0, O2 no slower than any other
+GCC level, and Os no larger than any other GCC level. KCC ties
+are also acceptable. Record strict wins and ties separately for
+analysis, but do not require a separate justification for equality.
+Near misses and ties may still suggest useful independent optimizations;
+prioritize actual deficits. No tolerance for a positive deficit is
+introduced. V1099 and V1236 absolute regression and semantic/physical
+access gates remain unchanged. This supersedes the earlier strict
+ranking/equality requirement; historical strict counts remain valid.
+
+Policy clarification V1809 (2026-12-11, user direction): the non-strict
+relative rankings are completion gates for the finite optimization
+phase, not admission gates for each individual improvement. First
+resolve absolute regressions; then prioritize O2 until it is no
+slower than every other level. Freeze that qualified reference,
+optimize Os for resident size, and reconcile any resulting O2 rank
+deficits. Prefer shared optimizations where objectives agree. During
+development, retain and track relative deficits; never reject an
+otherwise qualified improvement solely for creating a relative
+deficit. Absolute size, stack, time and correctness gates remain
+unchanged. No release waiver is implied.
+
+Use actual elapsed AAP model time for speed; instruction steps are
+diagnostic only. Use TEXT+DATA+BSS in resident 36-bit words for
+image size; track runtime stack/heap separately. Same source,
+CPU, ABI, workload and execution boundary. Only GCC optimization
+levels are compared.
+G correctness remains mandatory. Reuse bound historical artifacts,
+fill missing measurements and repair real optimization deficiencies.
+No forced general rank guarantee for arbitrary C programs outside
+the finite benchmark domain.
+
+Initial baseline V587: 924 cells/256 groups, 176 complete matrices.
+See GCC-PDP6-PHASE-H-BASELINE-20261209-V587.MD.
+
+Current H measurement baseline (V591): all 256 GCC groups have
+complete O0/O1/O2/Os timing/size data; 1024 cells. O1/O0 256
+strictly faster; O2 140 strict wins, 12 ties, 104 violations; Os
+119 strict wins, 41 ties, 96 violations. Tie classification
+and optimization deficits remain open. See GCC-PDP6-PHASE-H-MATRIX-20261209-V591.MD.
+
+V592 supersedes the KCC performance comparison requirement in
+V587 and the corresponding open status in V591. Historical evidence
+remains unchanged.
+
+## 10. OVERALL CLEANUP COMPLETION CRITERIA
 
 THE GCC 3.2 CLEANUP IS COMPLETE WHEN ALL OF THESE ARE TRUE:
 

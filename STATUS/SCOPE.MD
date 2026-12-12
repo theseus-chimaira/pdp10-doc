@@ -1,54 +1,31 @@
+## V20261211.37 production scope decision
+
+Retain fixed KCORE near 9.5 KW on PDP-6 and KA10. The former 8K/9K
+size-reduction targets are retired. Correctness and functional acceptance
+take priority; no artificial padding or reduction of required functionality.
+Independent architectural memory limits and mandatory 32K kernel-only
+acceptance remain unchanged.
+
+## V20261210.9 scope decision
+
+Mutable-memory compression (mode3) is retired, not an optional feature
+awaiting acceptance. Preserve RAW PURE, disk swap and file/boot codecs.
+Older mode3 acceptance records are historical.
+
 # DAIMOS V0.9 CURRENT SCOPE
 
-## 2026-11-11 v1488: reconciled KCORE release scope
+Updated 2026-12-09. Current implementation state is in DAIMOS
+PROJECT-STATE.MD; active kernel and userspace gates are in TODO.MD,
+kcore-todo.md and TODO_USERSPACE.MD. This is a scope reference, not a
+second roadmap or release signoff.
 
-Consult `STATUS/KCORE-RELEASE-AUDIT-V1488.MD` for source evidence
-and current feature gates. Grouped D6 codec v1464 and restricted
-root-only MEMFS XIP RUN/EXEC v1469-v1485 are accepted; their old
-unchecked staging tasks are NOT still active. The physical 48K
-non-XIP DSK/D6FS guest v1486 passes five stable DATE/MEMSTAT probes.
-All 32K testing is suspended by explicit decision. MEMFS is disabled
-below 96K, so there are no 32K/48K XIP acceptance cases.
-
-Remain open before 0.9: verified outstanding shared storage
-combination/fault cases, production swapless PURE scheduler and full
-APR restore (plus optional net-RAM-positive in-memory mutable-state
-compression), the online D6FS packer, unified TSFS after KCORE, and
-the final KCORE RAM-only sweep LAST. The v1487 shared EXEC pilot passes
-DXR native tests but costs +180 isolated TEXT words; it is NOT
-production-linked and did not independently guest-test XIP again.
-MRES runtime unload/reload is POST-1.0, with no work before 0.9.
-DAIMOS VERSION is still 0.5; this is not a 0.9 release signoff.
-
-## 2026-11-09 v1375 swapless process-memory policy
-
-Compressed records in disk/drum swap are no longer planned. Production
-raw swap and its executable PURE omission remain supported. On a
-strictly swapless system, the new separate feature plan is to drop
-reconstructible PURE text for inactive processes and optionally
-compress their mutable state **within RAM**. The whole PDP-6 APR
-process mapping must be reconstructed before a process resumes.
-This requires implementation and native acceptance; see
-`KERNEL/SWAPLESS-MEMORY.MD`. Do not confuse an in-RAM inactive
-representation with BACKSTORE, process disk swap or MEMFS XIP.
-
-## Storage feature scope clarification (2026-10-29 v661)
-
-Release 0.9 includes the online D6FS packer and agreed storage/admin
-extensions. The storage architecture uses DEVICE, optional multi-member
-VOLUME, bounded REGION, shared temporary BACKING (swap/MEMFS), independent
-persistent LOG, and discardable CACHE. AUXST1 is a media-layout descriptor,
-not a required permanent I/O-dispatch layer. The v661 LOG bootstrap path
-uses the bounded REGION service directly; the legacy root-backed LOG path
-remains compatible. DTFS/TSFS work is temporarily deferred in implementation
-order, not dropped from release scope. Historical descriptions below should
-be interpreted in light of this current update.
-
-
-DATE: 2026-09-24
-
-THIS FILE SUMMARIZES CURRENT V0.9 SCOPE.  DAIMOS/PROJECT-STATE.MD IS THE
-AUTHORITATIVE CURRENT PROJECT-STATE SOURCE.
+Grouped D6CODEC, restricted privileged MEMFS XIP, K01-K09 and scoped
+basic KA10 K17 are accepted in their defined source/profile contracts.
+RAW PURE remains OFF by default pending remaining release/RAM gates;
+mutable-memory compression is retired; no compressed disk swap. Complete remaining KCORE fault/profile
+qualification and final RAM accounting, then unified TSFS before 0.9.
+MRES runtime unload/reload is post-1.0. Online D6FS packer remains in
+0.9 scope. No physical hardware acceptance gate.
 
 ## MACHINE BASELINE
 
@@ -62,7 +39,8 @@ AUTHORITATIVE CURRENT PROJECT-STATE SOURCE.
 
 - HARD ARCHITECTURAL LIMIT: BELOW 16K WORDS INCLUDING FIXED RESIDENT AND
   IRREDUCIBLE SCRATCH KERNEL MEMORY.
-- KCC IS THE ACCEPTANCE BUILD; GCC SIZE IS COMPARISON DATA ONLY.
+- GCC IS THE DEFAULT PDP-6 CROSS BUILD; KCC REMAINS THE NATIVE
+  SELF-HOSTING COMPILER AND INDEPENDENT ACCEPTANCE PATH.
 - EXACT KCORE/MRES AND PERMANENT-LAST VALUES ARE DATED BUILD MEASUREMENTS AND
   MUST BE REGENERATED AFTER MATERIAL KERNEL CHANGES.
 
@@ -97,16 +75,12 @@ FSTAB RECORD `D6FS:D6SET1:/SCRATCH:OPTIONAL`: MOUNTALL DISCOVERS THE FOUR-DRM
 SECONDARY SET TRANSIENTLY AND MOUNTS IT READ-WRITE AT THE ORDINARY `/SCRATCH`
 DIRECTORY.  THIS DOES NOT ADD A SECOND RESIDENT DRUMSET LAYER.
 
-KCC IS THE REQUIRED NORMAL C COMPILER FOR BOTH KERNEL AND USERSPACE.  CURRENT
-NORMAL USERSPACE BUILDS WITH KCC/DAS WITHOUT LIBGCC.  THE CURRENT ORDER IS:
-
-    CLOSE THE COMPLETE PRE-USERLAND KERNEL/STORAGE GATE
-    KEEP MONITORFS + /PROC + /DEV AND FILESYSTEM-SYSCALL REGRESSIONS PASSING
-    SUBSTANTIAL DSH AGAINST THE STABILIZED NAMESPACE
-    USEFUL DAIMOSV1 CORE-UTILITY PORTS
-    MAKE
-    DAS + DLINK + DARC
-    KCC RUNNING UNDER DAIMOS
+GCC IS THE DEFAULT PDP-6 CROSS COMPILER; KCC IS THE NATIVE SELF-HOSTING
+COMPILER. THE NINE PHASES AND INDIVIDUAL UTILITY ACCEPTANCE REQUIREMENTS
+ARE DEFINED SOLELY IN DAIMOS/TODO_USERSPACE.MD. THE FINAL RELEASE IMAGE
+MUST SUPPORT A CLEAN NATIVE REBUILD WITH INCLUDED KERNEL, USERSPACE,
+NATIVE TOOLCHAIN/HELPER SOURCES, HEADERS AND MAKEFILES; NO TEST SOURCES,
+HOST-ONLY UTILITIES OR UNNEEDED BUILD ARTIFACTS.
 
 THE CORE-UTILITY/BUILD-TOOL MIGRATION THROUGH DARC/DLINK IS NOW COMPLETE:
 DU IS PORTED, NATIVE MAKE/DAS/DARC/DLINK/OBJDUMP ARE INSTALLED, AND TARGET
@@ -202,15 +176,14 @@ SIZES.  DRUMSETS HAVE NO INNER/OUTER PLACEMENT RULE.
 KINIT MUST REMAIN SMALL AND RECLAIM BOOT-ONLY CODE/DATA.  NORMAL SYSTEM POLICY
 MOVES TO PID-1 INIT AS USERSPACE INTERFACES BECOME AVAILABLE.
 
-A RECOVERY/SINGLE-USER ENVIRONMENT IS REQUIRED EVENTUALLY BUT IS EXPLICITLY
-POST-0.9.  THE ACCEPTED DIRECTION IS BOOTABLE RECOVERY DECTAPE MEDIA USING THE
-NORMAL MAINTENANCE TOOLS, NOT AN EMERGENCY INITFS ROOT.  DO NOT SCHEDULE ITS
-IMPLEMENTATION AS CURRENT V0.9 WORK.
+THE 0.9 INSTALLATION/MAINTENANCE PHASE INCLUDES A SMALL RECOVERY
+DECTAPE WITH NORMAL NATIVE TOOLS, NOT A NEW EMERGENCY INITFS ROOT.
+SEE TODO_USERSPACE.MD PHASE 8 FOR THE REMAINING WORK.
 
 ## TEST/ACCEPTANCE SCOPE
 
 - REAL LOGIN, NOT A BARE DSH PROMPT, IS THE NORMAL SYSTEM REACHABILITY TEST.
-- KEEP A COMPLETE 32K PDP-6 LOGIN/DSH ACCEPTANCE PATH.
+- RETAIN 32K PDP-6 KERNEL-ONLY REGRESSION; FULL 32K LOGIN/DSH IS DEFERRED.
 - THE TOP-LEVEL REGRESSION GATE MUST COVER NORMAL MULTIUSER BOOT AND KCC-BUILT
   USERSPACE.
 - COMPILER/ASSEMBLER BUGS TAKE PRIORITY OVER FEATURE DEVELOPMENT.

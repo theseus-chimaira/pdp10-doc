@@ -73,3 +73,10 @@ dsh-v106-replay.0aj_utos, dsh-v108-replay.es1mqdja,
 edcore-dsh-live-v4-gcc-off.eKtfKM,.M1tQ0B,.RCWpv5,.MGPGa6,.1Irh8h,
 kcc-off.cNZMlI,.Dw0rJ0, gcc-off.gTZ4vf,kcc-off.hJ0IrA.
 Installed V104 snapshot unchanged. No commit/push/install of V107/V108.
+
+## V204 production integration (2026-12-09)
+
+Completed source arena reuse is integrated into the regular DSH.
+See DSH.MD V204 for actual production sizes and functional pressure
+results. Historical V108 raw BRK and fragmentation measurements
+are not current production high-water evidence.

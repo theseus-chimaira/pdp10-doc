@@ -114,7 +114,7 @@ subsequent original parent WAIT/HALT remain OPEN.
 Versioned tests:
 `daimos-testkit/tests/validation/pure-k05-transition-term-v1901/`.
 Production design analysis:
-`DAIMOS/design/kcore-k05-transition-term-v1901.md`.
+`archived historical report (V1901)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-transition-term-v1901-physical-gated/`.
 

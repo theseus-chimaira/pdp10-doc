@@ -104,3 +104,10 @@ dsh-v96-replay.je56j3o7,dlink-strip-dsh-v76.7jdp749h,
 dsh-v97-replay.acfbf2v6,dlink-strip-dsh-v76.rxpzeyiu,
 edcore-dsh-live-v4-gcc-off.bpCzON,kcc-off.3i9pLv (V96),
 gcc-off.nkKDJ8,kcc-off.H9NtF8 (V97).
+
+## V199 production integration (2026-12-09)
+
+The regular allocator now matches the tested V97 source byte for byte.
+See DSH.MD (V199) for source-matched production measurements and
+qualification. The earlier private-shell measurements above remain
+historical.

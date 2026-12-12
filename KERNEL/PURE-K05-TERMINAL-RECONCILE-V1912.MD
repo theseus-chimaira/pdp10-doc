@@ -87,7 +87,7 @@ Optional PURE SHA256:
 
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-terminal-reconcile-v1912/`.
-DAIMOS design: `DAIMOS/design/kcore-k05-terminal-reconcile-v1912.md`.
+DAIMOS design: `archived historical report (V1912)`.
 Original accepted physical evidence:
 `$TMPDIR/daimos-k05-terminal-reconcile-v1912-physical-v3/`.
 

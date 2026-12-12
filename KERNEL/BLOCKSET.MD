@@ -1,3 +1,24 @@
+## V20261210.8: BACKSTORE transfer ownership
+
+The existing disk-SWAP MRES owns the shared backing transfer loop in
+addition to its bitmap allocator. MINIT exports 8 and 9 bind the fixed
+`backstore_read`/`backstore_write` tail entries. Without that module, a
+zero-length transfer still succeeds and any actual transfer fails.
+The fixed mapper entry is now a tail jump, called by the MRES through
+PUSHJ. BLOCKSET/BADMAP retain the original binding and fail-closed
+semantics. The authoritative DEVICE/VOLUME geometry, shared allocation
+state and critical-device HALT remain in KCORE. MEMFS, MonitorFS and
+boot-time persistent reservation use the same ABI. No duplicated
+transfer or new persistent state is required.
+
+Native source-linked v1541 critical I/O, v1582 real BLOCKSET mapping,
+v1546 shared ROOT/BACKSTORE ownership and v664 unbound/installed gateway
+cases pass. This does not requalify physical multi-member DMA/PI faults.
+The isolated candidate saves 63 fixed words on both CPUs and adds 65
+resident SWAP words. Its 64K disk-root guest and swapless-only PURE
+link pass; the 32K image misses its unchanged stack-safe bound by 78
+words. No boot-layout or stack-reserve change was made.
+
 ## v664 — native mapper-absence execution test
 
 The daimos-testkit v664 PDP-6 instruction test executes the real

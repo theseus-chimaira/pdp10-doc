@@ -127,7 +127,7 @@ Original optional PURE SHA256:
 
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-clock-wrap-v1914/`.
-DAIMOS design: `DAIMOS/design/kcore-k05-clock-wrap-v1914.md`.
+DAIMOS design: `archived historical report (V1914)`.
 Accepted physical evidence:
 `$TMPDIR/daimos-k05-clock-wrap-v1914-physical-v1/`.
 

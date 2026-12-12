@@ -42,7 +42,7 @@ wide constants and is not universally an address-only import map.
 ## Scope
 
 G3c3c1 closed in the bounded absolute-map scope. Optional output
-modes (PURE, XIP, real-time, compressible mutable) and UUO relaxation
+modes (PURE, XIP, real-time) and UUO relaxation
 still require complete producer/consumer review. The existing XIP
 contract is replayed, not a complete cross-product qualification.
 G4-G7 open. No production installation or commit.

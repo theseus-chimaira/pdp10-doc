@@ -169,4 +169,11 @@ daimos-dsh-env-standard-20261207-v65.sh.
     edcore-dsh-live-v4-gcc-off.VvGxLz (V65 initial root HALT)
 
 Actual-terminal evidence under terminal-v65 in experiment root.
-Active tasks in DAIMOS DSHTODO.MD and kcore-todo.md.
+Active tasks in DAIMOS TODO_USERSPACE.MD and kcore-todo.md.
+
+## V202 production integration (2026-12-09)
+
+Both native leaves are integrated into regular GCC DSH. Ordinary RUN
+and pipeline workers additionally share descriptor probing and packet
+completion. See DSH.MD V202 for current production measurements and
+qualification; the private V65 numbers above remain historical.

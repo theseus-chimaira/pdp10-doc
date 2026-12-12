@@ -74,7 +74,7 @@ fixed RAM, or default policy has changed.
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-target-pin-idle-v1904/`.
 DAIMOS implementation report:
-`DAIMOS/design/kcore-k05-target-pin-idle-v1904.md`.
+`archived historical report (V1904)`.
 Accepted local physical evidence:
 `$TMPDIR/daimos-k05-target-pin-v1904-physical-v4/`.
 

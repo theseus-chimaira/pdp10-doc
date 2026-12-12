@@ -119,7 +119,7 @@ Testkit:
 `daimos-testkit/tests/validation/pure-k05-foreign-target-v1905/`
 and `daimos-testkit/tests/validation/pure-k05-foreign-target-v1906/`.
 DAIMOS implementation report:
-`DAIMOS/design/kcore-k05-foreign-target-escrow-v1906.md`.
+`archived historical report (V1906)`.
 Accepted physical trace:
 `$TMPDIR/daimos-k05-foreign-target-v1906-physical-v1/`.
 

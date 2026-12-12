@@ -57,7 +57,7 @@ SHA256 provenance:
 
 Testkit: `tests/validation/pure-k05-midfull-pi6-v1848/`, including
 the separate physical source-linked re-audit target. DAIMOS design:
-`design/kcore-k05-midfull-pi6-v1848.md`. No resident KCORE word,
+`archived historical report (V1848)`. No resident KCORE word,
 process bit, MM registry, feature default or loader code changed.
 
 ## Remaining K05 acceptance
@@ -69,6 +69,6 @@ unknown MM pin/free results, allocator failure under each owner
 configuration, physical continuous write-watch memory bounds,
 KA10, optional mode3, or production PURE acceptance. Preserve the
 TRANSITION quarantine rule described in
-`KERNEL/PURE-MM-UNCERTAIN-V1658.MD`. The earlier v1847 after-rollback
+`archived historical report (V1658)`. The earlier v1847 after-rollback
 PI6 witness remains separately documented in
-`KERNEL/PURE-K05-DTC3-PI6-V1847.MD` and is not conflated with v1848.
+`archived historical report (V1847)` and is not conflated with v1848.

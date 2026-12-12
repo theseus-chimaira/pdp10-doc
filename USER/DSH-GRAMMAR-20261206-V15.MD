@@ -1,7 +1,7 @@
 # DSH: shared grammar and table-driven source emission (v15)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 The escaped-keyword defect recorded below was repaired in v16; see
 DSH-EVALUATOR-TAIL-20261206-V16.MD. The measurements below describe v15.

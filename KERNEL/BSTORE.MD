@@ -31,7 +31,7 @@ Type-270 physical-address conversion. The four sites now call
 and corrupt-media mutation controls PASS, with no extra fixed
 KCORE code/RAM or ABI change. Combined shared ROOT/BACKSTORE
 DEVICE/VOLUME physical failure acceptance remains open; see
-`STATUS/KCORE-FEATURE-STATE-V1545.MD`.
+`archived historical report (V1545)`.
 
 ## 2026-11-13 v1544: physical adapter secondary isolation, native PASS
 
@@ -47,7 +47,7 @@ No production code/RAM changes, only policy-comment corrections.
 
 The full-guest secondary physical negative and mixed BACKSTORE
 DEVICE/VOLUME fault tests are still open. See
-`STATUS/KCORE-FEATURE-STATE-V1544.MD`.
+`archived historical report (V1544)`.
 
 ## 2026-11-13 v1547: full-guest shared DRM root BACKSTORE HALT
 
@@ -61,7 +61,7 @@ mutants PASS. No production code/RAM change; this is a
 disposable controller error-path injection, not real drum removal.
 
 ROOT-first error while those owners remain live is still open;
-see `STATUS/KCORE-FEATURE-STATE-V1547.MD`.
+see `archived historical report (V1547)`.
 
 ## 2026-11-13 v1546: native shared ROOT/BACKSTORE order accepted
 
@@ -74,7 +74,7 @@ are not freed and the second service is not invoked. This is
 source-linked validation, not a full-guest combined-controller
 physical fault acceptance; that P0-A case remains open.
 No fixed code/RAM change; see
-`STATUS/KCORE-FEATURE-STATE-V1546.MD`.
+`archived historical report (V1546)`.
 
 ## 2026-11-13 v1543: actual DRM236 root fail-stop qualified
 
@@ -89,7 +89,7 @@ PASSes. No code or RAM change in v1543.
 
 Secondary DSK/DRM actual failed-I/O negative controls and shared
 ROOT/BACKSTORE DEVICE/VOLUME fault cases remain open; see
-`STATUS/KCORE-FEATURE-STATE-V1543.MD`.
+`archived historical report (V1543)`.
 
 ## 2026-11-13 v1542: physical Type-236 BACKSTORE failure HALT accepted
 
@@ -126,7 +126,7 @@ Native source-linked PDP-6 17 cases and six unsafe mutations PASS;
 full KCC fixed KCORE/FS MRES tape-root links PASS, no new permanent
 DATA/BSS or ABI. The old v1511/v1512 post-negative swap retry
 expectation is intentionally superseded by this strict fail-stop
-policy. See `STATUS/KCORE-FEATURE-STATE-V1541.MD`. A full-guest
+policy. See `archived historical report (V1541)`. A full-guest
 physical PI2 BACKSTORE negative/HALT-PC gate is independently open.
 
 ## 2026-11-13 v1538: mounted root fail-stop; BACKSTORE still separate
@@ -148,7 +148,7 @@ with live TSFS root, DTC4 and MEMFS PASSes. Positive physical
 TSFS-root DTC0/DTC1/DTC2 detach and real `/SYSTEM/INIT` data
 failure HALT at octal `003743` also PASS. Disk/drum root and
 BACKSTORE critical paths remain separate open acceptance gates.
-See `STATUS/KCORE-FEATURE-STATE-V1538.MD`.
+See `archived historical report (V1538)`.
 
 ## 2026-11-12 v1515: fixed critical-device HALT, including TSFS root tapes
 
@@ -165,7 +165,7 @@ physical DECtapes; removal of **any active root-set member** is
 fatal, not every tape on the controller. Auxiliary non-root DTFS
 tape removal is nonfatal with checked recovery requirements.
 Automatic root-set/device ownership routing and physical unplug
-acceptance remain OPEN. See `STATUS/KCORE-FEATURE-STATE-V1515.MD`.
+acceptance remain OPEN. See `archived historical report (V1515)`.
 
 ## 2026-11-12 v1513: confirmed root/BACKSTORE loss is fatal
 
@@ -185,8 +185,8 @@ publication, independent root reader and successful retry after
 same secondary media returns; three actual source mutations
 rejected. Full replacement-media identity and BCACHE recovery
 remain OPEN. No production runtime RAM/code growth. See
-`STATUS/KCORE-FEATURE-STATE-V1513.MD` and DAIMOS
-`design/kcore-media-loss-policy-v1513.md`.
+`archived historical report (V1513)` and DAIMOS
+`archived historical report (V1513)`.
 
 ## 2026-11-12 v1512: lost Type-236 PI2 completion / PI6 watchdog physical PASS
 
@@ -206,8 +206,8 @@ verifier PASS; twelve unsafe evidence and four source mutation
 controls plus missing-field parser check rejected. No new
 production RAM, process state or ABI. This is injected missing
 completion, not actual lost magnetic media or safe reclaim of an
-irreparable process. See `STATUS/KCORE-FEATURE-STATE-V1512.MD` and
-DAIMOS `design/kcore-backstore-watchdog-physical-v1512.md`.
+irreparable process. See `archived historical report (V1512)` and
+DAIMOS `archived historical report (V1512)`.
 
 ## 2026-11-12 v1511: physical Type-236 BACKSTORE read-error propagation
 
@@ -226,8 +226,8 @@ negative mutations rejected. No production source or RAM changes.
 This is *injected real PI2 error-path* acceptance, not actual
 destroyed media, lost completion/PI6 timeout or successful cleanup
 of the permanently held owner. See
-`STATUS/KCORE-FEATURE-STATE-V1511.MD` and DAIMOS
-`design/kcore-backstore-device-error-physical-v1511.md`.
+`archived historical report (V1511)` and DAIMOS
+`archived historical report (V1511)`.
 
 ## 2026-11-12 v1510: healthy swapped process restores during held bad owner
 
@@ -241,8 +241,8 @@ SLEEP syscalls; resident PID 5 also progressed. No false zombie,
 READY_ONCE or bitmap release, and no new production KCORE RAM or
 process state. The sample-stopped diagnostic does not demonstrate
 unrecoverable DEVICE/media cleanup. See
-`STATUS/KCORE-FEATURE-STATE-V1510.MD` and DAIMOS
-`design/kcore-backstore-swapped-progress-physical-v1510.md`.
+`archived historical report (V1510)` and DAIMOS
+`archived historical report (V1510)`.
 
 ## 2026-11-12 v1509: physical independent resident bystander under failed BACKSTORE
 
@@ -259,8 +259,8 @@ additional instrumentation is confined to the disposable guest;
 no production KCORE memory or state growth. This qualifies
 resident-bystander fairness, **not** independent healthy swapped
 restore or genuine DEVICE/media recovery. See
-`STATUS/KCORE-FEATURE-STATE-V1509.MD` and DAIMOS
-`design/kcore-backstore-bystander-physical-v1509.md`.
+`archived historical report (V1509)` and DAIMOS
+`archived historical report (V1509)`.
 
 ## 2026-11-12 v1508: real physical permanently refused BACKSTORE free
 
@@ -276,8 +276,8 @@ mutations rejected. No production code or RAM change from v1507.
 This is bounded observed scheduling under *injected checked-free
 refusal*, not physical DEVICE damage, owner reclamation, HALT or
 proof of live healthy swapped-process completion under fault.
-See `STATUS/KCORE-FEATURE-STATE-V1508.MD` and DAIMOS
-`design/kcore-backstore-persistent-physical-v1508.md`.
+See `archived historical report (V1508)` and DAIMOS
+`archived historical report (V1508)`.
 
 ## 2026-11-12 v1508: permanent checked refusal physical timer/owner PASS
 
@@ -302,7 +302,7 @@ Actual DEVICE/media loss and safe recovery of a truly irreparable
 DISK owner require separate acceptance. Do not confuse bounded retry
 with released backing. No production KCORE source, ABI or data RAM
 modification in v1508.
-See `STATUS/KCORE-FEATURE-STATE-V1508.MD`.
+See `archived historical report (V1508)`.
 
 ## 2026-11-12 v1507: normal and RT failed-restore retry gating
 
@@ -328,8 +328,8 @@ full sector/PURE exchange PASS with retry-tag retirement.
 and irreparable owner finalization remain OPEN**. A bounded retry
 is not a successful resource release; never declare a zombie or
 free backing without checked teardown. See
-`STATUS/KCORE-FEATURE-STATE-V1507.MD` and DAIMOS
-`design/kcore-backstore-retry-scheduler-v1507.md`.
+`archived historical report (V1507)` and DAIMOS
+`archived historical report (V1507)`.
 
 ## 2026-11-11 v1506: repaired bitmap through physical owner TERM ACCEPTED
 
@@ -358,8 +358,8 @@ gate**, not a permanently corrupt backing policy. Normal v1336
 requires zero failed swap-ins and correctly rejects intentional
 injected faults; its criteria are unchanged. No new resident code,
 memory word or ABI was introduced. See DAIMOS
-`design/kcore-backstore-owner-return-physical-v1506.md` and
-`STATUS/KCORE-FEATURE-STATE-V1506.MD`.
+`archived historical report (V1506)` and
+`archived historical report (V1506)`.
 
 ## 2026-11-11 v1505: repeated invalid BACKSTORE release is fail-closed
 
@@ -383,8 +383,8 @@ than terminate synchronously, as physical v1503 proved. No KCORE
 functional change or added RAM. Full physical owning-return delivery
 remains under v1504; permanent corruption terminal resolution and
 full fault-specific physical acceptance remain OPEN. See DAIMOS
-`design/kcore-backstore-repeated-refusal-v1505.md` and
-`STATUS/KCORE-FEATURE-STATE-V1505.MD`.
+`archived historical report (V1505)` and
+`archived historical report (V1505)`.
 
 ## 2026-11-11 v1503: physical coalesced TERM and DISK owner accepted
 
@@ -408,8 +408,8 @@ diagnostic polarity for future captures.
 This **accepts physical TERM coalescing**, not final physical
 TERM consumption or permanently corrupt backing. Normal v1336's
 zero-failed-swap-in rule stays strict. See DAIMOS
-`design/kcore-backstore-coalesced-physical-v1503.md` and current
-`STATUS/KCORE-FEATURE-STATE-V1503.MD`.
+`archived historical report (V1503)` and current
+`archived historical report (V1503)`.
 
 ## 2026-11-11 v1502: checked-release and both native TERM lifecycles
 
@@ -434,7 +434,7 @@ yet had two real TERM calls without immediate PREVM, so the precise
 event decision and safe final release remain OPEN. Normal v1336
 zero-fatal-swap-in acceptance is not relaxed. The durable complete
 current status, precise evidence and next gates are in
-`STATUS/KCORE-FEATURE-STATE-V1502.MD`.
+`archived historical report (V1502)`.
 
 ## 2026-11-11 v1500: real event + finalizer + idle PREVM native gate
 
@@ -454,7 +454,7 @@ Because the VM and physical BACKSTORE bitmap are controlled here,
 v1500 is not physical acceptance. The separate v1499 full-guest
 event-branch witness and subsequent permanent-corruption and
 end-to-end TERM/owner qualification remain OPEN. See DAIMOS
-`design/kcore-backstore-event-finalizer-v1500.md`.
+`archived historical report (V1500)`.
 
 ## 2026-11-11 v1498: foreign TERM policy for nonresident DISK owners
 
@@ -474,7 +474,7 @@ This validates the policy but does not prove which gate the v1495
 intended to capture the actual saved PC/WAIT/FD-control state and
 the event's return and branch witnesses. The entire fault-specific
 physical BACKSTORE acceptance remains OPEN. See DAIMOS
-`design/kcore-backstore-term-policy-v1498.md`.
+`archived historical report (V1498)`.
 
 ## 2026-11-11 v1497: physical corrupt-BACKSTORE lifecycle classified
 
@@ -506,7 +506,7 @@ after restored backing or an explicitly finalizable target's
 PREVM/idler cleanup, and separately qualify permanently refused
 backing. Maintain a separate strict fault-specific verifier rather
 than weakening v1336. Detailed source/replay/sha256 evidence in
-DAIMOS `design/kcore-backstore-physical-f07-diagnostic-v1497.md`.
+DAIMOS `archived historical report (V1497)`.
 
 ## 2026-11-11 v1496: F07 physical fault-test milestone integrity
 
@@ -554,7 +554,7 @@ tested real checked BACKSTORE swap-in and the scheduler with an event
 observer. The *combined* physical 256K corrupt-bitmap -> TERM ->
 PREVM finalizer -> eventual owner resolution sequence remains OPEN;
 separate passing native boundaries do not qualify this full guest.
-See DAIMOS `design/kcore-backstore-prevm-finalizer-v1494.md`.
+See DAIMOS `archived historical report (V1494)`.
 
 ## 2026-11-11 v1493: checked BACKSTORE refusal reaches scheduler TERM
 
@@ -574,7 +574,7 @@ This is **native service-level evidence**, not full guest termination
 and finalization: `proc_event_apply` is an observer stub in the v1493
 fixture. A physical 256K corrupt-bitmap owner/finalizer test remains
 OPEN and cannot be inferred from accepted normal v1405/v1466 F07
-guests. See DAIMOS `design/kcore-backstore-scheduler-refusal-v1493.md`.
+guests. See DAIMOS `archived historical report (V1493)`.
 
 ## 2026-11-11 v1490: BCACHE invalidation independent of MM release
 
@@ -598,7 +598,7 @@ two executable negative controls, all PASS. Existing allocation,
 multisource and v688 cache checks PASS; KCC full KCORE and DTFS MRES
 link succeeded. Physical installed-provider tape-root acceptance is
 separate and not inferred from these native tests. Source evidence:
-DAIMOS `design/kcore-bcache-write-reclaim-v1490.md`.
+DAIMOS `archived historical report (V1490)`.
 
 ## 2026-11-10 v1406: full 256K checked-release guest acceptance
 
@@ -613,7 +613,7 @@ controls also PASS. This is a new full-system acceptance for the committed
 v1405 checked-free change, not merely a native source-linked test.
 
 Details and archived SHA256-linked evidence:
-`KERNEL/SWAP-FULLGUEST-CHECKED-RELEASE-V1406.MD`. Bitmap-corruption
+`archived historical report (V1406)`. Bitmap-corruption
 release refusal through scheduler termination remains an explicit separate
 test gap. No v1406 production RAM growth or codec change.
 

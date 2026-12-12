@@ -1,3 +1,113 @@
+## V20261211.30 - Compact mandatory RUN/EXEC and VM startup
+
+RUN copies contiguous startup results and FILE descriptor pairs with
+BLT, retains validated packed counts and exact ownership checks.
+VM startup uses the existing AC3-preserving fs_copy_words contract
+instead of a per-record stack save; normal argv/env metadata and
+logical stack output are unchanged. XIP with either nonzero count
+still refuses and zero-count startup never writes the pinned extent.
+EXEC removes a tautological BSS bound after masking. All mandatory
+loader/VM rollback mechanisms stay fixed. Linked KCORE -21 words
+(9622/9638), no KINIT/MRES/DATA/BSS change. Both native CPUs pass
+mixed argv/env, env-only, XIP refusal and no-write startup with
+controlled provider admission. RUN/EXEC native regressions and
+minimal 32K guest pass. Full DSH-dependent XIP, compressed executable
+and RT guest tests are blocked by the application size limit;
+full pressure, timing and watermark remain open.
+
+## V20261211.28 - Smaller PURE owner scan
+
+The shared backing/mount scan saves three scratch registers instead
+of five callee-saved registers. Native LDB/DPB implement packed key,
+SIDL state, fifth mount bit and text-length extraction. Preserve
+AC0/4..7 and callee-saved registers, including the live AC6 provider
+operation. Stack reservations, staged missing-table refusal and
+resident versus stable-uarea saved records retain their existing
+ownership rules. Native v1563 32 cases and seven negative controls
+pass both CPUs, including register preservation. proc_swap TEXT
+411 -> 397; total fixed KCORE -27 (9678/9694), MRES/KINIT unchanged.
+Minimal 32K guest passes. Historical MEMFS v1938 fixture lacks the
+current storage-mode leaf; full media contention/timing remain open.
+
+## V20261210.24 - MonitorFS-owned teardown diagnostics
+
+Read-only GETTEARDOWN classification and FILE/MM diagnostic formatting
+now reside in the pinned MonitorFS MRES, export 12. The fixed gateway
+refuses before installation. Preserve the diagnostic ABI, FILE/PREVM/
+post-VM stage precedence and witness encoding. All actual process/MM
+teardown, retry ownership and exact MM probes remain fixed. No new
+resident state. Fixed KCORE PDP-6 9789, KA10 GCC/KCC 9805 (127 words
+saved); MFS +129, combined resident configuration +2. All six links,
+seven native teardown/MM regressions and actual minimal 32K guest
+with installed GETTEARDOWN pass. Only 15 words beyond unchanged boot
+stack reservation; no new timing/watermark or full fatal pressure tests.
+
+## V20261210.18 - Shared VM and storage-mode operations
+
+The independent two-bit storage map retains RESIDENT, DISK and RAW
+PACKED across temporarily inconsistent VM transition metadata. A
+single validated lookup serves mode expectation and VM destruction;
+invalid slots, absent map and retired mode 3 refuse. Publication uses
+one XORM of the old/new mode difference under the existing transition
+lock, preserving neighboring slots and rejecting negative new modes.
+Mapping hold/release share atomic control-word bit updates. BRK uses
+MM's exact-base search, rejects a missing stable u-area base, and
+shares relocated-tail zeroing. MEMFS XIP query/release marshalling
+is shared without changing release/rollback order.
+
+Fixed PDP-6 10153, KA10 GCC/KCC 10169 (21 decimal words saved); MRES,
+KINIT and resident data unchanged. Configured lowmem fixed+MRES 18053,
+full 24299. Actual minimal 32K D6FS TTY/MonitorFS guest passes with
+103 words beyond unchanged boot stack reserve. Native storage-map,
+mapping, BRK/OOM, RAW terminal/service and swap transaction tests and
+their exercised negative controls pass. Full live pressure/relocation,
+KA10 guest, timing and stack watermark remain open qualifications.
+
+## V20261210.17 - Compact fixed MM allocator
+
+Exact-base lookup, allocation and upward relocation share the sorted
+lower-bound scan. Exact lookup retains the extent_count miss result.
+Removal shifts the allocated two-word descriptors down with a forward
+BLT (destination below source); insertion shifts pairs backward.
+The fit scan reuses its current extent address and base rather than
+rereading them after gap selection. Arena alignment mask is invariant
+within the feasibility scan. Shared retry and PI epilogues preserve
+typed results, ownership, pins, low/high preference, bounded reclaim,
+and the distinct PI6-only versus global PI exclusion contracts.
+No changes to persistent representation, MRES, capacity or KINIT.
+
+MM TEXT shrinks 748 -> 702 decimal words; DATA/BSS unchanged. Fixed
+PDP-6 10174 and KA10 GCC/KCC 10190 (46 words saved). Configured lowmem
+fixed+MRES 18074, full 24320. Real minimal 32K D6FS/TTY/MonitorFS guest
+passes with 82 words beyond the unchanged boot stack reserve. Native
+19 selected allocator, compaction, ownership and PI regressions pass,
+including payload relocation and rollback/publication fault controls.
+Additional transient search/retry call word; no new timing/watermark,
+full physical pressure or KA10 guest acceptance.
+
+## V20261210.12 - Shared pinned-process transaction
+
+The fixed MM verify, transfer, shrink and grow entries share a single
+argument check, exact physical extent lookup, process type, owner and
+sole-pin validation and PI-protected transaction. Verify returns 0/-1;
+mutations retain 0/-4/-5, with grow returning -1 for insufficient gap.
+Shrink cannot increase the size; grow retains the existing no-op and
+containing-arena/successor boundaries. Ownership and length publication
+remain under the same global PI exclusion. The prior global PI state
+is restored, not unconditionally enabled. AC10 is saved across the
+operation selector, AC11 is untouched. No new persistent state.
+
+Native verify/transfer/shrink/grow, exact swap owner and restore,
+register preservation, PI mutation/snapshot negative controls and
+source-linked swap-in/rollback tests pass. The MM text shrinks from
+863 to 748 decimal words; actual fixed KCORE saves 113 on both CPUs.
+PDP-6 fixed span 10644, KA10 GCC/KCC 10660. MRES sizes unchanged.
+32K normal image end 077177, 129 words beyond its stack reserve; a
+minimal D6FS cooked TTY guest passes. KINIT unchanged. No new full
+live swap-exchange or timing qualification. Older exchange fixtures
+with stale source dependencies remain separate test maintenance.
+This is an isolated candidate measurement, not release acceptance.
+
 ## 2026-12-02: interrupt-safe executive stack ownership
 
 The CPU mode is not a sufficient test of AC17 ownership. A user
@@ -122,8 +232,8 @@ interrupt interleaving.
 **K01 is CLOSED at v1718.** This does not close separate K02 process
 resource cleanup, K03 OOM policy or unrelated KCORE feature work.
 The detailed checksums, revision stamps and source-linked evidence are
-recorded in testkit `tests/validation/daimos-k01-closure-v1718.md` and
-DAIMOS `design/kcore-k01-mm-refusal-v1678.md`. Older dated OPEN notes
+recorded in testkit `archived historical report (V1718)` and
+DAIMOS `archived historical report (V1678)`. Older dated OPEN notes
 below remain as historical stage reports, superseded by this sign-off.
 
 ## 2026-11-20 v1713-v1716: F07 fault recovery and native K01 gates
@@ -446,7 +556,7 @@ The existing slot-0 `proc_finish_service_v881` and
 (16, 32, 64, up to 512 clock ticks), preserving quarantined owners
 until verified release succeeds. Native v1098/v1102 tests pass. This
 does not guarantee finite completion under permanent owner corruption.
-The existing `KERNEL/OOM-FAIL-CLOSED-RECOVERY-V1185.MD` operator policy
+The existing `archived historical report (V1185)` operator policy
 requires offline repair and controlled restart when exact ownership
 cannot be re-established, explicitly prohibiting fabricated completion
 or forced unpin/free. Full physical guest PI6/fault injection and the
@@ -957,7 +1067,7 @@ ACTUAL `VFS_READONLY` IMPLEMENTATION INSTEAD OF USING A TEST STUB.
 
 THE OLDER SELECTIVE-MRES BRANCH IS STILL RETAINED FOR ITS DISTINCT
 SYSCALL-DISPATCH FOLDING CANDIDATE; THIS AUDIT DOES NOT VALIDATE THAT
-CHANGE. ALL 32K-SPECIFIC ACCEPTANCE REMAINS DEFERRED.
+CHANGE. 32K-SPECIFIC ACCEPTANCE WAS DEFERRED AT THIS HISTORICAL CHECKPOINT.
 
 ## V1033: MONITORFS SWAP READER COMPILER AND MRES FOOTPRINT
 
@@ -982,7 +1092,7 @@ OBJECT IDENTITY. BOTH FULL-PROFILE MONITORFS MRES LINKS ALSO PASS;
 THE LINKED IMAGE REMAINS OCTAL `003070` IN BOTH CONFIGURATIONS.
 
 THIS IS A RAM-NEUTRAL BUILD REPAIR, NOT A NEW GUEST SWAP-READER
-RUNTIME ACCEPTANCE. ALL 32K-SPECIFIC TESTING REMAINS DEFERRED.
+RUNTIME ACCEPTANCE. 32K TESTING WAS DEFERRED AT THIS CHECKPOINT.
 
 ## V1030: NATIVE MM DESCRIPTOR CAPACITY TEST RECOVERED (2026-11-03)
 
@@ -3042,9 +3152,9 @@ ELVIS IS THE FIRST PRACTICAL INTERACTIVE LARGE-PROGRAM MEASUREMENT.  ITS
 NATIVE IMAGE AND WORKING SET SHOULD BE MEASURED BEFORE DESIGNING AN OVERLAY
 WINDOW AROUND AN ESTIMATE.
 
-KCC IS THE REQUIRED NORMAL DAIMOS C COMPILER.  CURRENT NORMAL USERSPACE ALREADY
-BUILDS WITH KCC/DAS WITHOUT LIBGCC.  A MONOLITHIC DAIMOS-RESIDENT KCC MAY STILL BE A
-LARGE-MEMORY PROGRAM, BUT THIS DOES NOT BY ITSELF JUSTIFY A KERNEL OVERLAY ABI.
+GCC IS THE DEFAULT PDP-6 CROSS COMPILER; KCC IS THE REQUIRED NATIVE
+SELF-HOSTING COMPILER. THE PLANNED NATIVE KCC INTERNAL OVERLAYS DO NOT
+JUSTIFY A GENERAL KERNEL OVERLAY ABI.
 BEFORE ADDING OVERLAYS, MEASURE REAL DAIMOS-RESIDENT KCC/DAS/EDITOR WORKLOADS AND COMPARE
 AT LEAST:
 

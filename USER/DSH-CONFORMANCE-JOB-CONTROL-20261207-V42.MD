@@ -1,7 +1,7 @@
 # DSH frozen-language and terminal job-control qualification (v41/v42)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 ## V41 baseline after V40 DCS correction
 

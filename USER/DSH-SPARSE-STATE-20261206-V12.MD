@@ -1,7 +1,7 @@
 # DSH: sparse alias/job records and direct alias expansion (v12)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 The fixed-capacity tables now contain pointers to live records.
 Unused slots are null. Alias allocation occurs at definition,

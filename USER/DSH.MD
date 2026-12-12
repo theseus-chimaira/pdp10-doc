@@ -2,7 +2,7 @@
 
 Source-linked status: 2026-12-07, V54 accepted shell; V47 literal-pooling
 experiment only. This summary describes the implementation and measured
-results. All DSH development tasks are in DAIMOS DSHTODO.MD.
+results. All DSH development tasks are in DAIMOS TODO_USERSPACE.MD.
 USER/DSH_DESIGN.MD defines the language and ABI contract;
 DAIMOS PROJECT-STATE.MD and the versioned DSH reports retain test history.
 
@@ -117,8 +117,10 @@ No helper executable, RUN, PIPE, WAIT or BRK is used by completion.
 Missing or invalid metadata is nonfatal. The whole code, data and
 index installation are gated by DSH_ENABLE_COMPLETION.
 
-DSH_PROFILE=minimal disables editor, history and completion. Basic
-raw line input remains; TAB is a separator. The chained experimental
+DSH_PROFILE=minimal disables editor, history, completion, dynamic
+prompts, here documents and nested background jobs within workers
+(V195). Basic raw line input and fixed default prompts remain; TAB is
+a separator. Normal job control and builtin/function pipelines remain. The chained experimental
 overlay build uses one DSHOVL02 file: one-shot DSHINIT, pinned DSHPARSE
 and a 426-word optional pinned interactive window. Script workers do
 not load the interactive window. No writable scratch/backing store
@@ -127,7 +129,8 @@ below is monolithic.
 
 ### V115 dynamic prompts
 
-Regular source supports dynamic PS1/PS2 as specified in DSH_DESIGN.MD.
+Standard regular source supports dynamic PS1/PS2 as specified in
+DSH_DESIGN.MD; minimal uses fixed default prompts since V195.
 Private minimal V114-derived V115: resident TEXT +98, pinned interactive
 TEXT +3 (429 total), unchanged BSS, initial10278 words versus10180.
 Both normal and STRIP pairs verify. Regular GCC monolithic minimal/standard
@@ -333,6 +336,570 @@ V155 initial16854 (V156 regular size not measured here), release gate
 unchanged. Actual late RUN, physical provider/MM refusal, exact backing
 extent balance, full KCC DSH and broad release testing remain open.
 
+### V214 in-place worker receive
+
+Native startup packs counted argument records contiguously in
+writable process-owned storage below the initial stack pointer
+(vm_space_startup). Validate all V140 chunk lengths, contiguity
+and total bound, then compact the chunks forward into argv[2].
+No extra heap extent and no free; original startup reserve remains.
+The chunk arguments are consumed, not reused in their old form.
+Record/message admission and transport formats remain unchanged.
+
+| GCC minimal | V213 | V214 |
+|---|---:|---:|
+| Executor TEXT | 7809 | 7794 |
+| Total DOBJ TEXT | 12800 | 12785 |
+| Initial logical words | 14022 | 14007 |
+| Receiver reserved frame | 67 | 64 |
+
+DATA8/BSS213 unchanged. Standard-000 initial14864 vs14878.
+Receive heap payload of exactly the received word count eliminated;
+decoder bound192, real RUN packet overhead still applies. Existing
+host snapshot fixture covers all192 lengths, malformed chunks,
+contiguity, aggregate bound and guard preservation; both profiles
+PASS. Prior V156 GCC96K guest minimal profile/pipeline35/35,
+standard background worker20/20 CLEAN. PS15360/16384 unchanged,
+not peak. Full pressure, current root/tape, all-feature standard,
+KCC and concurrent worker peak acceptance open. No install or
+commit. Plateau counter0/2. Further worker consolidation remains
+open, not a unified wire.
+
+### V213 common worker record storage
+
+Worker import consumes admitted plain counted variable and alias
+records directly. The native variable counted entry shares its
+existing store code. Both function definitions and admitted worker
+functions use the same allocate/copy/publish and node-accounting
+primitive; admission and slot selection retain their own contracts.
+Positionals and command arguments use a common bounded vector reader.
+No change to V140, V62, capture, or the execution admission boundary.
+
+| GCC minimal | V212 | V213 |
+|---|---:|---:|
+| Executor TEXT | 7841 | 7809 |
+| Total DOBJ TEXT | 12832 | 12800 |
+| Initial logical words | 14049 | 14022 |
+| Receiver reserved frame words | 91 | 67 |
+
+DATA8/BSS213 unchanged. Standard-000 initial14878 vs14905, TEXT13657
+vs13689. Host profile snapshot differentials both PASS including
+all counted-vector truncation boundaries for lengths0..64 and
+oversized length rejection. Prior V156 GCC96K guest minimal
+profile/pipeline35/35 and standard background worker20/20 CLEAN.
+PS15360/16384 unchanged; no high-water, timing or concurrent worker
+RAM claim. Full pressure, current root/tape, all-feature standard
+and KCC acceptance open. No install or commit. V205-C first stage,
+not a unified worker request. Plateau counter0/2.
+
+### V212 operations interpreter experiment
+
+Compare a resident nine-bit operation stream, a fused nine-bit
+descriptor interpreter (six table words for 24 builtins), and native
+shared numeric admission and dispatch. Both interpreters increase
+size despite correct native builtin behavior. The factored native
+variant wins and is integrated; no bytecode in production.
+
+| GCC minimal | V211 | Stream | Fused | Native V212 |
+|---|---:|---:|---:|---:|
+| Executor TEXT | 7888 | 7921 | 7900 | 7841 |
+| Total DOBJ TEXT | 12879 | 12912 | 12891 | 12832 |
+| Initial logical words | 14096 | 14129 | 14108 | 14049 |
+
+DATA8/BSS213 unchanged. Standard-000 native initial14905 vs14952.
+All three candidate native builtin suites36/36; factored loop26/26,
+pipeline/profile35/35, standard parameter24/24, prior V156 GCC96K
+guest, all six runs CLEAN. Both regular production DXRs byte-identical
+to tested factored builds. Candidate object size attribution verified
+by byte-identical reassembly. Testkit generator and V211 baseline
+reverse patch allow replay; interpreter source replay verified.
+No timing or high-water proof; PS15360/16384 unchanged. Full pressure,
+current root/tape, all-feature standard and KCC qualification open.
+No install or commit. V205-D interpreter target not achieved;
+the integrated native result saves47 initial words. One comparative
+optimization iteration, plateau counter0/2. Worker architecture next.
+
+### V211 common launch paths
+
+Ordinary command lookup and RUN/EXEC share one candidate operation.
+Redirection already installs standard descriptors; only streamed
+worker launch retains explicit input/output maps. PATH assembly
+uses existing packed SIXBIT append. A nonnull PID output selects
+launch-only execution, replacing the redundant boolean parameter.
+Pipeline creation tracks launched children in its existing PID
+vector without a second last-PID variable or duplicate group
+updates. Record the PID before checking restoration failure.
+
+| GCC minimal | V210 | V211 |
+|---|---:|---:|
+| Executor TEXT | 7973 | 7888 |
+| Total DOBJ TEXT | 12964 | 12879 |
+| Initial logical words | 14181 | 14096 |
+
+DATA8/BSS213 unchanged; standard-000 initial14952 vs15036.
+Host packed RUN/EXEC 4225 length pairs (3847 accepted), common
+WAIT/scoped cleanup16/16 PASS. Prior V156 GCC96K guest
+pipeline/profile35/35 and EXEC/PATH23/23 CLEAN. Versioned EXEC
+runner supports monolithic DSH. PS15360 unchanged, not peak.
+Standard-000 built only; full pressure, current root/tape, all-feature
+standard and KCC qualification open. No install or commit.
+Plateau counter0/2. Further worker architecture and compact
+operations interpreter remain priorities.
+
+### V210 common wait events
+
+Fresh external commands, foreground pipelines, JOBS polling and
+WAIT/FG share a bounded event engine. A four-word progress record
+is embedded in the unchanged persistent job layout, or held on the
+stack for a fresh foreground operation. Only interrupted/stopped
+foreground jobs require publication. Existing exact-child and
+group selectors, TTY restore, deferred traps, and scoped cancellation
+contracts remain distinct where needed. Blocking callers retain
+the complete native 18-bit status; persistent jobs retain the
+existing eight-bit status field. An intermediate candidate lost
+the native event flag; corrected before final qualification.
+
+| GCC minimal | V209 | V210 |
+|---|---:|---:|
+| Executor TEXT | 8017 | 7973 |
+| Total DOBJ TEXT | 13008 | 12964 |
+| Initial logical words | 14230 | 14181 |
+
+DATA8/BSS213 unchanged. Standard-000 initial15036 vs15087.
+Host V156 cleanup and common WAIT event tests16/16 PASS, including
+last-stage early exit, full status, stop/continue, nohang and
+trap interruption. Prior V156 GCC96K guest pipeline/profile35/35,
+TRAP20/20, V92 BG recency and DCS STOP/CONT PASS, CLEAN.
+PS15360 sample, not peak. Standard-000 built only; full pressure,
+current root/tape, all-feature standard and KCC qualification open.
+No install or commit. V205-B launch/FD ownership remains open.
+User plateau criterion: two consecutive completed optimization
+iterations saving fewer than10 net initial words trigger FUZIX
+comparison. V210 saves49; counter0/2.
+
+### V209 borrowed packed variable values
+
+The variable read API returns a borrowed raw SIXBIT pointer and
+length, not a fixed global scratch object. Empty and missing/hidden
+values remain distinct. Heap layout unchanged. Expansion and GETOPTS
+consume the view directly; PATH, EXPORT and prompt keep owned local
+snapshots for their existing consumers. History/login append into
+owned buffers. Raw packed append shares the existing native routine;
+portable C entry matches it. Unused production iteration and
+copy-out removed. Borrowed values must not survive mutation.
+
+| GCC minimal | V208 | V209 |
+|---|---:|---:|
+| Native variable TEXT | 293 | 219 |
+| Total DOBJ TEXT | 13082 | 13008 |
+| BSS | 225 | 213 |
+| Initial logical words | 14319 | 14230 |
+
+Standard-000 initial15087 vs15171. Host parameter12/25, positional,
+prompt18 plus ordinary PWD PASS. Native LOCAL/descriptor oracle
+SIMH/AAP2/2 PASS including exact pointer/length. V52 append fixture
+now tests three entries, 4355 length pairs each on host and GCC SIMH
+PASS. Prior V156 GCC96K guest LOCAL/SOURCE35/35 and standard
+parameter24/24 CLEAN. PS15360/16384 unchanged; no peak or timing
+claim. Full standard interactive/history native acceptance, pressure,
+current root/tape and KCC qualification open. Historical unlinked
+worker headers and tests need migration. No install or commit.
+
+### V208 common positional and variable state
+
+One production positional representation: borrowed counted records
+for startup, functions, SOURCE, SHIFT, expansion and GETOPTS. Worker
+serialization consumes those records directly. Shared native variable
+slot search for GET/SET/UNSET/LOCAL and common allocation/copy/publish
+path for assignment and LOCAL shadowing. LOCAL retains ownership of
+the original descriptor until allocation-free restore. READ, GETOPTS
+and LOCAL share named-variable validation; existing other contracts
+unchanged.
+
+| GCC minimal | V206 | V208 |
+|---|---:|---:|
+| Executor TEXT | 8220 | 8007 |
+| Native variable TEXT | 269 | 293 |
+| Expansion TEXT | 395 | 385 |
+| Initialization TEXT | 440 | 439 |
+| Total DOBJ TEXT | 13282 | 13082 |
+| BSS | 226 | 225 |
+| Initial logical words | 14520 | 14319 |
+
+Positional-only initial14445. Standard-000 initial15171 vs15372.
+Native LOCAL/descriptor fixture SIMH/AAP2/2 PASS; host counted
+positional and both snapshot differentials PASS. Prior V156 GCC96K
+guest LOCAL/SOURCE35/35, profile/pipeline35/35, standard parameter24/24
+CLEAN. First migrated LOCAL probe exceeded the existing function
+node budget; corrected SOURCE fixture also checks DEF status.
+PS15360/16384 samples, not peak. Full pressure, current root/tape,
+all-feature standard and KCC qualification open. Historical unlinked
+worker headers and fixed-view tests need migration for replay.
+V205-A first stage, not yet proof of30 percent target. No install
+or commit.
+
+### V207 isolated whole-word quoting (rejected)
+
+Private GCC minimal variant uses one argument bitset instead of
+48 quote-mask words. Literal expansion mask remains. A quoted
+fragment makes the entire word literal for wildcard matching.
+
+| GCC minimal | V206 | V207 candidate |
+|---|---:|---:|
+| Lexer TEXT | 421 | 403 |
+| Expansion TEXT | 395 | 359 |
+| Executor TEXT | 8220 | 8170 |
+| Total DOBJ TEXT | 13282 | 13178 |
+| Initial logical words | 14520 | 14416 |
+| Expansion frame words | 67 | 20 |
+
+Native prior V156 GCC96K differential: control17/17 CLEAN, candidate
+14/17. Mixed CASE, escaped literal star plus active star, and mixed
+pathname glob fail as expected. First fixture used ambiguous $X
+followed by POST; corrected to $[X] in both runs. No high-water or
+candidate postflight qualification. Not integrated: semantic loss
+does not justify104 TEXT words. Generator and probes in testkit.
+Production V206 unchanged. Sparse/fragment quoting remains research,
+with common state operations the main priority.
+
+### V206 language simplification
+
+Keep NAME=VALUE, EXPORT NAME=VALUE and ALIAS NAME=VALUE. SET removed
+in both profiles, including bare listing and separate assignment
+operands. READ NAME with redirection retains independent 64-character
+name/value capability. No CAPTURE builtin; existing substitution
+retained. Extended parameter operators standard-only; minimal
+rejects them with status 2 and no mutation. Quoted literal text and
+ordinary expansion unchanged.
+
+| GCC minimal | V204 | V206 |
+|---|---:|---:|
+| Executor TEXT | 8294 | 8220 |
+| Expansion TEXT | 720 | 395 |
+| Total DOBJ TEXT | 13681 | 13282 |
+| Initial logical words | 14919 | 14520 |
+
+BSS226 unchanged; standard-000 initial15372 vs15445. Host parameter
+minimal12/standard25, builtin classification42 and profile snapshots
+both PASS. Prior V156 GCC96K guest minimal profile/pipeline35/35,
+standard parameter24/24, repeated/distinct pressure9/9 each, all64
+assignment status checks via READ and D6FS CLEAN in four runs.
+PS samples16384/17408, pressure17408, not high water. Historical SET
+tests need migration; versioned V206 fixtures in testkit. Full current
+root/tape, all-feature standard and KCC acceptance open. No install or
+commit.
+
+### V204 arena reuse and native argv
+
+Integrate V108 reuse of completed source/postfix extents and the
+qualified V87 native argv leaves for GCC. Active bodies are detached
+during nested SOURCE; functions own independent copies. Existing
+resource limits, V140 wire and stack reserve unchanged.
+
+| Regular GCC minimal | V203 | V204 |
+|---|---:|---:|
+| Executor TEXT | 8485 | 8294 |
+| Native argv TEXT | 0 | 128 |
+| Total DOBJ TEXT | 13744 | 13681 |
+| Initial logical words | 14982 | 14919 |
+
+BSS226 unchanged; standard-000 initial15445 vs15508. Arena-only
+initial14981. Existing native argv oracle using current portable C
+and production ASM: SIMH/AAP4/4 PASS. AAP whole-fixture instructions
+3593170->3478310 (-3.2%), not whole-shell timing. Prior V156 GCC96K
+guest LOCAL/SOURCE34/34, standard-000 here docs17/17 CLEAN.
+V103 repeated and V111 distinct wide argument pressure witnesses
+each9/9 on both V203 and V204, all64 assignment status checks,
+CLEAN and PS17408 words in all four runs. Ordinary minimal PS16384.
+No new BRK high-water or fragmentation evidence; spare source
+capacity is retained while executing. V114 pre-expansion reuse
+deferred pending side-effect-safe handling of extended parameter
+operators. Shared argv/launch storage, full pressure qualification,
+full standard, current root/tape and KCC standard acceptance open.
+No install or commit. V204 native argv runner in daimos-testkit.
+
+### V203 direct snapshot encoding
+
+Worker serialization borrows the canonical packed variable payloads,
+without temporary fixed name/value objects. Visibility, slot order,
+export kind and V140 framing unchanged. Incremental chunk positions
+avoid division per word. Fill and count in the resident 48-word RUN
+scratch; repeat only for exact wide allocation. Existing 192-word
+bound (including three reserved map words) and atomic submission
+remain unchanged.
+
+| Regular GCC minimal | V202 | V203 |
+|---|---:|---:|
+| Executor TEXT | 8460 | 8485 |
+| Total DOBJ TEXT | 13719 | 13744 |
+| Initial logical words | 14957 | 14982 |
+| Snapshot reserved stack words | 37 | 18 |
+| Worker launcher reserved stack words | 23 | 24 |
+
+BSS226 unchanged; standard-000 initial15508 vs15483. Per-word writer
+saves one instead of three accumulators. Accept25 extra initial words
+for shorter transient stack and fewer passes; elapsed time and
+full-shell high-water improvement not measured. Both host profile
+differentials PASS against frozen V202: short output capacities,
+hard bounds14..192, eight fd masks, variable visibility/lengths,
+exact allocation/refusal and oversized packet refusal. Hosted native
+record casts require zeroed fixed-string padding in the test fixture.
+Prior V156 GCC96K guest minimal profile/pipeline31/31, standard-000
+pipe-bound39/39 CLEAN. PS samples16384/17408, not peak. Full standard,
+KCC standard, pressure and current root/tape qualification remain
+open. No install or commit. Next consolidate owned argv/launch
+lifetimes.
+
+### V202 shared launch encoding
+
+Integrate the V65 native environment and counted-record/path encoders
+for GCC. Ordinary RUN and pipeline-worker RUN share fd-presence
+probing and header/map completion. EXEC retains its separate header
+and close mask. No change to 192-word limit, worker framing, scoped
+lifetime or syscall ABI. Portable C encoder retained for KCC/host.
+
+| Regular GCC minimal | V201 | V202 |
+|---|---:|---:|
+| Executor TEXT | 8733 | 8460 |
+| Additional native encoder TEXT | 0 | 108 |
+| Total DOBJ TEXT | 13884 | 13719 |
+| Initial logical words | 15126 | 14957 |
+
+BSS226 unchanged; standard-000 initial15483 vs15652. Chained parser
+window1626 unchanged; rounded resident15360, interactive16384.
+Native SIMH differential against frozen V201 C encoder PASS (seven
+scenarios, eight fd masks, RUN NEW/JOIN and EXEC, every capacity
+through the complete request, exact contents and guard words).
+Versioned hosted RUN fixture both settings PASS:4225 length pairs,
+3847 accepted; request limit, allocation refusal, fd presence,
+worker launch and EXEC. Old V14 fixture lacked the native slice mock
+and expected pre-V62 group startup. Host profile snapshots both PASS.
+Prior V156 GCC96K guest monolithic profile/pipeline31/31 and chained
+EXEC18/18 CLEAN. Initial V118 EXEC probe17/18 expected obsolete
+pipeline rejection; V202 tests the documented isolated worker
+replacement. PS16384 sample, not high water. Full current root/tape,
+standard guest and KCC standard qualification remain open. No install
+or commit. Next consolidate launch allocation/counting and argument
+ownership/lifetime, including snapshot copying.
+
+### V201 direct builtin operands
+
+Regular executor integrates V83-style direct counted operands. CD,
+EXIT, RETURN, SHIFT, UMASK, BREAK, CONTINUE and job selectors avoid
+fixed-string decoding; JOBS drops unused argv. SET/EXPORT/UNSET and
+ALIAS/UNALIAS retain a separate fixed-object helper, decoding only
+needed operands. Existing u_s6_uint and numeric bounds, resource
+limits, worker framing and stack reserve unchanged.
+
+| Regular GCC minimal | V200 | V201 |
+|---|---:|---:|
+| Executor TEXT | 8806 | 8733 |
+| Total DOBJ TEXT | 13957 | 13884 |
+| Initial logical words | 15199 | 15126 |
+
+BSS226 unchanged; standard-000 initial15652 vs15725. Actual GCC
+prologue reservations: V200 dispatcher43+builtin32=75 words; V201
+direct7, variable path7+41=48, excluding return addresses and
+additional callees. Prior V156 GCC96K guest builtin/loop fixture64/64
+CLEAN; decimal/octals, invalid selectors, direct CD and corrected
+current builtin precedence covered. Production alias extraction
+V201 SIMH/AAP2/2 PASS; host classification42 and profile snapshot
+both PASS. PS16384 sample, not high water. Standard-000 built only;
+full pressure, standard, current root/tape acceptance open. No
+install or commit. Next shared native launch builder and argument
+ownership/lifetime consolidation.
+
+### V200 packed alias pairs
+
+Regular source integrates V98 fixed-capacity packed alias pairs.
+Eight stable pointer slots, 14 payload words instead of24 per alias;
+with V199 header, eight exact extents120 vs200 words. Replacement
+remains allocation-free. Alias listing, WHENCE, expansion and worker
+encode/decode consume plain counted records. Existing u_s6_slice and
+put-s6-v1 library shared; V140 wire and resource limits unchanged.
+
+| Regular GCC minimal | V199 | V200 |
+|---|---:|---:|
+| Executor TEXT | 8779 | 8806 |
+| Total DOBJ TEXT | 13935 | 13957 |
+| Initial logical words | 15179 | 15199 |
+
+BSS226 unchanged; standard-000 initial15725 vs15705. Full alias table
+saves80 heap words, net60 including image growth before fragmentation
+and rounding. Zero aliases cost20 initial words. First link required
+the existing counted output library; successful first variant15211,
+shared slice saves12. Production V98b native GCC SIMH/AAP fixture2/2
+PASS (2016 full/85 curated length partitions, guarded extents and
+allocation refusal). Both host snapshot profiles PASS (13/30 minimal,
+30/30 standard). Prior V156 GCC96K guest minimal alias/profile/pipeline
+39/39 and standard-000 alias/here docs27/27 CLEAN. PS samples16384/17408,
+not high water. Full standard, pressure, tape/current root and KCC
+standard qualification open. Testkit native and host V200 runners.
+No install or commit. Next consolidate direct counted builtin operands
+and native launch paths.
+
+### V199 one-word heap header
+
+The regular allocator now uses the exact V97 implementation. Live
+blocks have one size word; the free link overlays the first payload
+word only after release. Minimum reusable free extent is two words.
+Public heap interface, admission limits and cache policy unchanged.
+
+| Regular GCC minimal | V198 | V199 |
+|---|---:|---:|
+| Allocator TEXT | 292 | 264 |
+| Total DOBJ TEXT | 13963 | 13935 |
+| Initial logical words | 15207 | 15179 |
+
+Standard-000 initial15705 vs15733. Existing V97 layout and boundary
+fixtures run against production source and V198 control: GCC SIMH/AAP
+8/8 PASS. 64 simultaneous one-word allocations occupy128 vs192 BRK
+words; complete reclaim. The layout model checks 640 mixed operations
+per run. AAP fixture instruction counts: layout1590587->1497545,
+boundary2576->2440. Counts include reference model and test harness.
+Boundary checks optional cache release, overlapping free-header split,
+minimum extent and mocked BRK refusal. Native prior V156 GCC96K guest
+LOCAL/SOURCE34/34 and standard-000 here docs17/17 CLEAN. PS samples
+16384/17408, not high water. History-enabled production shell, full
+pressure and current root/tape acceptance open. GCC-only minimal;
+no install or commit. V199 production runner in daimos-testkit.
+
+### V198 flat source arena
+
+Production lexer and source collector emit consecutive counted records,
+without a pointer index. Append shares one reserve helper with standard
+here-document collection. Parse consumes the same packed stream with
+bounded header reserve, in-place growth or separate output on refusal.
+No stack, node, token, wire or language limit change.
+
+| Regular GCC minimal | V197 | V198 |
+|---|---:|---:|
+| Executor TEXT | 8831 | 8779 |
+| Lexer TEXT | 443 | 421 |
+| Parser TEXT | 1161 | 1161 |
+| Total DOBJ TEXT | 14037 | 13963 |
+| Initial logical words | 15281 | 15207 |
+
+Standard-000 initial15733 vs15844. V198 owner test (both profiles):
+8-token IF/THEN/ECHO/FI collection payload14 words, in-place peak14,
+replacement peak25; prior indexed layout/fixture22/22/39. These are
+payload counts, not full-shell high water. Per-profile differential
+against independent old lexer and AST:168550 cases,33131 parsed,
+60056 relocated subtrees,365693 negative checks PASS; count/fill,
+payload and lexer error offsets checked. Native GCC96K prior V156
+kernel diagnostics LOCAL/SOURCE34/34, standard-000 here docs17/17,
+chained minimal profile/pipeline31/31 CLEAN. PS samples16384 minimal,
+17408 standard-000. Packer verified parser1623 TEXT / window1626,
+rounded resident15360, interactive16384. Prior root fixture excludes
+unrelated newer utilities. Full pressure, standard all features, tape
+and current root qualification open. No install or commit. V198 tests
+in daimos-testkit; next V97 heap and V98 alias integration.
+
+### V197 common postfix representation
+
+Regular source emits direct packed postfix and uses a single evaluator
+for source, stored functions and worker bodies. The old AST parser is
+unlinked, retained as the independent oracle; clone, lower and lift
+paths are absent from the regular executor. Function descriptors shrink
+from three to one word; V140 wire and V195 profile gates unchanged.
+The indexed lexer/source collector is not yet flattened; the parser
+reuses its dead index prefix and compacts its output before execution.
+
+| Regular GCC minimal | V195 | V197 |
+|---|---:|---:|
+| Executor TEXT | 9489 | 8831 |
+| Parser TEXT | 1488 | 1161 |
+| BSS | 234 | 226 |
+| Initial VM extent (incl. origin and stack) | 16272 | 15281 |
+
+Standard-000 initial15844. Both host profile snapshot tests PASS.
+Per-profile direct parser/AST oracle:168550 cases,33131 parsed,
+60056 relocated subtrees,365693 negative checks PASS. Focused native
+GCC96K diagnostics on prior V156 kernel: minimal LOCAL/SOURCE34/34,
+minimal profile/pipelines31/31, standard-000 here docs17/17 CLEAN.
+PS samples16384 minimal,17408 standard-000, not high water. An initial
+concatenated suite exhausted shared function-node slots; its stale
+V116 COMMAND pipeline expectation also predates V140 support. Isolated
+suites passed. Repack excluded unrelated newer tools absent in the old
+fixture; not full current root qualification. The chained bundle's
+parser1647 TEXT fits measured1650 window; packer verifies rounded
+resident15360 and interactive16384 extents. Native chained overlay
+profile/pipeline31/31 CLEAN, PS16384. Full native pressure,
+standard editor/completion and production tape/root integration open.
+Testkit V197 parser, oracle, snapshot and focused probe files. No install
+or commit. See TODO_USERSPACE.MD for remaining structural work.
+
+### V196 compiler policy
+
+Minimal DSH requires GCC; KCC builds are excluded from size-critical
+configurations. The shared profile makefile rejects KCC/minimal at
+both userspace and boot entry points. GCC minimal/standard and KCC
+standard remain admitted by this policy (not necessarily within their
+size or runtime budgets). All eight make dry-run cases passed.
+Earlier KCC minimal measurements are historical, not an open size gate.
+No shell code or resource-limit changes in V196.
+
+### V195 minimal profile and worker snapshot selection
+
+Regular source profile gates integrated, without reduced stack or
+ordinary resource limits. Minimal rejects here-document lexer and
+worker-wire forms; nested background jobs return126 in group/pipeline
+workers. Normal top-level background groups and internal pipeline
+stages remain supported. Selected builtins omit irrelevant snapshot
+sections in the existing V140 RUN format. The controlled host fixture
+encodes 13 versus30 snapshot payload words; source/function/dynamic
+commands keep full state. Standard profile keeps full snapshots.
+
+| Current regular GCC minimal | Control | V194 | V195 |
+|---|---:|---:|---:|
+| Sum DOBJ TEXT before folding | 15596 | 15002 | 15022 |
+| Initial logical words incl. stack and origin | 16845 | 16252 | 16272 |
+
+V195 native GCC96K diagnostic17/17 CLEAN on the prior V156 kernel
+fixture, PS17408 words (sample, not high water). Both host profiles
+PASS, plus existing prompt18, parameter25, builtin42. A legacy V16
+source-emitter test no longer builds against the removed emitter.
+The diagnostic repack excluded newly listed unrelated tools absent
+from the prior fixture, not a full release root build. GCC standard
+history-off19912 exceeds the gate; KCC minimal20528 links because its
+Makefile path lacks that gate. Full native/pressure/KCC/tape acceptance
+and compact production integration remain open. No install or commit.
+Testkit: daimos-dsh-profile-20261209-v195.c/.sh and probe file.
+
+V195 assembler label audit reassembled the GCC executor byte-identically.
+The 9489 TEXT words include these contiguous pre-fold spans, not
+independently removable code sizes:
+
+| Executor group | Words |
+|---|---:|
+| FD helpers | 109 |
+| Function lookup/storage/AST clone | 339 |
+| Flow, LOCAL, function frame | 338 |
+| TRAP | 250 |
+| Common assignment/GETOPTS support | 540 |
+| Builtin dispatch and SOURCE | 1028 |
+| Native RUN/EXEC/path/TTY launch | 1087 |
+| Packed argv, alias and glob | 798 |
+| Redirection | 267 |
+| Command substitution and helper launch | 161 |
+| Expansion and simple dispatch | 487 |
+| Jobs and pipelines | 1183 |
+| Control flow evaluator | 350 |
+| Script arena and parse lifecycle | 512 |
+| Snapshot, postfix validation, AST conversion and group workers | 2040 |
+
+AST nodes are nine native words plus separate operand indices/records.
+The length-coded postfix IR requires one header per node and inlines
+counted operands. Direct parser/executor integration eliminates the
+regular lower/lift, clone and dead index paths rather than adding
+another evaluator. V97 one-word heap headers, V98 packed alias pairs,
+V83 direct operands and V114 expansion reuse are independently measured
+private candidates, not cumulative current savings. V114's repeated
+argument pressure peaked12288 rounded, whereas distinct wide arguments
+peaked13312; initial size alone does not establish the 12 KW gate.
+The active consolidation work and acceptance order remain in
+DAIMOS TODO_USERSPACE.MD.
+
 ## Qualified measurements
 
 Matched private GCC v260, V54:
@@ -366,12 +933,12 @@ No installation or commit was performed in V46/V47/V49/V50/V51/V52/V53/V54. The 
 above describe matched test fixtures, not a release or worst-case
 physical-memory certification.
 
-See DSH-AST-OPERANDS-20261207-V54.MD,
-DSH-RECORD-EXPANSION-20261207-V53.MD,
+See archived historical report (V54),
+archived historical report (V53),
 DSH-PACKED-APPEND-20261207-V52.MD,
-DSH-PARSER-WINDOW-20261207-V51.MD,
-DSH-JOB-TTY-PATHS-20261207-V50.MD,
-DSH-COUNTED-WORKER-RUN-20261207-V49.MD,
+archived historical report (V51),
+archived historical report (V50),
+archived historical report (V49),
 DSH-FUNCTION-STORE-20261207-V46.MD,
 DSH-LITERAL-AUDIT-20261207-V47.MD,
 DSH-DIRECT-COMPLETION-20261207-V44.MD and

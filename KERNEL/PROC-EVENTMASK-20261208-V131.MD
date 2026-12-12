@@ -1,3 +1,15 @@
+## V20261210.20 - Shared event admission and reporting
+
+PID and group delivery share target/UID admission, retaining distinct
+session/domain checks and deferred self order. A zero stable u-area
+refuses. Event failure returns, WAIT STOP/CONT status encoding and
+GETTEARDOWN retry-delay formatting share smaller leaves; report and
+teardown ownership remain unchanged. Native admission/WAIT passes
+on PDP-6 and KA10. Fixed KCORE 10006/10022, 16 words saved, no MRES or
+KINIT change. Minimal 32K guest passes. Historical group/fatal-event
+fixtures remain blocked by stale dependencies; live group pressure
+and timing/watermark not requalified.
+
 # Native process event dispositions V130/V131
 
 ## ABI
@@ -54,7 +66,7 @@ explicit V129 compact shell fixture, unchanged image-size limit.
 Seven historical extracted leaf scripts have stale dependency/constant
 links (not behavior results). Full swap, physical provider-contention and
 low-memory acceptance still open. No deployment. See PROJECT-STATE.MD
-for exact evidence directories and DSHTODO.MD for shell integration.
+for exact evidence directories and TODO_USERSPACE.MD for shell integration.
 
 ## V167: opt-in structured process lifetime (2026-12-08)
 

@@ -161,4 +161,4 @@ and probes/daimos-dsh-postfix-wire-20261207-v62.txt.
 
 The postfix candidate is smaller than the relative-link candidate,
 but does not by itself establish the 10 KW target or production
-acceptance. V54 remains accepted. Active work in DAIMOS DSHTODO.MD.
+acceptance. V54 remains accepted. Active work in DAIMOS TODO_USERSPACE.MD.

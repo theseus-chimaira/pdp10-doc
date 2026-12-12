@@ -60,6 +60,6 @@ DTFS media on reinsertion/cold boot. P1-C combined process swap
 plus persistent MEMFS/LOGSTORE fault scenarios remain OPEN.
 VERSION 0.5; strict 32K/optimization HOLD.
 
-Source details: `DAIMOS/design/kcore-p0a-failstop-acceptance-v1548.md`.
+Source details: `archived historical report (V1548)`.
 Physical evidence SHA-256 and reproducer:
-`daimos-testkit/tests/validation/daimos-shared-drm-root-first-v1548.md`.
+`archived historical report (V1548)`.

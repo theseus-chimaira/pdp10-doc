@@ -1,3 +1,69 @@
+## V20261210.25 - Direct packed TTY fields
+
+Native LDB/DPB update the existing TTY state, foreground group,
+mode and pending-byte fields without rewriting neighboring fields.
+The checked MM reset still precedes mode publication. Native TTY
+policy on PDP-6 and KA10 tests all 256 pending byte values, occupied
+and empty refusal, and mode update/refusal with exact neighbor-bit
+preservation. Real MM refusal regressions and minimal 32K cooked TTY
+guest pass. Across V25 fixed KCORE -37, MRES/KINIT unchanged; 52 words
+beyond the unchanged boot stack reservation. Full live multi-TTY
+pressure, timing and watermark remain open.
+
+## V20261210.19 - TTY data-plane ownership
+
+The installed TTY MRES owns the full character syscall admission and
+read/write policy. Exports 13/14 replace the former editor-only gates
+with the full read/write entry points, defaulting to error until bound.
+Raw CTY bootstrap bindings are unchanged. Session lifecycle, event
+ownership, MM line release, pending-byte records and route administration
+remain in fixed KCORE. Read/input/output reuse the PROCCTL controlling
+session check; NO_TTY alone retains historical CTY fallback, DETACHED
+and mismatched ownership refuse. Foreground read retry and INT/TSTP
+forwarding still use fixed process event delivery. ATTACH checks exact
+MM release before publishing and reloads current identity and route
+across that non-sleeping call rather than retaining redundant registers.
+
+Fixed PDP-6 10022 and KA10 GCC/KCC 10038 (131 decimal words saved).
+TTY MRES +90, configured combined resident sizes -41. Real minimal
+32K D6FS cooked TTY/MonitorFS guest passes with 49 words beyond the
+unchanged boot stack reserve. Native policy regression passes on both
+CPUs; MM refusal, ATTACH/DETACH, NEWSESSION and PREVM tests pass.
+Physical multi-TTY/HUP tests v1147/v1148 remain blocked by old test
+injection anchors. Timing and stack watermark not requalified.
+
+## V20261210.7: complete canonical editor ownership
+
+Supersedes the narrower V20261210.6 extraction. TTY MRES owns cooked
+line allocation, packed character editing/extraction, echo, and drain.
+MINIT binds the two fixed tail gateways to exports 13 (drain) and 14
+(canonical input). Checked MM release, published line bases, terminal
+session ownership, signal delivery and job control remain in KCORE.
+There is no new fixed state or gateway stack frame. The actual 32K and
+64K cooked character/record guests and checked MM refusal tests pass.
+The 32K image has three words beyond the unchanged stack reserve;
+new stack-watermark qualification remains open. Isolated candidate.
+
+## V20261210.6: cooked drain ownership
+
+The TTY MRES owns the canonical character drain and packed SIXBIT byte
+extraction. Existing KCORE callers use the `proc_tty_line_take` tail
+jump, bound by MINIT to export 13 (`tty_line_take_v20261210_6`). The
+absent-module gateway retains the retry result -3. TTY line bases,
+allocation, checked physical release, editing, session teardown and
+signal/job-control policy remain fixed. There is no new stack frame or
+persistent TTY state. The independent MonitorFS formatting helper
+`kfmt_u18_sixbit` now links directly into its sole consumer package.
+
+The candidate saves 94 fixed words on both CPUs. TTY and MonitorFS
+resident package costs increase by 74 and 24 words respectively.
+Native 32K PDP-6 DSK boot through INIT and cooked character/record
+input pass, with existing line-release refusal and ownership tests.
+The instrumented boot retains the 0400-word stack and measures 0337
+words of use. Testkit target `test-daimos-tty-drain-v20261210_6` exercises
+cooked drain, EOF, S6REC retry and RAW rejection on real minimal D6FS
+media. These are isolated candidate results, not release acceptance.
+
 ## v1093: typed physical-MM errors for canonical TTY release
 
 The checked canonical-line release now returns the actual `mm_free`

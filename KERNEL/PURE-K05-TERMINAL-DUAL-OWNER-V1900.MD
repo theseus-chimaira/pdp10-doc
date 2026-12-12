@@ -149,7 +149,7 @@ and eventual pin release. That remains a separate K05 gate.
 Executable versioned testkit:
 `tests/validation/pure-k05-terminal-dual-owner-v1900/`.
 DAIMOS design:
-`design/kcore-k05-terminal-dual-owner-v1900.md`.
+`archived historical report (V1900)`.
 The accepted 48K original physical evidence is in the versioned
 `$TMPDIR/daimos-k05-terminal-physical-v1900-real-v3/` run.
 

@@ -4,7 +4,7 @@
 v1488 source audit, not a claim that no subsequent work occurred.
 For the current feature checklist and the scoped physical coalesced
 TERM acceptance through v1503, consult
-`STATUS/KCORE-FEATURE-STATE-V1503.MD`.
+`archived historical report (V1503)`.
 Original v1488 source findings, size measurements and prior accepted
 profiles remain valid only in their stated scope. In particular, the
 v1492 mount-capacity ABI/consumer changes are still uncommitted, and
@@ -20,7 +20,7 @@ DAIMOS VERSION remains 0.5; release 0.9 is NOT claimed.
 ## v1489 KCORE-only source sweep correction (2026-11-11)
 
 The detailed KCORE-only audit is in DAIMOS
-`design/kcore-feature-source-sweep-v1489.md`. It separates installed
+`archived historical report (V1489)`. It separates installed
 KCORE capabilities from staged PURE/codec objects, and excludes MRES
 module development, online D6FS packing, unified TSFS, general
 userland work and size optimization from the **KCORE feature** checklist.

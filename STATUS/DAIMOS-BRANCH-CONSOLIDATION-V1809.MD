@@ -66,5 +66,5 @@ unclean-reboot limitation predates this integration.
 Primary implementation record:
 DAIMOS `design/daimos-branch-consolidation-v1809.md`.
 Historical validation:
-`design/daimos-branch-integration-validation-v1807.md` and
-`design/kcore-k05-restore-reply-v1808.md`.
+`archived historical report (V1807)` and
+`archived historical report (V1808)`.

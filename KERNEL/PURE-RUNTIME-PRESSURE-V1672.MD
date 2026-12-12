@@ -122,4 +122,4 @@ separate tasks. Production PURE remains opt-in.
 Executable source-backed evidence resides in daimos-testkit:
 `tests/validation/pure-runtime-pressure-v1672/`.
 DAIMOS design source of truth:
-`design/kcore-runtime-process-pressure-v1672.md`.
+`archived historical report (V1672)`.

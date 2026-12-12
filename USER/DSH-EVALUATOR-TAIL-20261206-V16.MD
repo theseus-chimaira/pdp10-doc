@@ -1,7 +1,7 @@
 # DSH: evaluator tail transitions and lexical quote preservation (v16)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 ## Implementation
 

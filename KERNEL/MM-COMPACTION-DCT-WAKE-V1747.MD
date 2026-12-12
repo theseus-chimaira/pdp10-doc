@@ -55,7 +55,7 @@ two `mm_compact` breakpoints (octal `002030`) and two actual
 verification, the `CQ` completion marker and HALT. Exact compiler,
 source, guest transcript and SHA256 provenance are in
 `daimos-testkit/tests/validation/
-daimos-mm-compaction-pi6-physical-accept-v1747.md`.
+archived historical report (V1747)`.
 
 A separate legacy GCC v561 fixture halted at PC zero after device
 initialization and before reaching compaction; that run was not

@@ -1,7 +1,7 @@
 # DSH: borrowed positional argument views (v10)
 
 This dated report records its own revision and test scope, not the current
-DSH status. Current state: DSH.MD. Open implementation work: DAIMOS DSHTODO.MD.
+DSH status. Current state: DSH.MD. Open implementation work: DAIMOS TODO_USERSPACE.MD.
 
 The subsequent token and AST allocation changes are documented in
 DSH-COMPACT-AST-20261206-V11.MD. The v10 measurements below are
