@@ -292,7 +292,7 @@ bracket expressions to preserve side effects. Positional/special
 parameters do not acquire the new operators. Full native pressure and
 stack-depth acceptance are separate from the focused semantic tests.
 
-Current DAIMOS implements the bounded startup contract as RUN V2 and EXEC V1/V2.
+Current DAIMOS implements the bounded startup contract as RUN V2 and EXEC V2 only.
 Both caller-side launch descriptions are self-contained and bounded, use
 counted SIXBIT argument/environment records, and contain no graph of raw user
 pointers.  RUN retains its process-group and descriptor-map fields.  RUN and
@@ -305,7 +305,7 @@ image receives:
 
 Each argv/environment string is a counted SIXBIT record in child memory.
 Environment records use `NAME=VALUE`.  RUN V2 places the counted executable path first, followed by argv records,
-environment records, and descriptor mappings.  EXEC V1/V2 places the counted path
+environment records, and descriptor mappings.  EXEC places the counted path
 first, followed by argv and environment records.  INIT passes the configured
 TTY id to LOGIN as argv[1]; the old private AC1=TTY convention is gone.
 
@@ -331,7 +331,7 @@ The existing startup area and on-disk executable format are unchanged.
 
 EXEC V2 (V117) retains the three-word header and record layout. The LH of
 argc is a close-on-success bit mask for FDs 0..15; the top two LH bits must
-be zero. V1 still requires zero LH and inherits its descriptors unchanged.
+be zero. The former V1 layout is rejected; a zero mask inherits descriptors unchanged.
 The kernel closes selected live entries after image commit; an absent FD
 is harmless. Postcommit provider refusal enters the existing fatal-close
 path, never resumes the destroyed image. No persistent kernel field is
