@@ -52,8 +52,22 @@ See https://github.com/openbsd/ports/blob/master/lang/node/Makefile.
 Record this platform as not applicable, not as a failed build.
 No alternate runtime or Node.js port is required. This exception is
 specific to PDP10-JS and does not change the four-host scope of other
-repositories. The remaining three-host qualification is not implied by
-this scope decision.
+repositories. The remaining host qualification is recorded below.
+
+### Current host qualification (2026-12-15)
+
+Source: b578caa311c071b1eb304336891170b7fd2ac9f5.
+Basilisk reports Devuan GNU/Linux 7 (Debian-based), x86-64,
+Node.js v26.13.1. A private installation from the exact committed
+source passed syntax checks, source comparisons, the existing CTY and
+RP03 host regression, 92163 independent XCT shift cases and the
+canonical P10RUN HALT/word-readback smoke. No warnings or deprecation
+messages occurred. No system-prefix installation or original-media
+TOPS-10 boot was performed on Basilisk.
+Evidence: HOME/tmp/pdp10-js-host-qualification.CIPpLiE9/basilisk.log.
+Alpine remains qualified as described below. The current Termux replay
+is blocked by SSH connectivity/host-key verification; the historical
+Termux result does not qualify the current source.
 
 ## Reference media
 
