@@ -1,4 +1,4 @@
-# KCC: consolidated native implementation reference V15
+# KCC: consolidated native implementation reference
 
 DAIMOS-C-LANGUAGE.MD, DAIMOS-CALL-ABI.MD and DAIMOS-DATA-ABI.MD own the
 language/ABI contracts. KCC-NATIVE-SOURCE.MD owns source packaging.

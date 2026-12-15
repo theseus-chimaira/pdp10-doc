@@ -3481,5 +3481,5 @@ compaction, VM and pressure regressions and both KCC KCORE PURE modes
 pass. At v1710 a physical F07 rerun was still needed to determine
 whether this was the sole source of the observed RUN failure.
 K01 was subsequently CLOSED under its bounded v1718 acceptance
-contract; see `KERNEL/KCORE-K01-K04-CLOSURE-V1803.MD`. Do not reopen
+contract; see `KERNEL/KCORE-K01-K04-CLOSURE.MD`. Do not reopen
 that milestone based solely on this earlier diagnostic.

@@ -75,4 +75,4 @@ packing logs, production/v54 wrapper logs), dsh-job-controls-v92.4F8qU1
 (regular GCC), .L3WkOR (regular KCC), .6h8RhI (V54 GCC), .wZLM9O
 (V54 KCC). Original V90 packs edcore-dsh-live-v4-gcc-off.aacDWu,
 kcc-off.WkJe10,gcc-off.pkE9Ym,kcc-off.nzL8o8. Kernel/build provenance
-DCS-DCT-PRIORITY-20261208-V91.MD. Accepted language unchanged.
+DCS-DCT-PRIORITY.MD. Accepted language unchanged.

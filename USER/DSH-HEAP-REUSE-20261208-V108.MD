@@ -2,7 +2,7 @@
 
 Private V102-derived minimal candidates, no new handwritten assembly,
 unchanged language limits, stack reserve, pinned overlays and kernel ABI.
-Use corrected V107 PROCINFO; see KERNEL/PROCINFO-STARTUP-BRK-20261208-V107.MD.
+Use corrected V107 PROCINFO; see KERNEL/PROCINFO-STARTUP-BRK.MD.
 
 V105 read-only SIMH observer resolves the actual free-list BSS address
 from exact folded code and validates stable allocator return boundaries.

@@ -1,4 +1,4 @@
-# KCORE: consolidated acceptance reference V15
+# KCORE: consolidated acceptance reference
 
 Current open work is maintained in DAIMOS TODO.MD and kcore-todo.md.
 KCORE.MD describes the accepted kernel boundary; subject documents in

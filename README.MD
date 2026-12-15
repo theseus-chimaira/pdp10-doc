@@ -46,11 +46,11 @@ deferred size objective. No physical hardware test requirement.
 
 Current open documentation maintenance is in [TODO.MD](TODO.MD).
 
-## Consolidated subsystem references (V15)
+## Consolidated subsystem references
 
-- [KCORE acceptance](STATUS/KCORE-ACCEPTANCE-V15.MD)
-- [DSH implementation results](USER/DSH-IMPLEMENTATION-RESULTS-V15.MD)
-- [KCC implementation results](TOOLCHAIN/KCC-IMPLEMENTATION-RESULTS-V15.MD)
+- [KCORE acceptance](STATUS/KCORE-ACCEPTANCE.MD)
+- [DSH implementation results](USER/DSH-IMPLEMENTATION-RESULTS.MD)
+- [KCC implementation results](TOOLCHAIN/KCC-IMPLEMENTATION-RESULTS.MD)
 - [DAS implementation results](TOOLS/DAS-IMPLEMENTATION.MD)
 
 Original removed historical reports are preserved in the local Git

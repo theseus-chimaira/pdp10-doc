@@ -1,4 +1,4 @@
-# DSH: consolidated implementation and measurement reference V15
+# DSH: consolidated implementation and measurement reference
 
 DSH.MD and DSH_DESIGN.MD describe the shell contract.
 DAIMOS TODO_USERSPACE.MD owns the remaining optimization and acceptance.

@@ -39,7 +39,7 @@ capacity and transmit timing. The old driver recorded 1154 stalls
 and truncated HELP DAS despite passing substring probes. Matched
 private KCC/GCC guest runs reproduce all 1858 expected characters
 with zero stalls/drops. Native disconnected/invalid/timeout and
-PI-state tests pass. See KERNEL/DCS-TX-READY-20261207-V40.MD.
+PI-state tests pass. See KERNEL/DCS-TX-READY.MD.
 This is a simulator contract, not physical Type 630 qualification.
 The private model has not been installed.
 

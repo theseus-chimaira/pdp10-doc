@@ -22,7 +22,7 @@ and both RM10-backed swap workloads, representative
 critical RM10 loss, active DCS/PI2 hardware overlap and
 actual swapped-reader wake, native process/preemption/
 protection/fault cleanup and matched PDP6 regressions
-PASS. See KERNEL/KA10-V1974.MD. Full KA10 architecture
+PASS. See KERNEL/KA10.MD. Full KA10 architecture
 and hardware qualification remain separate. RAW PURE OFF; mutable-memory compression retired.
 
 ## Scope of current documentation work
@@ -32,8 +32,8 @@ implementation checklists are superseded by their documented closures.
 Remaining alternate-root/profile tests, storage and clock follow-ups,
 full KA10, TSFS and RAM work are owned by DAIMOS
 TODO.MD, kcore-todo.md and TODO_USERSPACE.MD, not duplicate dated tasks here.
-Refer to KERNEL/KCORE-K01-K04-CLOSURE-V1803.MD,
-KERNEL/KA10-V1974.MD, DAIMOS KCORE.MD and PROJECT-STATE.MD for evidence.
+Refer to KERNEL/KCORE-K01-K04-CLOSURE.MD,
+KERNEL/KA10.MD, DAIMOS KCORE.MD and PROJECT-STATE.MD for evidence.
 
 ## Documentation ownership
 

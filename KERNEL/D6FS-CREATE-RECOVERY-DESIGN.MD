@@ -1,7 +1,11 @@
-# D6FS V2 create and publication recovery design — 2026-10-12 v1
+# D6FS V2 create and publication recovery: historical design (2026-10-12)
 
-Status: **design and audit only; no format or kernel implementation yet**.
-Phase-one crash-atomic HISTFILE remains blocked on a recoverable commit mechanism.
+Status at the time of this experiment: **design and audit only**.
+This note records an unimplemented candidate, not an approved format or
+current recovery protocol. The implemented conservative DIRTY/FSCK
+contract is described in [D6FS.MD](D6FS.MD); open implementation work
+is tracked in DAIMOS/TODO.MD and TODO_USERSPACE.MD. General crash-atomic
+file creation and HISTFILE writes are not established by this experiment.
 
 ## Existing sequence and proven problem
 

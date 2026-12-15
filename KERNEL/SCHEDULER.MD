@@ -120,7 +120,7 @@ separate qualifications. Isolated candidate, not release acceptance.
 
 ## V130/V131: native caught events without process growth
 
-See [PROC-EVENTMASK-20261208-V131.MD](PROC-EVENTMASK-20261208-V131.MD)
+See [PROC-EVENTMASK.MD](PROC-EVENTMASK.MD)
 for the owner-only event-mask ABI, interruptible waits, mandatory teardown
 and focused GCC/KCC qualification. No process descriptor or u-area growth.
 

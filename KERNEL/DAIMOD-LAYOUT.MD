@@ -34,7 +34,7 @@ On KA10 v1968 moves the APR shadow to 000147 and allocates an even
 DF10 command/completion pair at 000150/000151, with link-time checks.
 v1969 adds a second pair at 000152/000153. Remaining KCORE starts at
 000154. Net fixed cost is four words versus v1967; PDP-6 is unchanged.
-See KA10-V1974.MD and the current low-core source/link checks.
+See KA10.MD and the current low-core source/link checks.
 KINIT INSTALLS PERMANENT MRES PACKAGES IMMEDIATELY
 ABOVE THE FIXED KCORE AREA so KCORE+MRES forms a packed low-memory resident
 block.  MINIT code and other KINIT-only material are transient and are
