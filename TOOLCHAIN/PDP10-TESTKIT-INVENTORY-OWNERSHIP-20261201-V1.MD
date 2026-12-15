@@ -78,7 +78,7 @@ current KCC comparison and existing absolute measurement gates are
 unchanged and not newly qualified. Total retirement ledger: 318
 byte-recoverable scripts. Fixture integrity PASS 1660 scripts.
 Script ownership remains open (102 scripts). The current boundary
-audit reports 10 unregistered native KCC files, down from 55 on
+audit reports 5 unregistered native KCC files, down from 55 on
 2026-12-15. Five additional checkpoint-pinned GCC campaign scripts
 were retired (323 in the ledger), as were four checkpoint-only KCC
 resume scripts and eight older native DLINK replay variants. Retain
@@ -92,6 +92,13 @@ assembly comparisons and five phase-image comparisons; the DSH command
 limits check passes. Fresh 256K guest build and four probes passed;
 the positive transition was interrupted before completion. The transition
 check is not a two-generation compiler qualification.
+The fresh two-generation runner is now canonical, preserving its
+five phase-image comparisons, 60 assembly comparisons and formatter
+reserve. The two KGEN checkpoint replay modes and media helpers
+share one implementation; assignment recovery uses one canonical
+helper with six updated consumers. Host comparison checks passed;
+no new guest execution or compiler qualification was performed.
+The five outstanding diagnostic/replay paths remain unchanged.
 The reviewed manual-root contract remains out of sync (1014 registered,
 52 reviewed); aggregate manual selection is not qualified. Canonical destination paths, the transferred DAS RUN ABI
 spelling changes and four registered native DLINK inputs are resolved.
