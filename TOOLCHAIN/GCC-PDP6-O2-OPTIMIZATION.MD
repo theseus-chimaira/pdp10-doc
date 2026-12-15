@@ -649,3 +649,47 @@ Evidence: `$HOME/tmp/gcc-clean-integration.qzgGikC9`.
 This is the qualified development compiler, not the complete
 production release or archive migration. Independent KCC performance
 comparison and broader physical observation remain open.
+
+## Native development compiler installations (2026-12-15)
+
+The compiler source at da6f7709d391cbd42c5059498c449676b210ad7b
+was built with committed KCC 07a922c, DAS a2658ee and daimos-tools
+9796d28. GCC 9efa10c3 adds explicit GNU make selection (gmake by
+default on OpenBSD); the tested patch does not change target compiler
+code. The explicit MAKE=gmake build/install path passes on Devuan.
+
+| Host | Production prefix | Installed cc1 SHA256 |
+| --- | --- | --- |
+| Alpine x86-64 | HOME/cross | abf681534b0efca9ed576f1cc4ff7bace1a7010069a170a55ec92e36ee4da7c1 |
+| Devuan x86-64 | /usr/local | 9b99ba60973701eb88b17172b4ec4d52a19099db15054d86d17366769cf7dd17 |
+| Termux AArch64 | HOME/cross | 209fda91331c10a97a479f8e3605c8aa09e3b6338faeffa6d5ab0fd569315455 |
+
+All three native builds and staged/installed checks pass. The 81
+target files (49 DOBJ, 16 DXR and 16 maps) from the existing frame
+address and memory fixtures match the previous qualified compiler
+exactly across base/PDP-6, both integer ABIs and O0/O1/O2/Os. The
+installed tree comparison covers 138 files/links on each x86-64
+host and 126 on Termux. The actual previous Alpine runtime set
+(73 files, including all four libgcc archives) is retained byte for
+byte on all three hosts; no new runtime archive is promoted.
+GCC driver, host compiler, headers and the required DAS/DLINK/DARC
+tools are installed; KCC and the excluded emulator installations
+are not replaced. Existing common archives in other KCC views
+are not requalified by this installation.
+
+On the relocated Alpine production candidate the existing frame
+address reload test passes 8/8 on AAP/SIMH. A separate staged
+new-runtime replay passes 32 ABI links and 64 guest runs, but does
+not constitute a complete runtime migration gate. Build logs contain
+existing machine-description/legacy documentation warnings; the
+GCC host build suppresses host-C warnings and is not warning-free
+qualified. Earlier files were backed up before publication.
+
+OpenBSD 8.0 octeon is not yet installed or qualified. The native
+private prerequisite build is slow on the two-CPU, 512 MiB host
+with other concurrent builds. No OpenBSD production files changed.
+The ongoing uncommitted common-libc optimization is excluded.
+
+Evidence: HOME/tmp/gcc-four-host-install.rcjfBscf (coordinator),
+with host-specific paths and publication logs. This is a scoped
+development compiler installation, not complete system acceptance.
