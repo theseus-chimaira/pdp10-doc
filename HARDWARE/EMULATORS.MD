@@ -217,6 +217,10 @@ The full backend suite is still blocked by the missing canonical GCC
 freestanding archive. Configured KS10 socket shutdown was a known
 preexisting failure and was not requalified here. Full guest-OS and
 CPU/device acceptance, including remaining big-endian VAX/PDP-11
-memory paths, is not claimed. No live prefix installation. The
-consolidation above is historical; this section is the current host
-build acceptance. Evidence HOME/tmp/ts10-port.V8hNjdry.
+memory paths, is not claimed. The qualified ts10 and dump10 were
+installed on all four hosts on 2026-12-15: HOME/cross on Charybdis,
+Kerberos and Termux, /usr/local on Basilisk (its configured
+PDP10_PREFIX). Installed files match the qualified build artifacts,
+and bare quit checks passed. The consolidation above is historical;
+this section records host build and installation acceptance.
+Evidence HOME/tmp/ts10-port.V8hNjdry.
