@@ -185,3 +185,38 @@ No socket runtime fix or claim of full KS10/KL10/PDP11/VAX OS
 qualification is made here. No live prefix installation. Evidence:
 HOME/tmp/ts10-consolidation.cyZrxGFF.
 
+## TS10 host portability
+
+Current source: TS10 Git `899467fba2a7652516fb8c567f17302383e460bb`.
+Clean GNU C99 builds of ts10 and dump10 with -O3 -Wall -Wextra
+-Werror pass without compiler or linker diagnostics on Alpine
+x86-64 (GCC 15.2), Debian x86-64 (GCC 16.2), OpenBSD octeon MIPS64
+(GCC 15.2), and Android/Termux AArch64 (Clang 21.1.8).
+The same 213 input files were checked on all four hosts before the
+final installation-document update. No warning class was disabled.
+OpenBSD uses egcc, GNU make, gmv and DWARF 2 for its native linker.
+Termux uses its gcc/Clang driver. See TS10 Install for build commands.
+
+Portability and correctness fixes include typed instruction and
+device callbacks, defined arithmetic and error returns, bounded
+diagnostic strings, socket and descriptor ownership, explicit
+little-endian SIMH tape record markers and independent odd-byte
+padding. OpenBSD Ethernet TAP compiles; actual TAP I/O is untested.
+This does not establish full big-endian execution of every CPU model.
+
+Private install and bare quit pass on all four hosts; odd/even record
+and tape-mark dump output is byte-identical across hosts. Byte-swap
+include-order and debug stream shutdown tests pass on Alpine.
+The rebuilt KS10 batch adapter emits no build diagnostics. Ten runs
+of existing assembly-only backend regressions pass (SIMH/TS10 smoke
+and exact DXR comparison, CTY mailbox, wrong-word, step-limit,
+low-core, both carry-flag and both ADJBP checks). Earlier direct VAX
+EDIV register/condition-code/trap checks passed 13 cases on Alpine.
+
+The full backend suite is still blocked by the missing canonical GCC
+freestanding archive. Configured KS10 socket shutdown was a known
+preexisting failure and was not requalified here. Full guest-OS and
+CPU/device acceptance, including remaining big-endian VAX/PDP-11
+memory paths, is not claimed. No live prefix installation. The
+consolidation above is historical; this section is the current host
+build acceptance. Evidence HOME/tmp/ts10-port.V8hNjdry.
