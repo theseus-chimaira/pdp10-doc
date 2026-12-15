@@ -21,16 +21,11 @@ tie-break in GCC-PDP6-PHASE-H-ADDRESSING.MD.
 
 ## RAM-first policy clarification (2026-12-15)
 
-The operator approved a bounded timing concession when actual RAM
-consumption decreases. The current phase-H policy allows up to one
-percent more model ticks per matched profile only when resident size
-or peak stack strictly decreases and neither increases. Preserve the
-fixed pre-exception timing reference to prevent cumulative concessions.
-Correctness, semantic, ABI and physical transaction requirements are
-unchanged. Equal RAM still requires non-increasing timing. This
-supersedes the earlier unconditional timing gate; historical results
-below retain their original acceptance criteria. See
-GCC-PDP6-PHASE-H-ADDRESSING.MD, RAM-first timing acceptance.
+The operator withdrew the O2 timing concession. No positive per-profile
+O2 timing delta is admissible, even with reduced resident size or stack.
+The bounded RAM-first exception applies exclusively to Os. All existing
+correctness, RAM, ABI and physical transaction gates remain strict.
+See GCC-PDP6-PHASE-H-ADDRESSING.MD, RAM-first timing acceptance.
 
 
 ## Results
@@ -509,43 +504,148 @@ Private qualification only; no installation, commit, push or wider
 production acceptance. The existing observer is not exhaustive.
 
 
-## Local inner-loop initializer carriers
+## Rejected local inner-loop initializer carriers
 
-Keep constants already moved to an inner initialization loop preheader
-local instead of hoisting them through a calling enclosing loop. Reuse
-the existing loop movable machinery and retain its invariance checks.
-Require private independent full-word constant definitions and uses
-restricted to physical word stores or constant-slice deposits in a
-single inner loop. No memory operation changes. This profitability
-restriction reduces saved ACs at the expense of reloading constants
-once per outer iteration.
+The experiment kept inner-loop initializer constants local rather than
+hoisting them across calls. Four O2 Indirect Root profiles reduced
+resident size from 747 to 744 words and peak stack from 15 to 13 words,
+but increased time by 118576 model ticks each (0.534 percent nofold,
+0.535 percent legacy). Both H1024 modes and additional checks passed.
+The operator rejected the timing tradeoff for O2. Do not adopt this
+candidate or treat its historical qualification as promotion authority.
+Retain measurements for future investigation only:
+`$HOME/tmp/gcc-local-initializer-carriers.f90WeKNO`.
+The prior qualified compiler is restored. No installation or commit.
 
-Four Indirect Root O2 profiles each change from 747 to 744 resident
-words and from 15 to 13 peak-stack words. Additional time is 118576
-model ticks per profile: 22209689 to 22328265 (nofold), 22167389 to
-22285965 (legacy), respectively about 0.534 and 0.535 percent.
-Aggregate delta per mode: -12 resident words, +474304 ticks, -8
-peak-stack words. Accept these four measured tradeoffs under the
-operator-approved RAM-first timing policy, not under the historical
-unconditional timing gate. The existing qualification recorder checks
-and records predecessor, installed baseline and fixed anchor costs
-separately, with zero rejected losses. Its boundary checks cover the
-1 percent limit, equal RAM and either RAM metric increasing.
+
+## Local initializer carriers with dead deposit extension elimination
+
+Combine the previously rejected local inner initializer motion policy
+with an independently useful physical narrow-deposit simplification.
+A physical ZERO_EXTRACT store to SImode memory consumes only its low
+field-width source bits. At O2 after allocation, require the adjacent
+private QImode register copy and zero extension to a hard SImode
+register, a constant field width no greater than BITS_PER_UNIT, and
+an exact dead source note on the deposit. Exclude address overlap
+with the eliminated register, frame-related instructions and notes
+on the removed definitions. Substitute the original word register
+using existing RTL recognizer validation, clear obsolete links and
+remove the dead copy and extension. No physical memory operation is
+removed or reordered. Keep the existing basic-block boundary helper.
+The local initializer rule remains the earlier bounded profitability
+restriction, using the existing loop motion and invariant machinery.
+
+Against the restored pre-exception baseline, all four Indirect Root
+O2 profiles now save five resident words (747 to 742), two peak-stack
+words (15 to 13) and 49809 ticks each. Nofold 22209689 to 22159880;
+legacy 22167389 to 22117580. The prior 118576-tick increase is more
+than offset by eliminating the redundant deposit copy and extension.
+Nested Root, Union Root and Word Stride each improve four profiles,
+with two fewer resident words per profile and respective tick savings
+of 171155, 336460 and 167800 per profile. Total sixteen changed O2
+profiles: -44 resident words, -2900896 ticks, -8 summed peak-stack
+words per mode. Strict O2 per-profile timing and RAM gates pass against
+predecessor, installed baseline and fixed policy anchor. No exceptions.
 
 Both H1024 modes pass (nofold EXACT516/REUSED508; legacy
-EXACT516/REUSED504/PASS4), G462 exact462 to predecessor, canonical
-DAS4, existing observer32 (512 intervals, 1584 requests), directed72,
+EXACT516/REUSED492/PASS16), G462 exact462 to predecessor, canonical
+DAS16, existing observer32 (512 intervals, 1584 requests), directed72,
 field-offset eight expected negatives and eight corrected passes,
 sibling36 identical. Observer not exhaustive. O0/O1/Os unchanged.
-Installed comparison: 337 changed profiles, 3345/3349 resident words,
-9788397475/9786911348 ticks and 161 summed peak-stack words saved.
-Four relative Os size ranks reopen by three words each, because O2
-improves. Do not reject or inflate the O2 gain. Os stack and O2 timing
-ranks stay closed; admissible equal-size Os timing stays closed.
-Indirect Root peak Os/O2 is 12/13, with O2 smaller by three words;
-two equal-size stack-priority conflicts remain (19360882 ticks).
-Evidence: `$HOME/tmp/gcc-local-initializer-carriers.f90WeKNO`.
-Manifest SHA256 `2ccc217c0768c3efee6b4022e89323caad84c1161b25ea0f1441be61f54e1acd`.
-Candidate cc1 SHA256 `43614ab97f0024db0f67d0be5c1a7277f3df8ed6ed4d7b0245d954dedb735e42`.
+Installed comparison: 341 changed profiles, 3377/3381 resident words,
+9791772675/9790286548 ticks and 161 summed peak-stack words saved.
+Sixteen relative Os size deficits (32 aggregate words) arise from
+real O2 gains; do not reject or inflate the O2 code to close them.
+Os stack, O2 timing and admissible equal-size Os timing remain closed.
+Indirect Root peak Os/O2 is 12/13; base Fixed Parameter remains 41/43.
+Two equal-size stack-priority conflicts remain, totaling 19360882
+model ticks per mode. Eight aggregate words remain of the original
+six-profile O2 stack target. A probe of the remaining zero initializer
+carrier found that the existing motion predicate accepts keeping it
+local, but its final placement is still outside the enclosing loop;
+the cause is not yet resolved. Do not claim a third saved word.
+Evidence: `$HOME/tmp/gcc-local-carrier-deposit.vXEjBL1B`.
+Manifest SHA256 `de670f8e797cb8390c00d304c068d886727e65000a2baac39f3009350054ccd9`.
+Candidate cc1 SHA256 `412f937b0b2b96cc9769f62f03fcc75b96c2b419b8628bdc248f05e0fbf461bc`.
 Private qualification only; no installation, commit, push or wider
-production acceptance.
+production acceptance. The prior standalone initializer experiment
+remains rejected; the timing exception is still Os-only.
+
+
+## Private zero initializers and indexed mask shift counts
+
+Retain the nonvolatile zero initializer carrier through both loop
+motion passes, including when its UID is now part of the second
+pass's original UID range. Retain the established behavior for
+volatile deposit groups, where later independent deposits can share
+that carrier. The broad zero rule was rejected: four Nested Root
+profiles saved one stack word but added one resident word and 33156
+model ticks each. Combine two full-word register clears separated by
+up to two independent immediate materializations with the existing
+SETZB pattern, using the existing straight-line boundary and physical
+AC predicates and recognizer validation. No memory operation changes.
+Four Indirect Root O2 profiles now have peak 12 (previously 13,
+originally 15), resident 742, and 7952 fewer model ticks each.
+
+For a full-word 1 shifted left by 35 minus an unsigned remainder
+modulo 36, expand the bounded residual into a negated register and
+reuse the existing indexed physical shift with immediate bias. This
+avoids a second constant carrier throughout the mask-generation loop.
+Also retain the short subtractive affine coordinate with scale
+2^n-1 and immediate bias locally when its only use is a nearby
+hard-register call argument; use the existing GIV profitability
+analysis and single-use metadata. Cover both the biased coordinate
+and its sole precursor, otherwise the latter still becomes a spilled
+induction variable. Preserve existing recurrence legality, never force
+motion or replace memory operations. Both base Fixed Parameter O2
+profiles reduce peak 43 to 41 words, save eight resident words and
+2517530 nofold ticks each. The native profiles also improve. All six
+original O2 stack targets now equal Os peak stack.
+
+Thirty O2 profiles change in total: 106 resident words, 45463483/
+45547749 ticks (nofold/legacy), 34 summed peak-stack words saved.
+Both H1024 modes pass (nofold EXACT516/REUSED508; legacy
+EXACT516/REUSED478/PASS30), G462 exact462 to predecessor, canonical
+DAS30, existing observer32 (512 intervals, 1584 requests), directed72,
+field-offset eight expected negatives and eight corrected passes,
+sibling36 identical. Observer not exhaustive. O0/O1/Os unchanged.
+Strict per-profile gates against predecessor, installed reference and
+fixed anchor pass without exceptions. Installed comparison: 348
+changed profiles, 3483/3487 resident words, 9837236158/9835834297
+model ticks and 195 summed peak-stack words saved. Relative Os size
+26 profiles (80/79 words); Os stack and O2 timing ranks closed.
+Base DI Roots 71-bit now has equal RAM but Os 52263/52123 ticks
+slower; base72 equal resident size, Os peak 30 vs O2 31 and Os
+14223/18063 ticks slower. These are diagnostic results of O2 gains,
+not absolute regressions. All original six stack targets are met.
+Evidence: `$HOME/tmp/gcc-local-call-coordinate.S9GgMKBR`.
+Manifest SHA256 `40f026fb40777a0fe0a160ca9d7e7db3338fe080dc9cca5673f024d79134c2e8`.
+Candidate cc1 SHA256 `34e4d9586391acaffa693e047bc858d46295d53588f6c582dcc98a7437e9ccb5`.
+Private qualification only; independent production release and clean
+source integration verification remain required.
+
+
+## Development installation and source consolidation (2026-12-15)
+
+Published GCC master commit `9dad58d44091ad4e5810e6959685e2c6d9410fd8` integrates the
+qualified stack campaign with the canonical source names. A fresh
+out-of-tree build reproduces both H1024 matrices exactly in object,
+resident size, model ticks and peak stack. G462 has 424 exact hashes
+and 38 comment-only RTL pattern renames; all 38 reassembled objects
+are identical. Existing observer32 (512 intervals, 1584 requests),
+directed72, selected SIMH cross-CPU matrix388 (GCC280, KCC108), staged
+library ABI32 links/64 guests, math4 and stdio archive checks pass.
+
+Installed cc1 SHA256 `d2d5e34452879fcc1ac106e0785e20aa9d856f36737c8d4dbcec8cd698d6206c`.
+Previous cc1 SHA256 `3d7610f1b4003a2481f9db5ea22f0ecab3cedae60c12f207456363d2a3c5de8e`.
+Installed frame-address reload8 passes. Only cc1 replaced; all 9028
+other regular non-symlink prefix files verified unchanged. Six
+original stack targets reached; O2 timing remains strict, no absolute
+losses or timing exceptions. Existing runtime archives are retained.
+The active consolidation manifest is
+`pdp10-testkit/manifests/GCC-CONSOLIDATION.json`
+(SHA256 `5bde20dfafa0c18a4350dd4b357168742fa2fb454b0940760ff9d103fc0669e4`).
+Evidence: `$HOME/tmp/gcc-clean-integration.qzgGikC9`.
+This is the qualified development compiler, not the complete
+production release or archive migration. Independent KCC performance
+comparison and broader physical observation remain open.

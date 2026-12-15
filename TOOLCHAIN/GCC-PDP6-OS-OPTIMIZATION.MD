@@ -24,16 +24,12 @@ GCC-PDP6-PHASE-H-ADDRESSING.MD for the full rule.
 
 ## RAM-first policy clarification (2026-12-15)
 
-The operator approved a bounded timing concession when actual RAM
-consumption decreases. The current phase-H policy allows up to one
-percent more model ticks per matched profile only when resident size
-or peak stack strictly decreases and neither increases. Preserve the
-fixed pre-exception timing reference to prevent cumulative concessions.
-Correctness, semantic, ABI and physical transaction requirements are
-unchanged. Equal RAM still requires non-increasing timing. This
-supersedes the earlier unconditional timing gate; historical results
-below retain their original acceptance criteria. See
-GCC-PDP6-PHASE-H-ADDRESSING.MD, RAM-first timing acceptance.
+Only Os may accept up to one percent additional model ticks per matched
+profile if resident size or peak stack strictly decreases and neither
+increases. Preserve the fixed pre-exception timing reference to prevent
+cumulative concessions. O2, O1 and O0 retain strict non-increasing timing.
+Correctness, semantic, ABI and physical transaction gates are unchanged.
+See GCC-PDP6-PHASE-H-ADDRESSING.MD, RAM-first timing acceptance.
 
 
 ## Results

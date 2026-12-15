@@ -712,33 +712,37 @@ qualify general compiler rules using the existing measurements.
 
 ### RAM-first timing acceptance (2026-12-15)
 
-The operator approved a bounded timing concession for actual RAM
-savings. This supersedes the unconditional absolute timing gate in
-previous phase-H policy notes for Os and O2. All correctness, semantic,
-ABI and applicable physical transaction gates remain strict. Neither
-linked resident image words nor peak AC17 stack words may increase
-in any matched profile. If both are unchanged, execution ticks may
-not increase. If at least one RAM measure strictly decreases and the
-other does not increase, accept at most one percent additional model
-ticks per profile (100 * positive tick delta <= reference ticks).
-This conservative initial bound is a policy parameter, not a measured
-hardware limit. Do not average gains against losses across profiles.
+The operator withdrew the timing concession for O2. O2 has a strict
+per-profile execution-time gate: no increase in measured model ticks,
+even when RAM decreases. O0 and O1 retain their existing strict gates.
+Only Os may accept a bounded timing concession for actual RAM savings.
+Neither linked resident image words nor peak AC17 stack words may
+increase in any matched profile at any level. At Os, when at least one
+RAM measure strictly decreases and the other does not increase, accept
+at most one percent additional model ticks per profile (100 * positive
+tick delta <= reference ticks). With unchanged RAM, timing may not
+increase. The one percent bound is a conservative initial policy
+parameter, not a measured hardware limit. No averaging across profiles.
+All correctness, semantic, ABI and applicable physical transaction gates
+remain strict.
 
-Apply the exception against the qualified predecessor and installed
-baseline. Also retain a fixed, hash-bound pre-exception reference
+For Os exceptions compare the qualified predecessor, installed baseline
+and fixed hash-bound pre-exception reference
 (`gcc-volatile-integer-pair.kJSx8xDD`, manifest SHA256
 `9dd77edddf5e667094d1feab7063b035fe704bd859536fc1a8cca637ca00bd29`)
-for the same matched profiles and both DAS modes. Check this reference
-on subsequent candidates to prevent accumulated timing concessions.
-Do not reset it merely to admit another slowdown. Record every raw
-positive timing delta, RAM saving and accepted exception separately
-from rejected regressions. When resident size and stack are equal,
-prefer the faster form. Relative ranks remain diagnostic; do not
-inflate or slow another optimization level to restore a rank.
-The existing qualification runner and evidence checks are retained;
-only the acceptance decision on measured costs changes. This policy
-applies to the current PDP-6 GCC Os/O2 optimization campaign; it does
-not waive independent production qualification or change other targets.
+for matching profiles and both DAS modes. Do not reset the anchor to
+admit another slowdown. Record positive timing deltas, RAM savings and
+accepted Os exceptions separately from rejected regressions. For O2
+and other levels the original strict gate remains in force. Relative
+ranks remain diagnostic; do not inflate or slow another optimization
+level to restore a rank. The existing runner and evidence checks remain
+unchanged. This clarification applies to the current PDP-6 GCC campaign;
+independent production qualification remains required.
+
+The previous O2 inner-initializer carrier candidate is rejected despite
+its RAM savings: four O2 profiles increase by 118576 ticks each. Its
+historical qualification record under the withdrawn policy is not valid
+for promotion. Restore the pre-exception candidate above.
 
 
 ## O2 destructive native9
