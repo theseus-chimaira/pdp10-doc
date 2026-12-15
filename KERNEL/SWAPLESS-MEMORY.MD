@@ -23,6 +23,33 @@ PURE-BACKING-RECOVERY.MD and PURE-RUNTIME-PRESSURE.MD. The original
 report bodies and qualification limits are retained. The physical
 DTFS media and FULL commit guest runners were not replayed in this pass.
 
+## Historical P1-E design and initial qualification
+
+The v1604 architecture review distinguished common owner/source
+transactions from machine-specific mapping; it did not approve
+a shared high segment or a new KA10 VM implementation. The v1613
+no-AUXST1 installation and v1618 DECtape timer results were
+initial bounded milestones, not full restore or net RAM acceptance.
+The current tape source retains the 120-second per-search timeout.
+K05-K09 subsequently closed functionally; keep RAW PURE opt-in
+until the current profile, RAM and release gates pass. Basic KA10
+ONESEG acceptance is separate from full KA10 or shared-text support.
+
+Original DAIMOS design records (Git snapshot `1e657c319ba5c580e3fdf3fcb3feb9107dcee61d`):
+
+- `design/kcore-p1e-dtc-timeout-v1618.md`
+- `design/kcore-p1e-noaux-boot-v1613.md`
+- `design/kcore-p1e-pdp6-ka10-architecture-review-v1604.md`
+- `design/kcore-remaining-work-v1607.md`
+
+The four duplicate dated STATUS records are preserved in pdp10-doc
+Git snapshot `327f9379b092b0374b51338c4372456bc09d5568`:
+
+- `STATUS/KCORE-P1E-DTC-TIMEOUT-V1618.MD`
+- `STATUS/KCORE-P1E-NOAUX-BOOT-V1613.MD`
+- `STATUS/KCORE-P1E-PDP6-KA10-ARCHITECTURE-V1604.MD`
+- `STATUS/KCORE-REMAINING-WORK-V1607.MD`
+
 ## V20261210.9 - Mutable RAM compression retired
 
 Runtime process bitmap compression, mode3, both bitmap codecs, optional
@@ -1235,7 +1262,7 @@ completion, PURE prefix commit or rollback,
 slot-0 READY_ONCE, PIPE/WAIT/EXIT or positive
 net physical RAM savings. P1-E is still
 disabled by default. See DAIMOS
-design/kcore-p1e-dtc-timeout-v1618.md.
+1e657c319ba5c580e3fdf3fcb3feb9107dcee61d:design/kcore-p1e-dtc-timeout-v1618.md.
 
 ## 2026-11-16 v1617: physical DECtape search during PURE restore
 
@@ -1460,7 +1487,7 @@ owners are established, with exact physical
 MM extent accounting, real slot-0 RUN/WAIT/EXEC
 acceptance and immutable VFS-source lifetime.
 PURE remains OFF by default. DAIMOS implementation
-and results: `design/kcore-p1e-noaux-boot-v1613.md`.
+and results: `1e657c319ba5c580e3fdf3fcb3feb9107dcee61d:design/kcore-p1e-noaux-boot-v1613.md`.
 
 ## 2026-11-16 v1612: measured smaller experimental PURE module
 
@@ -1655,14 +1682,13 @@ DAIMOS design and exact evidence:
 
 ## 2026-11-15 v1607: source-matched KCORE completion checklist
 
-The active task is **production uncompressed P1-E RAW PURE**
-and its native/real PDP-6 scheduler, owner, PI6, full APR
-restore, OOM, source identity and rollback acceptance.
-The v1604 lifecycle/geometry split remains staged only.
-Compression is a later measured yes/no decision; generic
-segmentation/paging, strict 32K optimization and CPU ports
-are not active. See
-`STATUS/KCORE-REMAINING-WORK-V1607.MD`.
+At v1607 the active task was production uncompressed P1-E RAW PURE.
+The v1604 lifecycle/geometry split was staged only. That worklist is
+superseded by mainline integration and the later K05-K09 functional
+closures. Mutable RAM compression is retired. Current release/profile
+gates belong to DAIMOS TODO.MD and kcore-todo.md; this historical
+checklist must not reopen completed implementation tasks.
+Original checklist: DAIMOS Git `1e657c319ba5c580e3fdf3fcb3feb9107dcee61d:design/kcore-remaining-work-v1607.md`.
 
 ## 2026-11-15 v1606: PDP-6-first PURE lifecycle and memory mapping
 

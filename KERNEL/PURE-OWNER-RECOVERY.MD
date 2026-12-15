@@ -211,14 +211,15 @@ Production image SHA256:
 Testkit:
 `daimos-testkit/tests/validation/pure-k05-full-commit-v1903/`.
 DAIMOS implementation report:
-`DAIMOS/design/kcore-k05-full-commit-v1903.md`.
+DAIMOS Git `1e657c319ba5c580e3fdf3fcb3feb9107dcee61d:design/kcore-k05-full-commit-v1903.md`.
 Accepted scratch evidence:
 `$TMPDIR/daimos-k05-full-commit-v1903-physical-v3/`.
 
-**Remaining K05:** permanent source pin, foreign or uncertain MM
-owner, terminal failed-FULL cleanup, actual PI6 restore interleavings.
-K06-K09 and compressed mutable mode3 remain separately open.
-RAW PURE remains OFF by default.
+**Remaining at this historical checkpoint:** permanent source pin,
+foreign or uncertain MM owner, terminal failed-FULL cleanup, and
+actual PI6 restore interleavings. Later K05-K09 functional closures
+are recorded in DAIMOS KCORE.MD and TODO.MD. Mutable mode3 is retired.
+RAW PURE remains OFF by default pending release/profile gates.
 
 ## K05 Persistent Source Pin
 

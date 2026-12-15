@@ -1,4 +1,24 @@
-# NATIVE MAKE RECURSION SCRATCH (2026-11-03 V1054)
+# Native MAKE memory layout
+
+## Goal-name storage (current source)
+
+Native MAKE stores the requested goal names as stable offsets into
+its existing relocatable string arena, with an automatic array of
+MAKE_MAX_GOALS offsets. The default rule reuses its existing arena
+name. Arena growth/shrink therefore does not invalidate goal names.
+Source: DAIMOS userland/exec/make.c, make_store and make_text.
+
+The v1814 matched historical KCC frame measurement reduced main
+from 587 to 122 words (465 saved); DOBJ TEXT 7876 -> 7748,
+BSS unchanged at 839. The source-linked frame check passed and the
+native DXR linked. That guest attempt stopped before execution at
+the old DSH size gate. It was not a runtime qualification or a
+current image measurement. Remaining native MAKE acceptance is in
+DAIMOS TODO_USERSPACE.MD.
+
+Original report: DAIMOS Git `1e657c319ba5c580e3fdf3fcb3feb9107dcee61d:design/cat-make-dirty-consolidation-v1814.md`.
+
+## Historical recursion scratch (2026-11-03 V1054)
 
 NATIVE MAKE STORES PARSED GRAPH RECORDS IN COMPACT INDEXED TABLES AND
 USES A SEPARATE SCRATCH RECORD FOR IMPLICIT-RULE LOOKUPS AT EACH ACTIVE
