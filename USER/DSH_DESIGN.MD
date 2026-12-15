@@ -358,11 +358,14 @@ state and release gate.
 
 The previous kernel limit of 16 rejected otherwise valid shell commands
 for native DLINK with 16 archives. The full 256K PDP-6 disk/drum boundary
-replay (`daimos-native-kcc-resume-dlink-v5.py`, daimos-testkit) accepts
-16 archives and rejects 17, and accepts 512 global definitions and
-rejects 513. This exercises the 22/23-argument RUN path as well as native
-linker admission. The kernel image and BSS sizes are unchanged; DSH's
-argument-vector capacity grows by four entries. Existing applications
+historical replay (daimos-testkit `19381c43`,
+`tests/validation/daimos-native-kcc-resume-dlink-v5.py`,
+now retired) accepted 16 archives and rejected 17, and accepted 512
+global definitions and rejected 513. The historical test exercised the
+22/23-argument RUN path and native linker admission. At that time the
+kernel image and BSS sizes were unchanged; DSH's argument-vector
+capacity grew by four entries. The final replay remains pending fresh
+qualification against current sources. Existing applications
 may still impose a smaller program-specific argument limit.
 
 
