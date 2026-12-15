@@ -46,6 +46,32 @@ The following section records the earlier implementation and
 qualification under its historical names and fingerprints. Those
 archive hashes do not identify the renamed candidate archives.
 
+## Shared KCC software ADJBP helper
+
+KCC source `07a922c30f3616149f0d7ccc54807dff96a1e370` consolidates
+byte-identical PDP-6 and KA10 software ADJBP fragments into
+runtime/kccrt-adjbp.s. KS10 retains its separate hardware helper;
+CPU-specific floating-point fragments and the compiler's existing
+inline ADJBP expansion are unchanged. The new installed filename is
+lib/kcc/kccrt-adjbp.s. The runtime install removes the two retired
+CPU-specific software filenames, and uninstall removes all three
+names. Use the matching KCC and testkit revisions with this layout.
+
+The original and canonical DOBJ outputs match exactly (SHA256
+`e79ff27f0c8a29f75cf43dd70ca09ded88d058e16b466209fba02ed1a47d8883`).
+The KS10 object also matches. Both original and staged canonical
+runtime layouts pass the existing signed ADJBP guest regression on
+PDP-6, KA10 and KS10, including register preservation. All runtime
+fragment assembly checks and isolated install/uninstall checks pass.
+No guest instruction sequence, stack use, ABI or compiler code changed.
+Evidence: HOME/tmp/kcc-runtime-consolidation.fIUktfJg.
+The current live installation has not been replaced; the canonical
+names require the next coordinated KCC installation. The existing
+three identical DAIMOS/KCC string routines remain separate for now;
+common archive ownership and independent DAIMOS libc builds are not
+changed by this task. No full compiler matrix or four-host rebuild
+is implied.
+
 ## Live KCC installation (2026-12-15)
 
 Current KCC and its matching canonical runtime are installed in
