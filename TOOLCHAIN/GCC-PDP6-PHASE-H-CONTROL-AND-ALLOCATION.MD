@@ -611,3 +611,47 @@ compiler unchanged.
 
 Manifest PDP6-GCC-PHASE-H-REGMOVE-BYTE-LEAF-20261212-V2136.json
 SHA256 f9e5ff222e957d212812e5c6b60b4e38519cf71671948e3f543a36b459085b7d.
+
+## Reuse of reduced GIVs in biased inner-loop initializers
+
+Native local Type166 O2 may recompute a register-only affine sum
+after strength reduction has copied its already reduced GIV to the
+original destination. During GIV rescan, reuse that recurrence for
+an immediately adjacent, exactly matching word-register sum. Limit
+the profitability rule to a constant bias applied to the duplicate
+result immediately before the inner-loop begin note. The original
+definition and copy must be single SETs, neither destination may
+overlap the expression inputs, and the GIV must be nonreversed and
+uncombined in a nested-loop region. Preserve the constant bias and
+use the existing recognizer validation and dead-code elimination.
+No additional recurrence or register is introduced.
+
+General GIV-copy equivalence notes and unrestricted adjacent reuse
+are not adopted: they increased costs or register pressure in other
+profiles. The restricted rule saves four resident words and 39289
+model ticks in each native Indexed Bitfield Words ABI profile, with
+unchanged peak stack. Both H1024 modes pass without absolute losses;
+461 frozen G462 assemblies are identical to the predecessor, and the
+single changed lowering assembly binds to the measured H1024 objects
+in both assembler modes. This qualifies the private optimization,
+not production promotion or broader physical coverage.
+
+## Shared terminal skip
+
+For native local Type166 O2, an immediate inequality may branch
+directly to an epilogue while its fallthrough executes one SETZB
+and an unconditional jump to the same epilogue. Redirect the
+inequality to a local label before the shared jump. Existing branch
+shortening then emits a one-word skip over SETZB, eliminating the
+redundant transfer. The conditional word store and register result
+are unchanged. Require an exact one-word parallel zero assignment,
+no intervening labels, a matching simple unconditional jump and a
+short straight-line return target. No new instruction pattern or
+verification mechanism is required.
+
+The private candidate saves one resident word and 560 model ticks
+in each of the four Packed QI Array profiles, with unchanged peak
+stack. Both H1024 assembler modes pass without absolute losses;
+all 462 frozen G462 assemblies are identical to the predecessor.
+Only the two generic Mixed Stride O2 timing comparisons remain
+open, at 900 ticks each. Production qualification remains separate.

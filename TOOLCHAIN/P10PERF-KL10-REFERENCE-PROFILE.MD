@@ -1,10 +1,10 @@
-# KL10 DFKFB class observation, p10perf v10
+# KL10 DFKFB class observation
 
 ## Scope and usage
 
-The versioned kn10-kl-perf-v1 executable is an optional KLH10
+The kn10-kl-perf executable is an optional KLH10
 KLX batch core, built in a private copy of KLH10 sources by
-daimos-tools/build-kn10-kl-perf-v1.sh. The production KN10-KL,
+daimos-tools/build-kn10-kl-perf.sh. The production KN10-KL,
 KN10-KS and other emulators are unchanged. The p10run dispatcher
 explicitly selects the new backend only with --emulator klh10-kl,
 which requires --machine kl10. The existing KS10 backend names
@@ -12,8 +12,8 @@ and default SIMH selection are unchanged.
 
     export TMPDIR=${TMPDIR:-$HOME/tmp}
     P10PERF_KL_V1=1 p10run --machine kl10 --emulator klh10-kl \
-        --mode deposit --workdir "$TMPDIR/kl10-perf-v1" probe.s
-    p10perf report "$TMPDIR/kl10-perf-v1/guest.report.txt"
+        --mode deposit --workdir "$TMPDIR/kl10-perf" probe.s
+    p10perf report "$TMPDIR/kl10-perf/guest.report.txt"
 
 The P10RUN_BATCH_V1 loader is section-zero only (18-bit addresses)
 and allocates 256K words. It uses the KLX native extended-address
@@ -46,14 +46,14 @@ No inference of cache hit/miss state is made.
 P10PERF_KL_V1, P10PERF_KL_CASE_V1, P10PERF_KL_UNKNOWN_V1,
 P10PERF_KL_END_V1 are the new profile protocol records.
 The model identifier hashes the patched source files. The
-analyzer p10perf-v10.py validates the successful HALT report,
+analyzer p10perf.py validates the successful HALT report,
 case identifiers, counts and reconciled total. It uses
 kl10-dfkfb-v1.tsv as the sole numeric reference and records its
 SHA256 separately. No timing constants are duplicated in C.
 
 Reference: DEC EK-0KL20-IN-001, pp. 10-26--10-28, DFKFB
 diagnostic example, full 40 ns clock, AC block 0, CACHE: 0 1 2.
-See P10PERF-KL10-REFERENCES-20261202-V1.MD for the original
+See P10PERF-KL10-REFERENCES.MD for the original
 visually audited values and the distinct DEC-2065 ZOTZ dataset.
 The latter is not mixed into this executive-mode observer.
 
@@ -65,7 +65,7 @@ when every instruction has a matched reference class.
 
 ## Verification
 
-The registered pdp10-testkit test tools/test-p10perf-kl10-v1.py
+The registered pdp10-testkit test tools/test-p10perf-kl10-class-observer.py
 passes with the private staged dispatcher/analyzer and with
 the installed tools. It covers:
 
@@ -80,8 +80,8 @@ the installed tools. It covers:
   of speed comparisons.
 
 The installed KS10 profile test, original reference interface
-test and KL10 reference test also pass. Testkit ownership
-audit: zero issues. No full compiler matrix or physical timing
+test and KL10 reference test also passed during the original
+qualification. No full compiler matrix or physical timing
 calibration was performed. KL10 remains outside the existing
 canonical compiler test matrix.
 
@@ -98,3 +98,8 @@ Next: recover exact DFKFB and DSKFA fixtures, establish cache
 and memory configurations, then calibrate microarchitectural
 timing. Extend the KL10 batch ABI only when an actual extended
 address workload requires it.
+
+2026-12-15: the canonical class-observer test passed all six guest
+runs on a fresh current KLH10 build and current analyzer. Evidence:
+HOME/tmp/p10perf-common-consolidation.WmZTw4. No live installation
+or new hardware calibration.

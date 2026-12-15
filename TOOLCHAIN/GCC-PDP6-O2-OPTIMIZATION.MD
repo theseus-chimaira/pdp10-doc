@@ -140,3 +140,28 @@ This closes the O2 optimization objective, not the independent KCC,
 cross-CPU, outstanding direct physical-access or clean full-build
 production qualification. Continue Os under the equal-size speed and
 lower-stack preference; preserve all absolute gates.
+
+## Private O2 rank closure after Os improvements (2026-12-15)
+
+The subsequent Os campaign introduced 84 relative O2 timing deficits
+without an absolute O2 regression. The private follow-up O2 campaign
+now closes all of these deficits in both H1024 assembler modes.
+The final change reuses the forward-error-chain layout for an exact
+in-place word complement, two guard predecessors and a final bare
+return. It keeps both successful guards contiguous, preserving
+all memory operations. Four Mixed Stride profiles each save 169200
+model ticks at unchanged resident size and peak stack.
+
+Compared with the preceding private candidate, both H1024 modes
+pass, all 462 frozen assemblies are unchanged, and there are no
+absolute cost losses. Canonical DAS4/4, existing physical observer
+16/16, directed72, eight expected negative and eight corrected
+field-offset tests, and 36 paired sibling-call profiles pass.
+O2 timing deficits are zero in all 256 comparisons per mode.
+Relative Os size deficits remain 32 (233 words nofold, 232 legacy),
+with four stack deficits (six words). At equal resident size and
+without a conflicting stack advantage, Os has ten timing deficits
+in nofold and eight in legacy. Four stack-priority conflicts remain.
+The next task is Os size reduction; retain every absolute gate.
+This is private matrix qualification, not canonical source promotion,
+installation or broader CPU and physical-access qualification.

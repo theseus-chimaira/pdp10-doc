@@ -2,8 +2,8 @@
 
 ## Implemented scope
 
-daimos-tools p10perf-v4.py installs as bin/p10perf. The five
-versioned ASCII TSV files live in share/daimos-tools/p10perf-reference-v1
+daimos-tools p10perf.py installs as bin/p10perf. The five
+primary ASCII TSV files live in share/daimos-tools/p10perf-reference
 (or next to the source executable in a checkout). The Makefile installs
 and removes the reference files with the tool.
 
@@ -29,7 +29,7 @@ timing models. No guest or emulator timing code is modified.
 Record counts include groups, modes, and corrections, not just
 distinct opcodes. Each newer table includes source and conditions
 in comment headers. The legacy PDP-6 source and limitations remain
-documented in P10PERF-PDP6-20261202-V1.MD.
+documented in P10PERF-PDP6.MD.
 
 ## Sources and interpretation
 
@@ -89,10 +89,10 @@ errors. Do not treat these reference rows as final calibration
 oracles until validated against rendered originals and controlled
 hardware/diagnostic fixtures.
 
-Registered pdp10-testkit test tools/test-p10perf-reference-v1.py
-passes for source and installed executable. The ownership audit
-reports zero issues. The default reference output is byte-identical
-to v3. Fourteen archived successful profile reports from
+Registered pdp10-testkit test tools/test-p10perf-reference.py
+passes with the current staged source analyzer (2026-12-15).
+Historical qualification established byte-identical default reference
+output to the earlier V3 analyzer. Fourteen archived successful profile reports from
 p10run-backend-regression-v1.bo0i_hwk produce identical JSON under
 v3/v4. No broad guest correctness or physical timing sweep was run.
 
@@ -103,9 +103,6 @@ processor-alt.pdf SHA256
 48362d1ce2f3ded67378a3fa661ebce8c7bd0fb14ac6c87a6a0baad8db66b7cc
 dskfa.pdf SHA256
 5581dc71644fa8132aa4aacc8c7446ac4e94560100b209761d1d30ff55213d64
-
-Previous installed analyzer retained at
-HOME/tmp/p10perf-v4-install.hC4aqFJ3/p10perf-v3.
 
 Next: validate full KA10/KI10 stage and memory formulas; implement
 processor-specific dynamic aggregation with explicit model IDs;

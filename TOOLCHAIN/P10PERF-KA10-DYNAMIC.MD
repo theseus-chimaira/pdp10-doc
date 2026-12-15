@@ -86,7 +86,7 @@ is disabled. Host execution overhead has not been benchmarked.
 
 ### Verification
 
-Registered testkit test tools/test-p10perf-ka10-v1.py passes
+Registered testkit test tools/test-p10perf-ka10-core.py passes
 with a private candidate and installed tools. It checks actual
 guest values and exact nominal model costs:
 
@@ -240,7 +240,7 @@ Historical record: 2026-12-03; original checkpoint V4.
 ### Scope and model identity
 
 The installed `p10perf-ka10-v4.cjs` extends the nominal KA10 v3 model
-documented in `P10PERF-KA10-KI10-INTEGRATION-20261202-V2.MD`. The historical
+documented in `P10PERF-KA10-KI10-INTEGRATION.MD`. The historical
 configuration remains DEC-10-HGAA-D (May 1968), one MA10 1 us core module,
 KM10 fast accumulators, and ordinary unrestricted KA10 operation. These
 timings are estimates for compiler comparison, not calibrated wall time.
@@ -285,7 +285,7 @@ otherwise inconsistent transfers are not silently assigned a cost.
 
 All five KA10 testkit suites pass against the installed v4 runner:
 v1 core, v2 division/byte/BLT, floating, JFFO/JRA control, and new
-`tools/test-p10perf-ka10-indexed-v1.py`. The new regression executes
+`tools/test-p10perf-ka10-indexed.py`. The new regression executes
 indexed and direct byte operations and an indexed three-word BLT in PCjs,
 checks guest data, opcode timing and BLT step grouping, and rejects a
 missing or incorrect index witness and an indirect pointer. Direct
@@ -385,7 +385,7 @@ References:
 
 ### Validation
 
-The new testkit regression `tools/test-p10perf-ka10-zero-shift-v1.py`
+The new testkit regression `tools/test-p10perf-ka10-zero-shift.py`
 checks actual PCjs guest output, all six zero-count opcodes,
 indexed zero, nonzero direction controls, and a noncanonical
 unpriced control. In particular ASHC zero preserves the second

@@ -156,7 +156,7 @@ HOME/tmp/p10run-all-matrix-verify-v1.fTPFz8.
 
 Registered optional backend regression:
 
-    ./run-misc-tests.sh run-id p10run-backends-v1 --manual
+    ./run-misc-tests.sh run-id p10run-backends --manual
 
 Direct invocation of its Python entry point passed all 36 checks.
 This includes byte-identical linked images on SIMH and each
@@ -506,3 +506,12 @@ RegisterSanityCheck. The four SIMH binaries and the PCjs snapshot
 pcjs-v50-20261204 were published with previous versions backed up.
 No GCC or KCC full sweep. See REPOSITORY-CONSOLIDATION-20261204-V50.MD
 for consolidated validation and repository scope.
+
+## Current backend regression
+
+2026-12-15: the canonical test-p10run-backends.py reproduces all 88
+original PASS records with current source backends in an isolated
+prefix. AAP, KLH10 KS/ITS and TS10 rebuilt; PCjs and PDP10-JS use
+current source trees. The existing reviewed-manual-roots entry is
+migrated by name/path only; no additional manual roots approved.
+Evidence HOME/tmp/p10perf-common-consolidation.WmZTw4.

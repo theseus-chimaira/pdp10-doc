@@ -26,7 +26,7 @@ the distinct opcode set remains 332, including every one of the
 ## ADD/SUB model
 
 The carry timing implementation in the AAP APR is documented in
-P10PERF-PDP6-CARRY-CALIBRATION-20261202-V1.MD. The independent
+P10PERF-PDP6-CARRY-CALIBRATION.MD. The independent
 test oracle scans the generate/propagate chain of the two operands,
 using the complement of the first operand for subtraction. If n
 is the longest chain, the extra arithmetic cost relative to the

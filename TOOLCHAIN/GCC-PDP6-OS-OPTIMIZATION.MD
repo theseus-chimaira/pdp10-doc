@@ -255,3 +255,61 @@ manifest SHA256
 `928366212f0fbdc73a0fc80f42c94faa0b969a4aeded3523b42f6aac0d659875`.
 Outstanding direct physical access and local-Y boundary observation,
 independent KCC and cross-CPU production qualification are not waived.
+
+## Relative stack and equal-size timing objectives completed (2026-12-15)
+
+The subsequent privately qualified compiler closes the remaining Os
+relative resident-size, peak-stack and admissible equal-size timing
+deficits in the existing Phase H matrix. These results are for the
+qualified source series based on the historical compiler, not a new
+installed compiler or production release. The canonical master merge
+at afefe202 still requires source integration and requalification.
+
+| Measure versus historical 431089a8 | nofold | legacy |
+| --- | ---: | ---: |
+| Changed Os objects | 196/256 | 196/256 |
+| Resident word delta | -1640 | -1642 |
+| Execution tick delta | -5758834430 | -5758860390 |
+| Summed peak stack delta | -86 | -86 |
+| Absolute measured losses | 0 | 0 |
+| Relative Os resident-size deficits | 0/256 | 0/256 |
+| Relative Os peak-stack deficits versus O2 | 0/256 | 0/256 |
+| Admissible equal-size Os timing deficits | 0/256 | 0/256 |
+
+These sums are across independent measured profiles, not savings in
+one loaded program. O0, O1 and O2 objects are unchanged. The relative
+O2 timing rank now has 84 deficits, reflecting genuine Os improvements
+rather than an absolute O2 regression.
+
+The additional mechanisms reuse exact frame-origin proofs for local
+effective-address construction, native narrow DIV normalization,
+constant frame addresses directly in argument ACs, proven crossing
+pair stores, native byte advancement, proportional loop coordinates,
+and existing dead-code elimination. Control-flow improvements reuse
+CFG layout to place shared failure blocks outside successful paths,
+without speculating or duplicating memory operations. Local register
+reductions include direct byte returns and replacing a temporary
+source adjustment, narrow copy and restoration with a destination
+copy and adjustment, retaining the zero extension and all memory
+operands. These rules are based on RTL and control-flow conditions,
+not workload identity.
+
+The final QI Array improvement saves one resident word and 26365 ticks
+per affected profile, with unchanged peak stack. Each of the four
+profiles is now one word smaller and 14660 ticks faster than O2.
+Both H1024 matrices pass with no absolute cost loss. G462 is unchanged
+relative to the preceding qualified candidate; prior changed G462
+cells were independently replayed using the existing AAP/SIMH and
+matched-library link oracles. Canonical DAS4/4, the existing observer
+16/16, directed72 passes plus eight expected negative controls and
+eight corrected passes, and 36 paired sibling-call profiles pass.
+
+Four Indirect Root profiles retain a three-word peak-stack advantage
+and a combined 3007096-tick timing conflict at equal resident size.
+The Policy prioritizes that stack advantage; it does not permit
+trading it for speed. Dynamic Scalar Member and RH18 also retain
+timing gaps at smaller resident size. No universal Os timing dominance
+is claimed. Separate physical-path and local-Y boundary observation,
+independent KCC comparison, broader CPU qualification and canonical
+source requalification remain required before production promotion.
+The installed development compiler is unchanged.

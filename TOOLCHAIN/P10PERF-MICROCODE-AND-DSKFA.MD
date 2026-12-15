@@ -28,15 +28,15 @@ been recovered.
 
 ## Extraction tool
 
-daimos-tools/p10perf-source-v1.py installs as p10perf-source-v1.
+daimos-tools/p10perf-source.py installs as p10perf-source.
 It reads locally supplied historical listings without network
 access or diagnostic execution:
 
-    p10perf-source-v1 dskfa dskfa.seq
-    p10perf-source-v1 microcode --machine ks10 ks117.html
-    p10perf-source-v1 microcode --machine kl10 klx.mcr --summary
+    p10perf-source dskfa dskfa.seq
+    p10perf-source microcode --machine ks10 ks117.html
+    p10perf-source microcode --machine kl10 klx.mcr --summary
 
-The tool is separate from the installed p10perf-v10 analyzer.
+The tool is separate from the installed p10perf analyzer.
 It produces JSON with source SHA256 and explicit format versions.
 
 ## DSKFAA0 timing-table extraction
@@ -51,7 +51,7 @@ references, divisors and the initial timing data.
 baseline measurements. There are 88 one-word, 32 two-word and
 five three-word groups. 92 have no correction, 27 have one
 correction and six have two corrections. All 123 printed labels
-match ks10-v1.tsv after removing the final TAKES or IS.
+match the KS10 reference table after removing the final TAKES or IS.
 
 The original diagnostic:
 - repeatedly places each nonzero table word into a generated
@@ -73,9 +73,11 @@ CACHE begins at 035000 and CODE at 035104. The listing sets the
 end of the generated loop to CACHE+512 decimal with cache
 allowed, CACHE+2000 decimal with cache inhibited. Thus 444 or
 1932 words are available for the repeated groups before AOJA.
-The earlier v1 extraction reversed these labels; use the v2
-extraction described in P10PERF-KS10-DSKFA.MD#dskfa-loops
-for loop construction and measurement arithmetic.
+The current extraction corrects the reversed cache polarity and
+interprets the two-digit P,S fields in byte-pointer listings correctly.
+Use p10perf-dskfa for loop construction and measurement arithmetic.
+The current calculator requires schema p10perf-dskfaa0-v3; this is
+a data-format identity, not an executable name.
 The extracted groups-per-loop values are computed from these
 boundaries and group lengths. The 54 listed operand/literal
 words are initial listing data, not a complete runtime snapshot.
@@ -120,14 +122,15 @@ is still needed to derive complete instruction costs.
 
 ## Verification and provenance
 
-Registered testkit test tools/test-p10perf-source-v1.py passes
+Registered testkit test tools/test-p10perf-source.py passes
 with synthetic listings and with the recovered originals
 (--source-dir). It verifies decoded fields, link/correction
 handling, malformed input rejection, four control-word
 histograms and all 123 DSKFA case labels against the installed
-reference interface. Source and installed extraction tests pass.
-Original reference interface test passes. Script ownership
-audit reports zero issues.
+reference interface. The current source test passes with the
+recovered listings; tools/test-p10perf-dskfa.py independently
+checks all 250 complete loop layouts and correction arithmetic.
+No shared installation or new hardware calibration is implied.
 
 Local source evidence:
 HOME/tmp/p10perf-microcode-v1.vyx6sxly
@@ -139,7 +142,7 @@ SHA256:
 - KL10 V357 klx.mcr: 09c9bec7f4ae3200f1d899c90295808ce323ddd8897c00e6d8585d6155f676d1
 - KL10 V442 klx.mcr: 75a89e855674f03071bc5789af275818c482c89ecef541aebeabbabcac57729e
 
-Installed p10perf-source-v1 SHA256:
+Historical installed extractor (schema v1, before the corrections) SHA256:
 747bdd2c6db7229ea60a4f8327960563432a2f2cfc2c878d1ae1b9c95fccf423
 
 No guest/emulator core or timing profile implementation changed.

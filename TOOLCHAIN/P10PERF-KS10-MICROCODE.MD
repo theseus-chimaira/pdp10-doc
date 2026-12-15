@@ -8,12 +8,12 @@ Historical research and qualification from 2026-12-02. Model fingerprints, measu
 
 ### Installed replay utility
 
-daimos-tools/p10perf-ks10-seq-v1.py is installed as
-p10perf-ks10-seq-v1. It consumes the original KS10 V117 extraction
-from p10perf-source-v1 and newline-delimited JSON observations:
+The shared daimos-tools/p10perf-ks10-seq.py is installed as
+p10perf-ks10-seq. Its DEC mode consumes the original KS10 V117
+extraction from p10perf-source and newline-delimited JSON observations:
 
-    p10perf-source-v1 microcode --machine ks10 ks117.html > ks117-fields-v1.json
-    p10perf-ks10-seq-v1 ks117-fields-v1.json observed-trace-v1.jsonl
+    p10perf-source microcode --machine ks10 ks117.html > ks117-fields.json
+    p10perf-ks10-seq ks117-fields.json observed-trace.jsonl
 
 The input format uses decimal integers for address, next,
 observed opcode and AC, and active dispatch inputs. The skip10,
@@ -56,7 +56,7 @@ Upstream KS10FPGA commit:
 38fed42bc5022ee71c938351676807a2800fe7d2
 https://github.com/KS10FPGA/KS10FPGA
 
-The registered test tools/test-p10perf-ks10-seq-v1.py checks
+The registered test tools/test-p10perf-ks10-seq.py checks
 synthetic inputs, source integrity, the constructed ten-step
 startup path (20 encoded T ticks), and optionally the original
 control store and unmodified RTL modules. The optional RTL test
@@ -74,7 +74,7 @@ SystemVerilog interface ports. Its mux-only test works.
 Verilator 5.054 with development headers elaborates and builds
 the upstream CPU core and its SystemVerilog bus interface.
 The independent testkit fixture
-tools/test-p10perf-ks10-rtl-v1.py requires a local upstream
+tools/test-p10perf-ks10-rtl.py requires a local upstream
 checkout, gawk and Verilator. It generates ROM files in a
 versioned temporary directory using the upstream AWK scripts
 and upstream V130R1 4K microcode, not the V117 extraction.
@@ -177,7 +177,7 @@ clock-enable or bus logic; these inputs are observed.
 
 ### Verified execution
 
-tools/test-p10perf-ks10-rtl-v2.py in pdp10-testkit builds the
+tools/test-p10perf-ks10-rtl.py in pdp10-testkit builds the
 unmodified upstream CPU and generates its ROMs privately.
 Upstream commit 38fed42bc5022ee71c938351676807a2800fe7d2.
 See P10PERF-KS10-MICROCODE.MD#microsequencer.
@@ -208,7 +208,7 @@ and truncated traces are rejected.
 ### Initial original DSKFA instruction groups
 
 The optional --dskfa argument accepts the local DSKFAA0 extraction
-JSON from p10perf-source-v1. The fixture uses ten original
+JSON from p10perf-source. The fixture uses ten original
 single-word groups, each repeated sixteen times, starting at
 the original CODE address 035104. It initializes AC3 to zero
 as in the original LOOP setup, loads the listed operand data

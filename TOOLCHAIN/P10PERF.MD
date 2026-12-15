@@ -39,11 +39,11 @@ correction rules; p10perf-ks10-seq.py replays observed DEC V117
 and FPGA V130R1 sequencer inputs. These are not a physical timing
 calibration or a substitute for guest execution.
 
-The older narrow-domain JS models, earlier extraction formats,
-DEC-only sequencer and intermediate RTL modules use functional
-suffixes to keep existing regression domains distinct. In particular,
-cache-reversed and word-layout extractor variants reproduce earlier
-known limitations; they must not be used for new canonical extracts.
+The older narrow-domain JS models and intermediate RTL modules use
+functional suffixes to keep distinct regression domains separate.
+The obsolete cache-reversed and word-layout extractors and the
+DEC-only sequencer have been removed from the current source tree.
+Use the canonical corrected extraction and shared sequencer only.
 Existing model schemas (including p10perf-dskfaa0-v3) and historical
 source fingerprints are preserved. Files named by function do not
 imply equivalent model hashes. Report comparisons still require
@@ -58,3 +58,12 @@ Detailed nominal timing and compiler price qualification:
 - [KA10 dynamic timing](P10PERF-KA10-DYNAMIC.MD)
 - [KI10 dynamic timing](P10PERF-KI10-DYNAMIC.MD)
 - [GCC PDP-6 execution costs](P10PERF-GCC-PDP6-COST.MD)
+
+The KA10/KI10, combined native-form and reference tests are registered
+under unversioned names; see P10PERF-KA10-KI10-INTEGRATION.MD,
+P10PERF-PROCESSOR-REFERENCES.MD and P10PERF-KL10-REFERENCES.MD.
+
+The canonical PDP-6 profiling roots are aggregate, calibration, arithmetic
+and stack; the KL10 reference observer is kl10-class-observer. See
+P10PERF-PDP6.MD and P10PERF-KL10-REFERENCE-PROFILE.MD. The shared
+backend fixture runner is test-p10run-backends.py.

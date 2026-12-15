@@ -1,19 +1,19 @@
-# p10perf: PDP-6 performance analyzer, version 1 (2026-12-02)
+# P10PERF PDP-6 aggregate performance profiling
 
 ## Scope and usage
 
 The standalone host analyzer belongs to daimos-tools
-(p10perf-v1.py, installed as bin/p10perf). The opt-in producer
-is pdp6-aap-batch-v1. The testkit owns the installed regression
-tools/test-p10perf-v1.py, registered as manual p10perf-v1 in
+(p10perf.py, installed as bin/p10perf). The opt-in producer
+is pdp6-aap-batch. The testkit owns the regression
+tools/test-p10perf-aggregate.py, registered as manual p10perf-aggregate in
 SPECIAL_TESTS.tsv. No broad correctness sweep is scheduled.
 
 Example:
 
     P10PERF_AAP_V1=1 p10run --machine pdp6 --emulator aap \
-        --mode deposit --workdir "$TMPDIR/perf-probe-v1" \
+        --mode deposit --workdir "$TMPDIR/perf-probe" \
         --expect got=25 probe.s
-    p10perf report "$TMPDIR/perf-probe-v1/guest.report.txt"
+    p10perf report "$TMPDIR/perf-probe/guest.report.txt"
     p10perf report --json baseline.report.txt
     p10perf compare --same-workload baseline.report.txt candidate.report.txt
     p10perf reference
@@ -130,3 +130,9 @@ after the PDP-6 measurements are trustworthy.
 Installed backend compatibility check: all 82 existing checks passed
 with profiling disabled. Evidence:
 HOME/tmp/p10run-backend-regression-v1.kxawbiej.
+
+2026-12-15: canonical aggregate, calibration, arithmetic and stack
+regressions passed on the freshly built current AAP batch core and
+current analyzer. Earlier revision labels and evidence below refer to
+historical measurements, not required installation filenames. Evidence:
+HOME/tmp/p10perf-common-consolidation.WmZTw4.

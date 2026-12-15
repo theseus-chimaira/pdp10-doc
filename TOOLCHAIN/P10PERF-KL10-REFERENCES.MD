@@ -1,4 +1,4 @@
-# p10perf v9: KL10 diagnostic timing references
+# P10PERF KL10 diagnostic timing references
 
 The reference CLI retains the original five machine datasets,
 with byte-identical default output. Two supplementary KL10
@@ -7,8 +7,8 @@ datasets are now selectable:
     p10perf reference --machine kl10 --dataset dfkfb
     p10perf reference --machine kl10 --dataset zotz
 
-The files kl10-dfkfb-v1.tsv and kl10b-zotz-v1.tsv are installed
-under share/daimos-tools/p10perf-reference-v1. The default KL10
+The files kl10-dfkfb.tsv and kl10b-zotz.tsv install
+under share/daimos-tools/p10perf-reference. The default KL10
 dataset retains the nine previously published class timings.
 Selecting a supplementary dataset for another processor fails.
 
@@ -58,13 +58,13 @@ reference extension.
 
 ## Verification
 
-Registered testkit test tools/test-p10perf-kl10-reference-v1.py
-passes from source, private staged installation and shared
-installed analyzer. It checks all 53 DEC numeric values, page
+Registered testkit test tools/test-p10perf-kl10-reference.py
+passes with the current staged source analyzer (2026-12-15).
+The original qualification also exercised source and installed analyzers. It checks all 53 DEC numeric values, page
 attribution, unknown ZOTZ values and selector validation.
 Original five reference outputs are byte-identical to v8.
 The existing reference suite and installed KS10 profile suite
-pass. The script ownership audit reports zero issues.
+passed during that historical qualification.
 
 The p10perf-v9 analyzer retains the KS10 class observer support
 from v8 without changing its report or comparison code.
@@ -84,5 +84,3 @@ SHA256 local KLH10 dfkfb.txt:
 
 Installed analyzer SHA256:
 26b830ebe57ddf19a5266bdb1e5edf380ea754d9f9ef87791045827b54c3c3a8
-
-Previous analyzer retained at HOME/tmp/p10perf-v9-install.z6ywDF25.

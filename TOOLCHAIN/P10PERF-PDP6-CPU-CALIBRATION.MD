@@ -46,7 +46,7 @@ is one executable line plus its explanatory comment.
 ## Verification
 
 New registered manual test:
-pdp10-testkit/tools/test-p10perf-arithmetic-v1.py.
+pdp10-testkit/tools/test-p10perf-arithmetic.py.
 
 All eight signed IDIV cases pass their independent quotient and
 remainder assertions. The four negative-dividend cases increase

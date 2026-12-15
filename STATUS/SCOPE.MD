@@ -212,7 +212,15 @@ Historical checkpoint locations and migration ledgers are retained.
 The native guest-toolchain registry is separate: use
 make test-daimos-native-toolchain-list and
 make test-daimos-native-toolchain-verify for discovery and offline
-dispatch checks, not as evidence of guest execution.
+dispatch checks, not as evidence of guest execution. Standalone compiler
+and assembler tests belong to pdp10-testkit. Its manual entry point is
+`run-special-tests.sh`; aggregate execution requires the existing
+reviewed-manual-roots.tsv contract to match SPECIAL_TESTS.tsv. The
+current ownership and dispatch blockers are maintained in the respective
+testkit TODO files. Use the canonical audit commands in the pdp10-testkit
+README rather than historical report commands. Do not treat a static
+registry check as acceptance or widen the reviewed manual selection
+merely to make dispatch pass.
 
 Retired mutable-memory compression and the removed D6LZ36 file
 codec have no active implementation acceptance targets. Retain tests

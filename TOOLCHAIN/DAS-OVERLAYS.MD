@@ -24,8 +24,37 @@ DOVL02 DSH evidence predates the accepted DOVL format and is not a
 current format comparison.
 
 The host utility and its Unix manual are installed. The native
-OVLPACK implementation, word I/O, native MAKE and full self-hosting
-remain open. OVLPACK.SIXMD is a draft and is not installed.
+OVLPACK command interface, DOBJ symbol/manifest integration, native
+MAKE and full self-hosting remain open. OVLPACK.SIXMD is a draft
+and is not installed.
+
+### Common packing core and native word I/O (2026-12-15)
+
+The shared ovlpack-core.c implements DXR layout admission, payload
+checksums, stream directory construction, payload copy and identity
+hashing, bundle checks and exact resident relink comparison. Unix
+container I/O and native descriptor I/O are separate adapters. The
+native adapter reuses nd_read_exact, nd_write_exact and nd_seek.
+Operations stream in 64-word blocks, using one payload buffer and
+two buffers for exact image comparison, independent of bundle size.
+No new format, verification policy or loader changes.
+
+The host regression reproduces the old Python reference for all six
+DAS overlays, manifest and DOVL. The fresh native DAS cross-build
+has an identical resident DXR and 39641-word bundle with the same
+14336-word allocation. Static/dynamic window tests and all 15
+existing negative controls pass.
+
+A KCC-built test program in a real 256K PDP-6 DAIMOS guest packs
+65-word and 5-word overlays in reversed stream order, with a
+32-word protected tail for the first overlay. The 82-word DOVL
+is byte-identical to the host reference, including identity
+055352744064. Bundle readback, altered-payload refusal and exact
+resident relink comparison pass. The root is CLEAN after HALT.
+Test-only MAPSEED supplies the host map octets and generated
+layout constants; it is not a production map format. Native
+DOBJ symbol lookup, manifest object output and CLI are still open.
+The existing host installation was not changed.
 
 ### Native fixed-base symbol export and identity arithmetic
 

@@ -2,6 +2,30 @@
 
 Historical research and qualification from 2026-12-02. Model fingerprints, measurements and limits are retained. The current backend is described in P10PERF-KS10-RTL-BATCH.MD; no physical calibration or new qualification is claimed here.
 
+## Current regression entry points
+
+Use the abort-admission preparation, not the production MOS/refresh
+model. Both independent timer regressions were rebuilt and rerun with
+system Verilator on 2026-12-15. The short interrupt test stops after the
+original ITRCLK prologue; the full test executes the original listing
+and checks the actual guest reciprocal and table store.
+
+    python3 p10perf-ks10-rtl-prepare-abort-admission.py UPSTREAM PREPARED
+    mkdir INTERRUPT_EVIDENCE ITRCLK_EVIDENCE
+    python3 ../pdp10-testkit/tools/test-p10perf-ks10-timex-interrupt.py \
+        --rtl PREPARED --extraction dskfa-fixtures.json \
+        --milliseconds 4 --evidence INTERRUPT_EVIDENCE
+    python3 ../pdp10-testkit/tools/test-p10perf-ks10-timex-itrclk.py \
+        --rtl PREPARED --extraction dskfa-fixtures.json \
+        --listing dskfa.seq --evidence ITRCLK_EVIDENCE
+
+Both complete summary objects match the earlier qualified results.
+The 1000-ms run verifies all final listing, timer-tick and arithmetic
+assertions in a fresh execution. Evidence:
+HOME/tmp/ks10-final-consolidation.eNYTKZ. Generated basenames are
+unversioned; serialized schema identities are unchanged. No further
+calibration or promotion of the experimental model is implied.
+
 <a id="timex-smoke"></a>
 
 ## KS10 timer interrupt smoke test and cancelled capture repair
@@ -34,8 +58,8 @@ transaction to be admitted to the memory wrapper.
 
 ### Repair
 
-p10perf-ks10-rtl-prepare-v11.py extends v10 with adapter
-p10perf-ks10-cpu-memory-v5.sv. Admission is qualified
+p10perf-ks10-rtl-prepare-abort-admission.py extends v10 with adapter
+p10perf-ks10-cpu-memory-abort-admission.sv. Admission is qualified
 by NOT reset and NOT abort_mem (abort or NXM). The
 wrapper retains its legality checks and cancellation
 of outstanding transfers. This does not bypass page
@@ -93,8 +117,8 @@ calibration is justified by a four-millisecond test.
 
 ### Reproduction
 
-    python3 p10perf-ks10-rtl-prepare-v11.py UPSTREAM NEW_RTL
-    python3 ../pdp10-testkit/tools/test-p10perf-ks10-timex-v1.py \
+    python3 p10perf-ks10-rtl-prepare-abort-admission.py UPSTREAM NEW_RTL
+    python3 ../pdp10-testkit/tools/test-p10perf-ks10-timex-interrupt.py \
         --rtl NEW_RTL --extraction dskfa-fixtures-v3.json \
         --milliseconds 4 --evidence NEW_EVIDENCE
 
@@ -148,8 +172,8 @@ fast relative to a millisecond. No oscillator adjustment
 or benchmark-fitted offset has been applied.
 
 The final source-hash and tick-count assertions were
-audited against the successful saved run after adding
-them; the CPU was not rebuilt for these host-only checks.
+originally audited against the saved run and now also pass
+in the fresh canonical regression described above.
 Evidence HOME/tmp/p10perf-ks10-timex-1000ms-v1.DjqHSYIm
 (summary-audited-v2.json, events-v1.txt, build-v1.txt).
 Short smoke evidence HOME/tmp/p10perf-ks10-timex-full-v2.H23emAuA.

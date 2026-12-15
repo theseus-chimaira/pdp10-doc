@@ -78,7 +78,7 @@ identical non-degenerate ranges can therefore be inconclusive.
 
 ### Verification
 
-The registered tools/test-p10perf-ki10-v1.py suite passed
+The registered tools/test-p10perf-ki10-core.py suite passed
 against the private candidate and installed executable.
 The three-instruction direct fixture has 2020 ns execution,
 2206 ns nominal residual/initial fetch and 4226 ns combined.
@@ -457,7 +457,7 @@ elapsed times of equivalent workloads within each model identity,
 not elapsed-time comparisons between v4 and v5. Aggregate interval
 width is a discrimination metric, not a physical timing error estimate.
 
-The new testkit suite `tools/test-p10perf-ki10-v5.py` exercises ten
+The new testkit suite `tools/test-p10perf-ki10-fetch-overlap.py` exercises ten
 actual guest programs: comparison/conditional jump, logical skip,
 JRST conservative allowance, core store, core and fast LDB, core
 ILDB, core DPB, and PUSHJ/POPJ. It checks guest result words, executed

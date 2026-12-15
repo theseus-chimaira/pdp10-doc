@@ -62,7 +62,7 @@ storage relative to the existing 8 KiB opcode histogram.
 The legacy P10PERF_AAP_V1=1 profile remains supported.
 If both options are enabled, v2 takes precedence.
 
-p10perf-v2.py (installed as bin/p10perf) accepts both versions:
+The analyzer p10perf.py (installed as bin/p10perf) retains both report formats:
 
     p10perf memory-reference
     p10perf report guest.report.txt
@@ -125,7 +125,7 @@ a physical speedup measurement.
 ## Verification and installation
 
 New registered manual test:
-pdp10-testkit/tools/test-p10perf-calibration-v2.py.
+pdp10-testkit/tools/test-p10perf-calibration.py.
 It checks all 14 guest executions, exact current timing counts,
 memory-reference arithmetic and malformed profile rejection.
 The existing v1 aggregate suite passes unchanged in semantics

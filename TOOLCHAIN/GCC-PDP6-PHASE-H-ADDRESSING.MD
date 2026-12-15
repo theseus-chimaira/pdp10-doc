@@ -1185,3 +1185,82 @@ remain open. V2190 private scoped candidate; installed V375 unchanged.
 
 Manifest PDP6-GCC-PHASE-H-SCALAR-PARAM-LOAD-COORDINATE-20261212-V2202.json
 SHA256 5fa8a28bc60d3f3c1b18d33b800bec2d40e6cfccee65fe7801b16004468553c1.
+
+## Shared native residual byte advancement for size and speed
+
+The existing local Type166 O2 native residual IBP sequence also
+benefits Os on defined nonvolatile static arrays with a continuous
+byte origin. The same width and positive aligned residual tests,
+whole-word coordinate adjustment, and live-object restriction apply
+to both levels. General raw-pointer adjustment and the subsequent
+physical accesses are unchanged. No additional pointer proof or
+verification mechanism is required by this admission.
+
+The qualified private increment changes sixteen Os profiles: Complex
+Words, Record Byte Position, DI Roots and SF Parameter. It saves 214
+resident words in each H1024 mode, 6402536 model ticks in nofold and
+6410806 in legacy, with no stack or absolute timing losses. G462
+remains identical to the predecessor. O0, O1 and O2 objects are
+unchanged; all 256 relative O2 timing comparisons still pass. Relative
+Os size deficits fall from 32 to 19, with 60 excess words remaining.
+The existing physical observer is retained for its scoped coverage;
+broader direct access, local-Y, KCC and production qualification
+remain separate.
+
+## Shared even-stride parameter and floating coordinates
+
+Use the existing low-half native9 guard load coordinate for
+word-addressed by-value parameters at both Os and O2. Keep the
+memory-home, even-stride, byte alignment and field-width tests.
+Also admit the existing Os two-position scalar SF coordinate at O2
+for named continuous-record arrays. Preserve the static word-origin
+proof, nonvolatile restriction and exact floating bit transfer.
+
+The isolated Os improvement introduced four relative O2 timing
+deficits in SF Parameter. Sharing the named SF coordinate removes
+all four without an absolute loss. The combined private increment
+saves 102 resident words, 54884586 model ticks and two summed peak
+stack words across twelve changed profiles in each H1024 mode.
+All 462 frozen assemblies remain unchanged. The existing observer
+passes at both levels, 32 profiles, 512 intervals and 1584 requests.
+All 256 O2 timing comparisons pass; Os retains 17 relative size
+deficits totaling 47 words. This does not constitute production
+promotion or additional physical-path coverage.
+
+## Shared bounded native byte index reduction
+
+The existing local Type166 bounded native9 coordinate reduction is
+also profitable at Os. An exact in-place mask of 7 before the
+destructive symbolic native9 pattern bounds the word quotient to
+zero or one. Reuse the conditional increment and the original
+immutable selector-table HLL after masking the index to 3. Preserve
+the distinct nonfixed accumulator, death and unused note, control
+flow boundary and recognizer guards. Physical accesses are unchanged.
+
+Four Scalar Store Os profiles each save one resident word and 65740
+model ticks, with unchanged peak stack. Both H1024 modes pass with
+no absolute losses, G462 is identical to the predecessor, and O0,
+O1 and O2 objects remain identical. All O2 timing comparisons pass.
+Relative Os size deficits total 43 words in 17 profiles. Direct
+physical-path and production qualification remain separate.
+
+## Shared multiword parameter home address
+
+For local word-addressed by-value parameters, materialize a legal
+register-plus-constant effective address directly with MOVEI when
+the byte coordinate is a single constant-multiplied stride of at
+least two words. The common helper serves Os low-half native9 guard
+loads and O2 full-pair coordinates. Ordinary CSE shares the base;
+the existing bit-transfer, volatile and memory access rules remain
+unchanged. Keep smaller or combined coordinate expressions on their
+existing path: unrestricted base materialization and destructive
+quotient reuse both caused absolute cost losses.
+
+The scoped private increment changes four Os and fourteen O2 objects.
+It saves 40 resident words and 6809675 model ticks in nofold, or
+6812338 ticks in legacy, with unchanged peak stack. Both H1024 modes
+pass without absolute losses, G462 is identical to the predecessor,
+and the existing observer passes 32 profiles at both optimization
+levels. All O2 timing comparisons pass. Relative Os size deficits
+total 39 words in 17 profiles. Broader physical-path and production
+qualification remain separate.

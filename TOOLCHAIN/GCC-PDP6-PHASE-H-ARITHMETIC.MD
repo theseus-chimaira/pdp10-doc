@@ -418,3 +418,27 @@ V2153 private scoped candidate; installed V375 unchanged.
 
 Manifest PDP6-GCC-PHASE-H-SHORT-LOOP-AFFINE-20261212-V2161.json
 SHA256 2987528e5af98cd29098e56970369d206e5d4380b1b011746e1cb7d38549847f.
+
+## Shared bounded residual factor
+
+For generic local Type166 O2, a bounded two-bit selector may feed
+both a scaled modular product and its unscaled odd factor. After
+the existing exact REG_EQUAL and local AND 3 proof, expose the
+scaled product as a recognized scalar MULT followed by ASHIFT.
+Normalize a later matching decomposed PLUS with the exact factor
+note to the same MULT. The odd coefficient is (1 << a) + 1,
+with a at most three and a positive residual shift. Restrict the
+search to a bounded interval without loop boundaries or input
+redefinitions; require scalar pseudo destinations and validate
+both replacements as one group. Introduce a fresh scalar pseudo
+and refresh the GCSE register bound. Ordinary GCSE determines
+availability, including across calls. No assumption about memory
+stability or physical register preservation is added.
+
+The private candidate qualifies both generic RH18 integer ABIs:
+two resident words and 30797 model ticks saved per profile, with
+unchanged peak stack. Both H1024 modes pass without absolute
+losses, and all 462 frozen assemblies remain identical to the
+previous candidate. Native O2 and all other optimization levels
+remain unchanged. This establishes the scoped optimization, not
+production promotion or broader physical coverage.

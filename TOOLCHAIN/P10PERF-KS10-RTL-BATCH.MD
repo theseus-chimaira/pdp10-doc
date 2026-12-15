@@ -13,8 +13,12 @@ Build from the pinned clean KS10FPGA checkout with:
     python3 p10perf-ks10-rtl-prepare.py SOURCE PREPARED
     python3 build-p10perf-ks10-rtl.py --rtl PREPARED --destination NEW_BUILD
 
-The builder supports --verilator and --verilator-root for a locally
-available Verilator installation. The generated engine uses obj/Vtb,
+The development host uses the Alpine packages verilator and
+verilator-dev (5.054-r0), with gawk and a host C++ toolchain.
+The optional V117 mux cross-check uses the system iverilog package.
+No private tool installation or VERILATOR_ROOT override is needed.
+The builder supports --verilator and --verilator-root for alternate
+installations. The generated engine uses obj/Vtb,
 crom.dat and drom.dat. Keep NEW_BUILD in place because ROM paths are
 compiled into the executable. Select it with P10PERF_KS_RTL_BUILD
 and use p10run --emulator ks10-rtl. The installed command is
@@ -29,6 +33,14 @@ preparation and this experiment each reproduced the corresponding
 The canonical engine was rebuilt and passed the existing RTL batch
 and report comparison test. Model hashes remain content-derived;
 a new build requires new matched timing baselines.
+
+The current focused regression is test-p10perf-ks10-rtl-batch.py;
+the independent reference observer uses test-p10perf-ks10-class-observer.py.
+Both passed with freshly built current backends and the current analyzer
+in an isolated prefix on 2026-12-15. The live prefix lacked the required
+canonical GCC freestanding archive; the tests reused the existing
+qualified private toolchain. The production installation was not changed.
+Evidence HOME/tmp/ks10-final-consolidation.eNYTKZ.
 
 The following records the original qualification and installed
 engine with historical names and fingerprints.
@@ -83,14 +95,14 @@ For two successful guest reports:
     p10perf compare --same-workload baseline.report.txt candidate.report.txt
 
 The default emulator and default test matrix are unchanged.
-The optional focused test is tools/test-p10perf-ks10-rtl-batch-v1.py
+The optional focused test is tools/test-p10perf-ks10-rtl-batch.py
 in pdp10-testkit (registered manual in SPECIAL_TESTS.tsv).
 
 To build a new engine from a clean upstream KS10 FPGA source checkout,
 use the existing preparation pipeline in daimos-tools:
 
-    python3 p10perf-ks10-rtl-prepare-v10.py SOURCE PREPARED
-    python3 build-p10perf-ks10-rtl-v1.py --rtl PREPARED --destination NEW_BUILD
+    python3 p10perf-ks10-rtl-prepare.py SOURCE PREPARED
+    python3 build-p10perf-ks10-rtl.py --rtl PREPARED --destination NEW_BUILD
 
 The builder requires Verilator, gawk and a host C++ toolchain.
 An alternate Verilator executable/root can be supplied explicitly.

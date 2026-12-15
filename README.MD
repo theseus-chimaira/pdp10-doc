@@ -5,16 +5,18 @@ for DAIMOS and the sibling PDP-10 toolchain trees.
 
 ## Authoritative state and worklists
 
-- DAIMOS/PROJECT-STATE.MD: current state and versioned acceptance history.
-- DAIMOS/TODO.MD, kcore-todo.md and SIZEOPT.MD: open kernel/platform work.
+- DAIMOS/PROJECT-STATE.MD: concise current state and scoped acceptance.
+- DAIMOS/TODO.MD and kcore-todo.md: open kernel/platform work.
+- DAIMOS/KCORE.MD and SIZEOPT.MD: resident boundaries and RAM measurement rules.
 - DAIMOS/TODO_USERSPACE.MD: sole userspace/native-toolchain roadmap.
 - DAIMOS manuals live under userland/manual, not in this repository.
 - daimos-testkit: OS and guest-native integration tests and evidence.
 - pdp10-testkit: standalone compiler/assembler and ISA tests.
 
-Dated reports describe their tested revision/profile. They are not
-independent current worklists. Superseded plans and transient handoffs
-belong in Git history; preserve durable ABI and test evidence.
+Dated reports describe their tested revision/profile, not current worklists.
+Superseded plans, chronological PROJECT-STATE diaries and transient
+handoffs belong in Git history. Update current state in place; preserve
+durable ABI contracts and source-qualified acceptance evidence.
 
 ## Reference index
 

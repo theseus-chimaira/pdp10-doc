@@ -1,4 +1,4 @@
-# p10perf: Type 166 carry timing calibration, version 1 (2026-12-02)
+# P10PERF Type 166 carry timing calibration
 
 ## Physical reference
 
@@ -58,7 +58,7 @@ The production change is confined to apr.c (+34/-14).
 ## Verification
 
 New registered native regression
-misc/compat/test-aap-carry-timing-v1.sh includes the actual APR
+misc/compat/test-aap-carry-timing.sh includes the actual APR
 core and compares its word-parallel timing calculation with an
 independent per-bit arrival-time oracle. All 365647 comparisons
 pass (111 boundary/halfword cases, all 65536 pairs of 8-bit
@@ -112,3 +112,7 @@ Check remaining memory ACK, read-write pause and relocation
 timing, and investigate interleaving without replacing the
 existing scheduler. Host throughput impact of the carry helper
 has not yet been benchmarked.
+
+2026-12-15: the canonical direct carry regression passes with the
+current AAP sources. Its C fixture is byte-identical to the previous
+registered fixture; the shared private build uses explicit C99.

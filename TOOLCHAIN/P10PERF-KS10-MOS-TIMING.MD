@@ -147,7 +147,7 @@ The uploaded DEC EK-0KS10-TM-002 figures 5-27, 5-28 and
 boundaries documented in
 P10PERF-KS10-MOS-TIMING.MD#mos-waveforms.
 The v8 private preparation extends v7 and replaces
-mos-port-v2 with p10perf-ks10-mos-port-v3.sv. The
+mos-port-v2 with p10perf-ks10-mos-port-waveform.sv. The
 existing write-strobe and ordinary-I/O timing changes
 remain in place. Refresh is independently implemented
 but not attached to the full CPU yet.
@@ -187,7 +187,7 @@ backing ACK, cancellation and late write recovery.
 
 ### Refresh scheduler
 
-p10perf-ks10-refresh-v1.sv is a T-clock abstraction of
+p10perf-ks10-refresh.sv is a T-clock abstraction of
 MMC9/MMCB and TM-002 section 5.7.9/figure 5-31. The
 interval counter reloads to 99 after terminal count
 (100 ticks, nominal 15 us); the seven-bit row counter
@@ -253,11 +253,8 @@ constant was used. Keep v8 as a private candidate,
 not a replacement for the existing measurement table.
 
 Reproduce:
-    python3 p10perf-ks10-rtl-prepare-v8.py UPSTREAM NEW_RTL
-    python3 ../pdp10-testkit/tools/test-p10perf-dskfa-rtl-paged-v7.py \
-        --rtl NEW_RTL --peripherals UPSTREAM \
-        --extraction dskfa-fixtures-v3.json \
-        --cases 5,8,9,20,25,35,36,40,52,61,62,63
+    Historical intermediate-model run; the obsolete runner is retired.
+    See P10PERF-KS10-DSKFA.MD for the current uniform fixture.
 
 Local evidence:
 HOME/tmp/p10perf-ks10-waveform-v1.1OarAejk/rtl
@@ -304,7 +301,7 @@ The exact sub-clock data-strobe alignment remains unverified.
 
 ### Corrected transfer semantics
 
-The private preparation tool p10perf-ks10-rtl-prepare-v3.py
+The private preparation tool p10perf-ks10-rtl-prepare-local-write-test.py
 retains the earlier NICOND and cache integration patches and
 uses the versioned transfer, memory and CPU memory v2 RTL
 modules. V1 modules and preparation remain reproducible.
@@ -338,7 +335,7 @@ two cache hits, including a validated read-test hit.
 
 ### Standalone event model
 
-p10perf-ks10-mos-v1.py uses integer nominal T clocks, constant
+p10perf-ks10-mos.py uses integer nominal T clocks, constant
 state, and no per-instruction guest memory allocation.
 An uncontended read reserves the single memory controller
 until command+6 ticks (clean) or command+7 ticks (corrected).
@@ -355,7 +352,7 @@ resolution, with response and next command available at the
 same modeled boundary for reads. It is not a complete
 backplane arbiter or a physical gate-level timing model.
 
-The registered test-p10perf-ks10-mos-v1.py passes 17278
+The registered test-p10perf-ks10-mos-schedule.py passes 17278
 schedules (13182 exhaustive write scheduling combinations
 and 4096 mixed transactions), plus directed overlap, ECC,
 local-read and invalid-input checks.
@@ -387,9 +384,9 @@ and KL10 follow in that order.
 
 ## KS10 nominal MOS port integration
 
-The private preparation tool p10perf-ks10-rtl-prepare-v4.py
+The private preparation tool p10perf-ks10-rtl-prepare-mos-read.py
 extends v3, retaining local write tests and the verified cache
-adapter. It copies rtl-v1/p10perf-ks10-mos-port-v1.sv into
+adapter. It copies rtl/p10perf-ks10-mos-port-read.sv into
 the private CPU tree. Upstream and installed tools are unchanged.
 
 The experimental core requires a native 150 ns phase-1 clock
@@ -425,14 +422,14 @@ mode is enabled.
 
 ### Tests
 
-Registered testkit test-p10perf-ks10-mos-port-v1.py passes 39
+Registered testkit test-p10perf-ks10-mos-port-read.py passes 39
 directed checks, including six/seven-tick read response,
 backing-store delay, cancellation and provisional write
 recovery. Five grants, four responses. An initial testbench
 assertion sampled a combinational signal before it settled;
 the test now checks after the signal propagation interval.
 
-test-p10perf-ks10-mos-paged-v1.py builds the prepared CPU
+test-p10perf-ks10-mos-paged.py builds the prepared CPU
 using native clock timing and checks real paged MOVE/MOVEM
 and ADDM fixtures with cache enabled and disabled.
 All four runs pass architectural, external transfer and
@@ -499,11 +496,11 @@ transaction finishes before refresh starts.
 
 ### Implementation
 
-p10perf-ks10-rtl-prepare-v10.py extends private v9.
-p10perf-ks10-mos-port-v4.sv adds inhibit_grant to the
+p10perf-ks10-rtl-prepare.py extends private v9.
+p10perf-ks10-mos-port.sv adds inhibit_grant to the
 v3 port. Inhibition affects only new grants, not an
 admitted command, data transfer or recovery.
-p10perf-ks10-mos-refresh-v1.sv combines that port with
+p10perf-ks10-mos-refresh.sv combines that port with
 the unchanged refresh-v1 scheduler. The array is
 available on idle or release_cycle. A pending or active
 refresh inhibits new grants. No global CPU clock gate,
@@ -583,10 +580,10 @@ hit latency measurement.
 
 ### Reproduction and remaining work
 
-    python3 p10perf-ks10-rtl-prepare-v10.py UPSTREAM NEW_RTL
-    python3 ../pdp10-testkit/tools/test-p10perf-dskfa-rtl-paged-v8.py \
+    python3 p10perf-ks10-rtl-prepare.py UPSTREAM NEW_RTL
+    python3 ../pdp10-testkit/tools/test-p10perf-dskfa-rtl-paged.py \
         --rtl NEW_RTL --peripherals UPSTREAM \
-        --extraction dskfa-fixtures-v3.json \
+        --extraction dskfa-fixtures.json \
         --cases 5,8,9,40,52 --cache-off-control
 
 Local evidence:

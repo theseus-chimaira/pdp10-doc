@@ -214,7 +214,7 @@ outside this change. No CPU scheduler or guest OS change.
 
 Standalone verification is in `pdp10-testkit`, without DAIMOS:
 
-    ./run-misc-tests.sh run-id aap-dectape-motion-v1
+    ./run-misc-tests.sh run-id aap-dectape-motion
 
 The registered test builds the actual Type-551/555 and Type-136 sources,
 generates three disposable raw tapes from a patterned SIMH halfword

@@ -1,4 +1,4 @@
-# p10perf: complete PDP-6 instruction reference probes (2026-12-02)
+# P10PERF PDP-6 instruction reference
 
 ## Reference configurations
 
@@ -20,8 +20,8 @@ https://bitsavers.trailing-edge.com/pdf/dec/pdp6/F-61_PDP-6_Brochure_Jul65.pdf
 
 ## Complete instruction tests
 
-The registered testkit test aap-instruction-reference-v1 includes
-the native APR source and observes the existing pulse trace hook
+The registered testkit test aap-instruction-reference includes
+the native APR source and observes the existing direct APR pulse callback
 at the two IT0 boundaries. It executes directly from the actual
 162 fast memory, or from the 161C core module with fast
 accumulators. No batch loader policy is weakened. It checks the
@@ -197,3 +197,47 @@ workloads or circuit-level validation of omitted propagation.
 
 Evidence: HOME/tmp/aap-memory-final-v1.gyZ5FqNN,
 final-reference-v1.log. Registry/ownership audit passes.
+
+## Current direct reference qualification
+
+2026-12-15: all 364 existing instruction reference probes pass with
+AAP source 8b6bf4e42ebad98779c8d6a22f5821f54c87a447. The C fixture
+is unchanged; before/after output is byte-identical, including all
+aggregate ticks. The canonical registry entry also passes through
+run-id. Pulse cancellation, carry, memory latency/relocation,
+DECtape and APR layout regressions pass on the same source revision.
+Evidence HOME/tmp/aap-batch-consolidation.3HMJQP.
+
+## Current instruction batch qualification
+
+2026-12-15: the 34 historical Batch50/Batch100 groups are now canonical
+instruction-named roots. The original host build lacked an explicit C
+dialect, and the old console milestone producer was deliberately removed
+by AAP commit ac603e8. The repair uses explicit C99 and the testkit's
+existing direct APR pulse callback, not restored production diagnostics.
+The test-only aap-batch-probe.c executes the real current APR through
+the existing native fixed-origin DXR batch loader. Preserve the original
+Moby core/Type 162 fast memory configuration and observe IT0/ET0A from
+the actual pulse clock. HALT is accepted only after the actual executive
+HALT instruction and its completion pulse; malformed loader replies and
+execution limits fail. The existing milestone parser is unchanged.
+
+All 2900 cases (ten groups of 50, 24 groups of 100) pass. For each case,
+the original and consolidated guest generators yield identical input
+words and expected results, and both checkers pass on the same actual
+execution record with identical complete tick totals. The common oracle
+retains exact PC sequences, opcode order, XCT nesting, BLT/byte
+continuation, pointer updates, doubleword and memory readbacks. No
+instruction result or timing record is synthesized. The original
+production console trace is not restored and the production P10PERF
+aggregate profiling interface is unchanged.
+
+The direct instrumentation regression passes 20 cases / 60 executions
+(trace output disabled once and enabled twice per case). Canonical
+BLT overlap run-id passes 100/100. Static coverage family labels remain
+identical (177); both DAIMOS-testkit coverage consumers work with the
+canonical aap-kernel-coverage.py path. These are fixture and static
+source results, not full instruction-path coverage, new physical timing
+calibration or qualification of all other historical console tests.
+Evidence HOME/tmp/aap-direct-batch.7LyB6q (all.log, failures.json,
+instrumentation.log, dispatch.log, coverage-before.txt, coverage-after.txt).
