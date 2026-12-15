@@ -143,3 +143,45 @@ No new verification framework, installed binary/snapshot replacement,
 commit or push. No physical hardware test. Other emulator cores
 are outside this correction.
 
+## TS10 build and source consolidation (2026-12-15)
+
+TS10 source commit `323ce95ea21db2afb4b45d3f6a19d07bfc5d5a1e` owns its build and installation in
+the root Makefile. From the repository root, use make build (or make
+all), then make install with PDP10_PREFIX; DESTDIR staging is supported.
+Builds are unprivileged, and installation defaults to direct execution;
+explicit SUDO=sudo or SUDO=doas is available for a protected prefix.
+The previous installation-only atomic binary replacement is retained.
+An empty prefix and missing build products are refused. The existing
+component build directories, host compiler flags and KS batch adapter
+interface are preserved. No new CPU, instruction or device behavior.
+
+Retired 13 paths, including both alternate new/ directories, the old
+KL10 I/O implementation, duplicate VAX command stubs, redundant tape
+declarations, orphan device Makefile, superseded root configurations
+and build.sh. The earlier install-priv script had already been removed.
+The exact originals remain in TS10 Git `cc145ca68fc6bd2822c7cf5880c45d4eaac6badb`.
+The current configuration examples are under src/cfg; the KS10 example
+no longer attaches a private absolute disk-image path. Unlinked unique
+device work and the VAX register-count generator remain, as do the
+PDP-11 and VAX production-build inputs. Tracked files 225 -> 213.
+
+Private clean builds of old and new ts10/dump10 have byte-identical
+.text, .rodata and .data. Direct and DESTDIR installation pass, with
+exact built binary bytes; all/build/install/clean entry-point checks
+and empty-prefix/missing-build refusal pass. Existing TS10 byte-swap
+and configuration-file quit (no configured devices) pass. The separate
+KS10 batch adapter builds. Using the current private p10run and the
+original pure-assembly fixtures, KS10 SIMH/TS10 smoke images compare
+exactly; CTY mailbox and wrong-word/STEP_LIMIT/LOW_CORE controls pass.
+The full existing backend runner cannot initialize because the installed
+compiler prefix lacks canonical GCC freestanding libp10c.a. The shared
+install checker already fails on a differing daimos-testkit helper;
+its TS10 entry now checks the root Makefile instead of build.sh.
+
+A configured KS10 quit additionally exposed repeated socket Accept
+errors; the same configuration and unchanged old build reproduce the
+failure. This is not a new successful configured-system shutdown test.
+No socket runtime fix or claim of full KS10/KL10/PDP11/VAX OS
+qualification is made here. No live prefix installation. Evidence:
+HOME/tmp/ts10-consolidation.cyZrxGFF.
+
