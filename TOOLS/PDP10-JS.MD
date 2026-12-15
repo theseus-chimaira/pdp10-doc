@@ -1,0 +1,177 @@
+# PDP-10 JavaScript KI10 emulator
+
+## Architecture and operation
+
+PDP10-JS provides the original standalone browser frontend and a headless
+Node.js host. Both use the same CPU, floating-point, controller and boot
+scripts; no npm packages or ahead-of-time compilation are required.
+The Node host compiles the classic scripts into one lexical scope using
+vm.compileFunction. Its callbacks supply terminal I/O, panel switches,
+asynchronous image reads and a printer sink. CTY input is queued until
+the guest accepts it. The browser retains its original graphical panel
+and VT52 display; the Node host does not provide a remote panel server.
+
+Install from the checkout with PDP10_PREFIX set:
+
+    PDP10_PREFIX="$HOME/cross" ./build.sh
+    pdp10-js --media-dir /path/to/images
+
+Alternatively run node node.js --media-dir /path/to/images from the
+checkout, or open pdp10.html in the original browser environment.
+The boot monitor starts automatically. Enter HELP or BOOT DPA0.
+Ctrl-] exits an interactive Node session; Ctrl-C is sent to the guest.
+The Node CTY is a raw seven-bit stream, not a VT52 renderer.
+
+The build script checks all six runtime scripts and all 22 bundled
+diagnostic scripts, stages the source snapshot without privilege and
+uses the shared daimos-tools installation-only privilege functions.
+It requires Node.js, Python 3 and Git. The share/pdp10-js symlink selects
+the installed snapshot; bin/pdp10-js launches the adjacent node.js or,
+with --batch REQUEST, the canonical daimos-tools p10run-js adapter.
+SOURCE-COMMIT.txt records the source revision and marks modified tracked
+source. Previous installed snapshots are retained for rollback.
+
+RP03 images are dpa0.dsk through dpa3.dsk; TM10B tape filenames are
+mta0.tap through mta2.tap. The default media directory is the current
+working directory. Local media are opened read-only; guest disk writes
+remain in the RAM cache and are discarded on exit. Each cache miss
+reads at most one 1 MiB block; a partial final block is zero padded.
+Disk words use the existing SIMH little-endian eight-byte container.
+The optional --printer FILE configures a host callback; guest LPT
+dispatch remains disabled. No guest printing acceptance is implied.
+
+## Reference media
+
+### Original disk media
+
+Local installation: $HOME/pdp10-images/tops10-603a-ki10-v1/
+
+| Image | Bytes | 36-bit words |
+| --- | ---: | ---: |
+| dpa0.dsk | 81904640 | 10238080 |
+| dpa1.dsk | 81912832 | 10239104 |
+| dpa2.dsk | 81913856 | 10239232 |
+| dpa3.dsk | 81920000 | 10240000 |
+
+Source: https://skn.noip.me/pdp10/ (not bundled in Git).
+All 40956416 stored words were scanned for valid 36-bit values in
+eight-byte little-endian containers. SHA256SUMS is alongside the images.
+Images are shorter than the controller's nominal full geometry; the
+current cache zero-pads reads at EOF. Source media remain read-only.
+Guest writes are volatile. No magnetic tape image has been validated.
+
+    node node.js --media-dir "$HOME/pdp10-images/tops10-603a-ki10-v1"
+
+At the boot prompt enter boot dpa0, press RETURN when prompted,
+and follow the historical startup/login example in README.md.
+
+## Regression and acceptance
+
+Run the existing native host and real TOPS-10 boot tests from
+daimos-testkit (no historical branch required):
+
+    node tests/host/pdp10-js-node.cjs "$HOME/git/pdp10-js"
+    node tests/host/pdp10-js-boot.cjs "$HOME/git/pdp10-js" \
+        "$HOME/pdp10-images/tops10-603a-ki10-v1"
+
+The second test optionally accepts historical diagnostic program names
+after the media path; those require DIAMON.SAV in the guest search path.
+
+The independent shift-count oracle lives in pdp10-testkit:
+
+    python3 tools/test-ki10-shift-count-v1.py --cpu-root "$HOME/git/pdp10-js"
+
+| Check | Result |
+| --- | --- |
+| Local block read, EOF, missing image, cache padding, printer callback, panel switches | PASS |
+| CTY HELP, missing disk recovery, synthetic RP03 bootstrap to HALT | PASS |
+| Original RP03 BOOTS, TOPS-10 startup, login, SYSTAT | PASS |
+| KI10 shift count decoding, indexed forms and accumulator wrap | PASS (92163 actual XCT cases) |
+| Full DEC diagnostics, graphical browser execution | Not established |
+| Guest printer I/O, real tape, persistent writes, remote panel | Not qualified |
+
+The 2026-12-15 consolidation replay passed the host and original-media
+boot tests both before and after the build-script changes; the shift
+oracle passed against the new staged snapshot. The committed source b578caa was installed on the development host;
+installed source comparisons, the canonical batch launcher, host test
+and original-media boot/login/SYSTAT pass. The CPU, floating-point,
+I/O, boot, browser and diagnostic sources are unchanged. Only the Node
+help text changed. Real boot reached KI603 system 514 with 64 job slots.
+The historical 2026-11-25 boot showed 8002 pages free, a monitor prompt
+in about 20 seconds and a complete acceptance test in about 25 seconds.
+Offline RPA, RPB and DPB messages are expected. Current timings are not
+a performance qualification.
+
+The earlier Termux installation (2026-11-27, a302500, Node.js v24.18.0)
+passed the host regression both in staging and as installed, and launcher
+help. Original TOPS-10 media were unavailable on that host; no OS boot
+or browser acceptance was established. The current build consolidation
+was replayed on the development host using Node.js v26.13.1, not Termux.
+Historical package and hash remain in the Git history of the former
+HOST-PDP10-JS-TERMUX document.
+
+The bundled diagnostic images preserve their original DEC names and
+upstream documentation. The full standalone diagnostic harness,
+remaining correctness work and device limitations are tracked in the
+pdp10-js TODO.md; no new CPU or device features are implied.
+
+## Hardware coverage
+
+### Processor and memory
+
+KI10 instruction-level emulation, not cycle-accurate. One processor.
+36-bit words, 18-bit virtual addresses, 22-bit physical addresses,
+512-word pages and four banks of 16 accumulators. Physical storage is
+hardcoded to 4194304 words (8192 pages) in a JavaScript Array. Number
+represents individual 36-bit words exactly; wide operands are split.
+
+Implemented CPU groups (octal):
+
+| Opcodes | Functions |
+| --- | --- |
+| 000-077 | LUUO/MUUO handling |
+| 100-177 | Byte operations, floating point, double-word operations |
+| 200-277 | Moves, integer arithmetic, shifts, stack, JRST/XCT/MAP |
+| 300-377 | Comparisons, jumps, skips |
+| 400-477 | Boolean operations |
+| 500-577 | Half-word operations |
+| 600-677 | Bit testing and modification |
+| 700-777 | Device I/O |
+
+Executive/user and public/concealed modes, page mapping and protection,
+PXCT, arithmetic flags and traps, indexed/indirect addresses and
+seven-level priority interrupts have implementations. Floating-point
+single, double and long formats are present but incomplete and not
+fully verified. Opcodes unsupported by the actual KI10 must still trap;
+do not introduce later processor instructions as KI10 workarounds.
+
+### Device inventory (octal I/O addresses)
+
+| Device | Address | Current implementation / limitation |
+| --- | --- | --- |
+| APR | 000 | Arithmetic processor control, data switches, clock; timer reset and I/O reset incomplete |
+| PI | 004 | Priority interrupt controls and status; accuracy audit needed |
+| PAG | 010 | KI10 pager and processor serial number 514; accuracy audit needed |
+| PTP | 100 | Constant only, no paper tape punch handler |
+| PTR | 104 | Stub; DATAO affects panel address/operating switches, no paper tape input |
+| TTY | 120 | Single CTY, busy/done and interrupts; raw Node characters, browser VT52 |
+| LPT | 124 | Handler and host output callback exist; dispatcher case commented out |
+| DPC | 250 | RP03 read/write, seek, recalibrate, DMA and interrupts; four online drives |
+| MTC/MTS | 340/344 | TM10B, three units, SIMH tape reads/compare/spacing/rewind; partial, no writes |
+
+RP03 nominal geometry: 406 cylinders, 20 surfaces, 10 sectors per
+track, 128 words per sector = 81200 sectors and 10393600 words per
+drive. DMA control words support 18/22-bit addressing. Ordinary writes
+modify the RAM cache; controller read-verify and write-header commands
+are incomplete. Only dpa0.dsk through dpa3.dsk are online in the
+current controller.
+
+TM10B models record/file spacing, read and compare commands, rewind
+and core-dump packing. Controller status, concurrency, unload and
+error behavior need verification. No real tape acceptance test yet.
+
+Not implemented: DECtape, Type 340 and Type 30 displays, drum
+storage/controllers, card reader, multiple terminal lines / DC10,
+RH10/RH20 Massbus and RP04/RP06, networking, KA10/KL10/KS10 variants,
+multiprocessor operation. These are inventory gaps, not commitments
+to implement every device.
