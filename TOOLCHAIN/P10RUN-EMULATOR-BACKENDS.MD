@@ -76,6 +76,17 @@ Only a HALT with matching assertions is accepted. Budget/wall
 exhaustion returns 124; backend/protocol errors return 125; guest
 mismatches and other guest stops fail. The old SIMH interface remains.
 
+SIMH step/time budget exhaustion is a failed run, even if a stale
+initialized result word equals an expected value. The case-insensitive
+Step expired and Time expired checks were restored in both identical
+host P10RUN sources on 2026-12-15 after the earlier consolidation
+dropped them. The existing source-linked EXTERN/expiry fixture passes
+for both source copies, including successful completion, stale-zero
+step/time expiry, wrong result and low-core controls. The existing
+real PDP-6 SIMH GO/one-step pair also passes with the corrected
+standalone source. No installed runner was replaced; this is a
+focused regression, not a new complete backend acceptance.
+
 Execution budget units are backend-specific. PCjs and TS10 also
 charge indirect address resolution, AAP charges instruction and XCT
 boundaries with a separate micro-pulse ceiling, and KLH10 uses

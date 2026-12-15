@@ -28,43 +28,19 @@ directory with different watermark settings could regenerate KINIT C
 without regenerating the assembler's matching watermark/reserve
 definitions. A preliminary `0577` octal report from such a mixed
 image was **not** a valid stack measurement. The boot and kernel
-Makefiles now use a versioned mode stamp to invalidate the C and
+Makefiles now use a settings-specific mode stamp to invalidate the C and
 assembler KINIT outputs together whenever the reserve or watermark
 setting changes. Testkit `daimos-kinit-mode-invalidation-v655.sh`
 passes mode switches 1 -> 0 -> 1 using the same build directory.
 No permanent KCORE data or instruction words were added.
 
-## 2026-10-28 v638: 32K KINIT image boundary
+## Historical KINIT qualification (2026-10-28 to 2026-10-29)
 
-### v639: optional KINIT stack watermark bounds
-
-### v640: fatal-root stack watermark measurement
-
-### v641: native 32K kernel-only initialization acceptance
-
-### v642: KINIT installed-core detection at larger memory sizes
-
-### v643: native GCC full-profile 96K initialization
-
-### v644: native KCC full-profile 96K initialization
-
-### v645: native KCC full-profile 256K initialization
-
-### v646: native GCC full-profile 256K initialization
-
-### v647: interactive full-profile ROOT login and DSH matrix
-
-### v648: explicit disk-selector fatal-path stack measurement
-
-### v649: native D6FS mount-validation failure watermark
-
-### v650: native MM idle-stack allocation failure watermark
-
-### v651: native BLOCKSET read-service I/O failure watermark
-
-### v652: KINIT bootstrap stack reserve reduced to 256 words
-
-### v653: missing/nonregular SYSTEM/INIT root acceptance
+The observations in this section belong to their original source,
+toolchain and media, not to the current linked image. The current
+bootstrap reserve is octal 0400 (256 words), and mandatory 32K
+kernel-only acceptance is distinct from deferred full 32K login/DSH.
+See STATUS/SCOPE.MD and DAIMOS PROJECT-STATE.MD.
 
 Native PDP-6 SIMH full-profile D6FS root acceptance rejects either
 a missing `/SYSTEM/INIT` directory entry (zero child reference) or a
@@ -95,7 +71,7 @@ producing `?RT` and fatal HALT. The recorded stack high-water is
 (384-word) reserve. The test resolves entrypoints from the linked
 maps, uses no persistent code changes, and verifies CLEAN D6FS media
 before and after. Testkit `daimos-kinit-blockset-read-failure-v651.sh`
-PASS. Missing/nonregular `/SYSTEM/INIT` remains open.
+PASS. Missing/nonregular INIT was subsequently covered above.
 
 On a GCC 96K full-profile KINIT built with stack-watermark support,
 the native PDP-6 SIMH test patches only the live instruction requesting
@@ -114,8 +90,8 @@ selects the disk root successfully, then rejects the invalid D6FS
 superblocks with `?RT` and fatal HALT. Its KINIT stack high-water is
 `0172` octal (122 decimal words) versus the unchanged `0600` octal
 (384-word) reserve. Testkit `daimos-kinit-d6fs-mount-failure-v649.sh`
-PASS. Independent allocation, I/O, and missing-INIT failures remain
-to be measured. Original media is not modified.
+PASS. Allocation, I/O and missing-INIT coverage was added in
+subsequent tests above. Original media is not modified.
 
 The instrumented native PDP-6 48K tape-root boot with console switch
 selector `1` (explicit disk root rather than tape selector `2`)
@@ -140,40 +116,33 @@ root discovery or superblock parser failure. The v647 test checks
 initial CLEAN state, isolates writable disk/drum copies, and verifies
 CLEAN status after successful shutdown.
 
-The independent GCC 256K full-profile disk-root build and SIMH boot
-PASS, with KINIT image end `107421`, `0600` octal stack reserve,
-correct `MEM 256 K`, DSK270/DRM236 and BSET/LOGSTR/MEMFS/D6FS
-initialized and a breakpoint at `proc_boot_init` (`063067`). Testkit
-`daimos-kinit-full256-gcc-v646.sh` PASS. Both 96K and 256K full-profile
-GCC/KCC kernel-only gates were covered by that run. It did not qualify interactive DSH.
+### Installed-core detection and full-profile initialization
 
-The KCC full-profile disk-root image builds with 256K configured core
-and reaches the linked `proc_boot_init` boundary on native PDP-6 SIMH.
-KINIT ends at octal `113573`, preserving the `0600` reserve. SIMH
-reports `MEM 256 K`, DSK270 and DRM236 OK and BSET/LOGSTR/MEMFS/D6FS
-loaded. Testkit `daimos-kinit-full256-kcc-v645.sh` PASS. This covers
-kernel initialization only, not interactive userland or DSH.
+Historical native PDP-6 SIMH results, before userspace:
 
-The KCC variant of the 96K disk-root full-profile image independently
-builds and boots in PDP-6 SIMH. Its KINIT ends at octal `113573`, with
-the unchanged octal `0600` stack reserve intact. DSK270, DRM236,
-BLOCKSET, MEMFS and D6FS initialize, and the simulator stops at the
-linked `proc_boot_init` entry (`066510`) before userland execution.
-Testkit `daimos-kinit-full96-kcc-v644.sh` PASS. This is not an
-interactive DSH or full 256K acceptance result.
+| Profile/compiler | Installed core | KINIT end (octal) | Result |
+| --- | --- | --- | --- |
+| Lowmem GCC, tape root | 48K, 96K, 256K | Same image | PASS in all three |
+| Full GCC, disk root | 96K | 107421 | PASS |
+| Full GCC, disk root | 256K | 107421 | PASS |
+| Full KCC, disk root | 96K | 113573 | PASS |
+| Full KCC, disk root | 256K | 113573 | PASS |
 
-The 96K GCC full-profile disk-root image builds and boots on native
-PDP-6 SIMH to the map-derived `proc_boot_init` breakpoint. Linked
-KINIT ends at octal `107421`, preserving the `0600`-octal reserve;
-DSK270, DRM236, BLOCKSET, D6FS, and MEMFS initialize successfully.
-The regression `daimos-kinit-full96-gcc-v643.sh` covers full-profile
-kernel initialization, not userspace/DSH or the KCC compiler variant.
+All tests stop at map-derived proc_boot_init and require the expected
+installed-core banner; the lowmem test checks DTC/DSK270, while the
+full-profile tests check disk/drum and filesystem initialization.
+The full-profile tests used the then-current 0600-octal stack reserve.
+The four full-profile tests are separate runs, not one 256K result.
+They do not qualify interactive DSH; see the independent full-profile
+login matrix above.
 
-The native testkit v642 kernel-only matrix runs one instrumented GCC
-lowmem TSFS-root image with 48K, 96K and 256K installed core. All
-three SIMH runs report the expected `MEM` value, initialize DTC and
-DSK270 and stop at the linked `proc_boot_init` entry before userspace.
-This verifies lowmem-image detection, not full-profile or DSH behavior.
+Existing testkit inputs (historical filenames unchanged):
+daimos-kinit-memory-profiles-v642.sh,
+daimos-kinit-full96-gcc-v643.sh, daimos-kinit-full256-gcc-v646.sh,
+daimos-kinit-full96-kcc-v644.sh and daimos-kinit-full256-kcc-v645.sh.
+The three redundant DAIMOS reports are preserved in Git
+`a95e09152d841f2e1aa89094263cc539914fa2d7`, paths design/kinit-memory-profiles-v642.md,
+design/kinit-full96-gcc-v643.md and design/kinit-full256-gcc-v646.md.
 
 The normal GCC 32K tape-root image can be tested without entering
 userspace by stopping SIMH at the final-map `proc_boot_init` symbol.
@@ -199,7 +168,8 @@ value and bounds. Normal uninstrumented KINIT is unchanged. This does
 not establish every failure-path high-water or the 32K kernel-only gate.
 
 The KINIT stack reserve has an exclusive end address. On the v638 32K
-image, `077200 + 0600 = 0100000`, which is beyond installed 32K core.
+image, `077200 + 0600 = 0100000`, which is the exclusive end of installed
+32K core, not a valid word address.
 The optional sentinel-fill and high-water scan routines now stop at the
 last valid word, `end - 1`. This changes only transient KINIT diagnostics,
 not normal stack allocation or permanent KCORE residency.

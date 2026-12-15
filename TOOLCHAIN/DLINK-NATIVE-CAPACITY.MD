@@ -27,6 +27,30 @@ offsets is processed in original order per bounded output window.
 DOBJ3 retains its required strict order. No whole-image buffer or
 object-format change is introduced.
 
+## Unreferenced external declarations
+
+A DOBJ undefined declaration without a symbol relocation does not
+require a provider or archive extraction. The current host linker in
+daimos-tools scans the relocation array; the native file-backed
+linker streams relocation records into two reusable, demand-sized
+36-bit reference bitmaps. These distinguish all referenced symbols
+from references that require a definition when veneer relaxation is
+enabled. The output relocation bitmap is separate and bounded.
+The former three-word temporary reference bitmap was historical,
+not the current native memory layout.
+
+The existing source-linked EXTERN/expiry suite passed on both current
+host source copies on 2026-12-15: unused declarations, actual missing
+providers, selective archive extraction and both relocation halves.
+This is host evidence; the independent native capacity regression
+below does not certify every historical EXTERN control on the guest.
+
+The original November 22 reports are preserved in DAIMOS Git
+`a95e09152d841f2e1aa89094263cc539914fa2d7`, path design/toolchain-extern-expiry-v1812.md,
+and pdp10-doc Git `03e8ef0a0431021f9bcec7ff678a8af2224f3539`, path
+TOOLCHAIN/DLINK-UNUSED-EXTERN-P10RUN-EXPIRY-20261122-V1812.MD.
+See P10RUN-EMULATOR-BACKENDS.MD for the runner contract.
+
 ## Current guest regression
 
 Use `make test-daimos-native-dlink-capacity` in daimos-testkit. It
