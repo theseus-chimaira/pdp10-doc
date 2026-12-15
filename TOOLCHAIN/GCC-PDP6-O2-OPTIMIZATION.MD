@@ -19,6 +19,20 @@ semantic, ABI and physical transaction constraints remain unchanged.
 Relative ranks alone are not rejection gates. See the equal-size speed
 tie-break in GCC-PDP6-PHASE-H-ADDRESSING.MD.
 
+## RAM-first policy clarification (2026-12-15)
+
+The operator approved a bounded timing concession when actual RAM
+consumption decreases. The current phase-H policy allows up to one
+percent more model ticks per matched profile only when resident size
+or peak stack strictly decreases and neither increases. Preserve the
+fixed pre-exception timing reference to prevent cumulative concessions.
+Correctness, semantic, ABI and physical transaction requirements are
+unchanged. Equal RAM still requires non-increasing timing. This
+supersedes the earlier unconditional timing gate; historical results
+below retain their original acceptance criteria. See
+GCC-PDP6-PHASE-H-ADDRESSING.MD, RAM-first timing acceptance.
+
+
 ## Results
 
 | Measure | nofold | legacy |
@@ -165,3 +179,373 @@ in nofold and eight in legacy. Four stack-priority conflicts remain.
 The next task is Os size reduction; retain every absolute gate.
 This is private matrix qualification, not canonical source promotion,
 installation or broader CPU and physical-access qualification.
+
+## Resume O2 after Os size closure
+
+The subsequent Os campaign closed every relative resident-size deficit
+in both assembler modes. Its absolute improvements are retained; the
+resulting relative O2 timing deficits are diagnostic, not regressions.
+
+Extend the qualified nonvolatile native71 pair-result reuse from Os
+to O2. Require both ordered SI subregs to cover the same complete DI
+pseudo. Return that pseudo directly without changing normalization,
+physical representation or memory transaction order. The volatile
+path remains unchanged.
+
+Two DI Roots O2 profiles save four resident words, 373246 nofold or
+377148 legacy model ticks and one summed peak-stack word. Both H1024
+modes pass without absolute losses; G462 exact462 to predecessor,
+canonical DAS2, existing O2 observer16, directed72, field-offset eight
+expected negatives and eight corrected passes, and sibling36 pass.
+O0/O1/Os objects remain unchanged. The Os size gap remains zero.
+Relative O2 timing deficits total 12/2451187 ticks in nofold and
+14/2908434 ticks in legacy. Production qualification is separate.
+
+## Direct symbolic coordinates for scalar loads
+
+Extend the qualified Os direct symbolic coordinate path to O2 for
+nonvolatile full-word scalar loads with the existing named word-origin
+and byte-stride restrictions. Retain the conditional second-word
+access and the existing residual calculation. Avoid materializing a
+separate address accumulator for the second physical reference.
+
+Two generic SF Parameter profiles save one resident word and 373705
+model ticks each; two generic SF profiles save two words and 1581140
+ticks each. Total improvement is six words and 3909690 ticks in both
+DAS modes, with unchanged peak stack. Both H1024 modes pass without
+absolute losses; G462 exact462 to predecessor, canonical DAS4,
+existing O2 observer16, directed72, field-offset eight expected
+negatives and eight corrected passes, and sibling36 pass.
+O0/O1/Os objects remain unchanged, and the Os size gap remains zero.
+O2 timing ranks are 12/1703777 ticks in nofold and 14/2161024 ticks
+in legacy. Production qualification remains separate.
+
+## Native integer pair schedule and bounded symbolic index
+
+At O2, reuse the existing late-tail preserving-store schedule for
+nonvolatile native71 integer pairs on the local Type 166 target.
+Consume the trailing mask directly as on the qualified Os path;
+retain the original physical read/write order and the floating,
+volatile and raw72 schedules. The unrestricted integer experiment
+passed semantic tests but regressed one raw72 PDP-6 DI Roots profile
+by three resident words, 87713 model ticks and one stack word, and
+was rejected.
+
+For symbolic native9 pointer formation, admit the existing destructive
+pattern at O2 when the immediately preceding RTL definition masks
+the index to 7, as already qualified at Os. Reuse the existing
+postallocation death and recognition checks and immutable selector
+table read. Do not admit unbounded generic indices.
+
+The combined private candidate changes four O2 objects. Relative to
+the direct scalar-coordinate predecessor, resident words improve by
+4/5 and ticks by 169973/191170 (nofold/legacy); peak stack is unchanged.
+Two Scalar Store timing deficits close in both modes. Native71 DI
+Roots improves by 19293/40490 ticks across two profiles. O0/O1/Os
+objects remain identical, and there are no absolute cost losses.
+Both H1024 modes pass (nofold EXACT516/REUSED506/PASS2; legacy
+EXACT516/REUSED504/PASS4), G462 exact462 to predecessor, canonical
+DAS4, existing O2 observer16 (256 intervals, 792 requests), directed72,
+field-offset eight expected negatives and eight corrected passes,
+and sibling36 identical. EXACT/REUSED are object-bound evidence,
+not fresh execution of every cell. The existing observer covers its
+V202/V203 fixtures, not every new integer pair transaction context.
+
+The operator explicitly requests closure of all O2 relative timing
+deficits as an optimization objective. The existing absolute acceptance
+gates and the independent Os size closure remain unchanged.
+
+| Remaining timing deficits | nofold profiles / ticks | legacy profiles / ticks |
+| --- | ---: | ---: |
+| DI Roots | 4 / 949204 | 4 / 987622 |
+| AC0 Crossword | 4 / 338400 | 4 / 338400 |
+| SF Parameter | 2 / 246200 | 2 / 246200 |
+| Packed Parameter Array | 0 / 0 | 2 / 397632 |
+| Total | 10 / 1533804 | 12 / 1969854 |
+
+Os relative resident-size deficits remain zero in both modes.
+Evidence: `$HOME/tmp/gcc-o2-integer-schedule-and-bounded-index.sYzbas7n`.
+Manifest SHA256 `7256a05dd0fe2de03918b470c12efbcc388e622b96292915d66916cc4c82bda1`.
+Candidate cc1 SHA256 `5883b2e955bfaf14551064ad55db24102581925c7b4e21b1c523feabd0ead37f`.
+Private qualification only; no installation, commit, push or broader
+production acceptance.
+
+## Native9 literal cost and generic integer-pair selector bias
+
+Price canonical symbolic native9 first-byte constants when materialized
+at O2, using the existing exact first-byte word-address proof. A literal
+read is more expensive than copying its available accumulator value.
+The existing CSE policy can retain and reuse the symbolic value; no new
+peephole or access-verification mechanism is needed. A postreload-only
+price change had no effect. Pricing all symbolic byte-pointer constants
+earlier in CSE introduced one additional stack word in each of four
+Packed Pointer Words profiles, so that wider rule was rejected. The
+qualified rule leaves halfword and other pointer forms unchanged.
+
+For generic local Type166 O2, reuse the existing Os selector-bias
+expansion for nonvolatile byte-aligned complete integer-pair loads:
+negate the extracted selector and add the immediate bias in the same
+accumulator. Retain the native PDP-6 speed-model path: the unrestricted
+O2 trial introduced 780 ticks of loss in each of two native profiles.
+Neither selected rule changes physical transaction semantics.
+
+Combined private qualification changes ten O2 objects, improving four
+resident words and two summed peak-stack words in both DAS modes,
+and 1682582/1681850 model ticks (nofold/legacy). AC0 Crossword closes
+all four timing deficits in each mode and Packed Mixed Align improves
+four profiles. DI Roots improves both generic profiles by 140982/140250
+ticks. No absolute losses; O0/O1/Os objects remain unchanged. Both
+H1024 modes pass (nofold EXACT516/REUSED508; legacy EXACT516/REUSED498/
+PASS10). G462 exact462 to predecessor, canonical DAS10, existing O2
+observer16 (256 intervals, 792 requests), directed72, field-offset eight
+expected negatives and eight corrected passes, sibling36 identical.
+EXACT/REUSED are retained object-bound evidence, not fresh execution.
+
+| Remaining timing deficits | nofold profiles / ticks | legacy profiles / ticks |
+| --- | ---: | ---: |
+| DI Roots | 4 / 808222 | 4 / 847372 |
+| SF Parameter | 2 / 246200 | 2 / 246200 |
+| Packed Parameter Array | 0 / 0 | 2 / 397632 |
+| Total | 6 / 1054422 | 8 / 1491204 |
+
+Os size closure remains intact in both modes. Relative Os equal-size
+speed deficits rise to 14/1908690 ticks due to O2 improvements, not
+absolute Os losses. Existing stack deficits and conflicts are unchanged.
+Evidence: `$HOME/tmp/gcc-o2-native9-cost-and-pair-bias.xJlBmXyx`.
+Manifest SHA256 `46d23b68112ecdb62b09fe9dc66c9280abdf5c4ba6648d3c969fed3c5cdcad4c`.
+Candidate cc1 SHA256 `820f331ee347595a518d4e29b6028b5ce400a0c234c21bb6b2b28e1d1286d660`.
+Private qualification only; direct physical contexts and wider production
+qualification remain separate. No installation, commit or push.
+
+## Complete subtractive product and immediate halfword copies
+
+At native local Type166 O2, admit the existing short modular
+shift/add/sub product in the existing complete-product GCSE policy.
+Require a repeated exact MULT equivalence on a decomposed MINUS,
+the established target cost and recognizer predicate, and the short
+compound shift bound. Retain the existing loop/call-region conditions
+and let ordinary GCSE determine availability. Do not retain partial
+products across calls merely to reconstruct the same coordinate.
+Generic and size-mode product policy is unchanged.
+
+Reuse the existing Os halfword-copy rematerialization before O2 block
+layout. Its existing CFG, hard-register liveness, recognition, and
+single-word immediate guards apply unchanged. Replace the two copies
+with the immediate and eliminate the unnecessary carrier, then update
+liveness before the shared error-result and block-layout passes.
+
+Disabling direct named physical coordinates for odd-displacement
+nonvolatile DI loads increased all four DI Roots profiles by one
+resident word and 110808--112868 nofold ticks; retain the direct path.
+The subtractive-product-only increment improved two native profiles
+by ten resident words, 280116/273566 ticks and two summed peak stack
+words. The independently tested halfword rule improves six profiles.
+Do not sum overlapping effects: the combined qualified candidate
+changes six O2 objects and saves 16 resident words, 1489154/1376880
+ticks (nofold/legacy), and two summed peak stack words in each mode.
+DI Roots improves all four profiles by 357116/350166 ticks, and Packed
+Mixed Grid improves both native profiles. No absolute regressions
+against predecessor or installed baseline; O0/O1/Os objects unchanged.
+
+Both H1024 modes pass (nofold EXACT516/REUSED504/PASS4; legacy
+EXACT516/REUSED502/PASS6), G462 exact462 to predecessor, canonical
+DAS6, existing O2 observer16 (256 intervals, 792 requests), directed72,
+field-offset eight expected negatives and eight corrected passes,
+and sibling36 identical. EXACT/REUSED retain object-bound evidence.
+
+| Remaining timing deficits | nofold profiles / ticks | legacy profiles / ticks |
+| --- | ---: | ---: |
+| DI Roots | 4 / 451106 | 4 / 497206 |
+| SF Parameter | 2 / 246200 | 2 / 246200 |
+| Packed Parameter Array | 0 / 0 | 2 / 397632 |
+| Total | 6 / 697306 | 8 / 1141038 |
+
+Os size closure remains intact. Relative Os stack deficits increase
+to five profiles/seven words as a consequence of O2 stack improvement,
+not an absolute Os loss. SF Parameter diagnosis points to the guessed
+failure-edge layout of consecutive pre-loop checks; the corresponding
+policy change has not been tested. Legacy-only Parameter Array has a
+357997-tick relative change per generic profile between assembler
+modes; it requires separate analysis, not a finding of an assembler
+correctness defect.
+Evidence: `$HOME/tmp/gcc-o2-complete-product-and-halfword-copy.5iZzY35E`.
+Manifest SHA256 `7d30d47d5a5b24a6682836cc408e255c9c8d99526fb0f2f90b6baa3aea547d45`.
+Candidate cc1 SHA256 `d95d20e115993ca96ff3bb933bffd28e91b3c973f05c5143d5a599c0e813ddaa`.
+Private qualification only; no installation, commit, push or wider
+production acceptance. The observer covers existing fixtures rather
+than all physical access contexts.
+
+## Shared preloop error-chain layout
+
+Extend the existing forward-error-chain layout policy at local Type166
+O2. Two adjacent constant inequality guards may share a one-word
+failure result with the following loop's unlikely failure exits.
+Require the existing single-result/terminal-return recognition,
+ordinary CFG edges, consecutive sole-predecessor success blocks,
+a loop-entry fallthrough, two preloop guards and at least two loop
+failure edges including exactly one fallthrough. Preserve the adjacent
+success path rather than placing the common error block between the
+guards based on guessed probabilities. Never override measured branch
+probabilities. The normal CFG layout machinery preserves all edges.
+
+Sixteen O2 objects improve without resident-word or stack cost:
+SF Parameter and Packed Parameter Pair each save 376000 ticks per
+profile, Packed Mixed Byte saves 84600 and DI Roots saves 37600.
+Total reduction 3496800 ticks in each DAS mode. SF Parameter closes
+both remaining relative timing ranks in each mode. O0/O1/Os objects
+remain unchanged; no absolute losses against predecessor or installed
+baseline. Re-testing the previously rejected native selector-bias
+extension after these layout changes still adds 780 ticks in each
+native DI Roots profile; do not adopt it.
+
+Both H1024 modes pass (nofold EXACT516/REUSED508; legacy
+EXACT516/REUSED492/PASS16), G462 exact462 to predecessor, canonical
+DAS16, existing O2 observer16 (256 intervals, 792 requests), directed72,
+field-offset eight expected negatives and eight corrected passes,
+and sibling36 identical. EXACT/REUSED retain object-bound evidence.
+
+| Remaining timing deficits | nofold profiles / ticks | legacy profiles / ticks |
+| --- | ---: | ---: |
+| DI Roots | 4 / 300706 | 4 / 346806 |
+| SF Parameter | 0 / 0 | 0 / 0 |
+| Packed Parameter Array | 0 / 0 | 2 / 397632 |
+| Total | 4 / 300706 | 6 / 744438 |
+
+Os size closure and previous absolute improvements remain intact.
+Relative Os equal-size timing deficits are 14/2660690 ticks as a
+consequence of the O2 improvements; relative stack deficits and
+stack conflicts are unchanged. The two generic nofold DI Roots
+deficits are now only 6580 and 5200 ticks, with larger native gaps.
+Evidence: `$HOME/tmp/gcc-o2-preloop-error-chain.yjUjk7ks`.
+Manifest SHA256 `254f71216a315297b2e15cc956f51d808de0c56f88ffd018e19b88d2d0ba071f`.
+Candidate cc1 SHA256 `4c836ff05733ae11eff6ed551bc724395c4105ab154269eb0653e8f49fc476ff`.
+Private qualification only; no installation, commit, push or wider
+production acceptance. The existing observer is not exhaustive.
+
+## Scalar and halfword selector counts
+
+Reuse the existing Os immediate-bias calculation for nonvolatile
+byte-aligned partial scalar loads from word-addressed named roots
+under generic local Type166 O2. Under native PDP-6 O2, admit the
+existing direct selector-count halfword load for ordinary named and
+parameter roots, as already used for volatile halfword loads. Keep
+the conditional second-word access, representation, and signedness
+handling unchanged. Do not change O0/O1/Os or volatile access policy.
+
+The scalar-bias-only alternative passes both H1024 modes and saves
+four resident words and 293193/294337 ticks. The unrestricted direct
+halfword alternative passes both modes and saves 32 words and
+1995365/1994553 ticks, closing DI Roots, but opens two relative Os
+size ranks totaling 12 words. Use the cost-model split to preserve
+the established Os size objective: the generic assemblies match the
+scalar-bias alternative and the native assemblies match the direct
+halfword alternative. Combined four changed O2 objects save 16
+resident words and 1105324/1105124 ticks, with unchanged peak stack
+and no absolute losses against predecessor or installed baseline.
+All O0/O1/Os objects are unchanged.
+
+Both H1024 modes pass (each EXACT516/REUSED504/PASS4), G462 exact462
+to predecessor, canonical DAS4, existing O2 observer16 (256 intervals,
+792 requests), directed72, field-offset eight expected negatives and
+eight corrected passes, sibling36 identical. EXACT/REUSED retain
+object-bound evidence. All 256 nofold O2 relative timing ranks and
+both Os size matrices close. DI Roots closes in legacy too.
+Only two generic legacy Packed Parameter Array timing ranks remain,
+198816 ticks each (397632 total). The broad volatile parameter byte
+two-position rule saves seven words and 1031364 nofold ticks per
+generic Parameter Array profile but adds one peak stack word in
+each generic Mixed Byte profile; reject that broad admission.
+The legacy Os assembly executes 72 fewer MOVEs after folding; no
+assembler correctness defect has been established. A narrower
+coordinate rule needs separate qualification, including size ranks.
+The independently tried acyclic error-chain extension improved
+eight profiles on the scalar-bias alternative with four additional
+cost-neutral changes; it was not combined or fully qualified.
+
+Evidence: `$HOME/tmp/gcc-o2-halfword-count-policy.VlVHFeQe`.
+Manifest SHA256 `543a5b7d2084db543915bd9902702d6bd91667907a38ce80aa885636359e11e1`.
+Candidate cc1 SHA256 `7b80561db872b89a836970c25275dd5b6b84be1c205abdf4836afcb407422435`.
+Private qualification only; no installation, commit, push or wider
+production acceptance. The existing observer is not exhaustive.
+
+## Shared preloop complemented error result
+
+Reuse the existing preloop error-chain layout also when the common
+one-word error result complements its return accumulator in place.
+The structural requirements on two adjacent preloop guards, ordinary
+forward edges, unlikely loop failure exits and terminal return remain
+unchanged. Only block layout changes; the result calculation and CFG
+edges are preserved. The separate complemented-result rule for a
+bare return remains unchanged.
+
+Twelve changed O2 objects save 2707200 model ticks in each DAS mode
+with identical resident words and peak stack. Packed Parameter Array
+generic profiles save 423000 ticks each, native profiles 253800 each;
+Packed Union Root and Packed Word Stride save 169200 per profile.
+Both remaining legacy generic timing deficits close, with O2 now
+224184 ticks ahead of Os in each. The rejected broad volatile-byte
+load change is unnecessary. No absolute regressions against the
+predecessor or installed baseline; all O0/O1/Os objects unchanged.
+
+H1024 passes both modes (nofold EXACT516/REUSED508; legacy
+EXACT516/REUSED496/PASS12), G462 exact462 to predecessor, canonical
+DAS12, existing O2 observer16 (256 intervals, 792 requests), directed72,
+field-offset eight expected negatives and eight corrected passes,
+sibling36 identical. EXACT/REUSED retain object-bound evidence.
+All 256 O2 timing comparisons per mode now satisfy the objective.
+Os size deficits remain zero in both modes. Relative Os stack
+deficits remain five (seven words), equal-size timing deficits 14
+(2660690 ticks), and stack-priority conflicts six (23316578 ticks).
+The complete O2 timing-rank objective is closed in both DAS modes;
+this is not independent production qualification. Against the
+installed baseline, 312 changed profiles save 2631/2636 resident
+words, 9500084518/9498130886 model ticks and 129 summed peak-stack
+words in nofold/legacy respectively.
+
+Evidence: `$HOME/tmp/gcc-o2-complement-preloop.ixrQzg1E`.
+Manifest SHA256 `ff1a65389e8d1a5542e1c9799672e7e820b174549f7faf972487faf335fafc15`.
+Candidate cc1 SHA256 `ad3c4b645cbfe525b146aa3cc5c2ce5d3596f12c5f72a0f313ab917d161e9b80`.
+Private qualification only; no installation, commit, push or wider
+production acceptance. The existing observer is not exhaustive.
+
+
+## Local inner-loop initializer carriers
+
+Keep constants already moved to an inner initialization loop preheader
+local instead of hoisting them through a calling enclosing loop. Reuse
+the existing loop movable machinery and retain its invariance checks.
+Require private independent full-word constant definitions and uses
+restricted to physical word stores or constant-slice deposits in a
+single inner loop. No memory operation changes. This profitability
+restriction reduces saved ACs at the expense of reloading constants
+once per outer iteration.
+
+Four Indirect Root O2 profiles each change from 747 to 744 resident
+words and from 15 to 13 peak-stack words. Additional time is 118576
+model ticks per profile: 22209689 to 22328265 (nofold), 22167389 to
+22285965 (legacy), respectively about 0.534 and 0.535 percent.
+Aggregate delta per mode: -12 resident words, +474304 ticks, -8
+peak-stack words. Accept these four measured tradeoffs under the
+operator-approved RAM-first timing policy, not under the historical
+unconditional timing gate. The existing qualification recorder checks
+and records predecessor, installed baseline and fixed anchor costs
+separately, with zero rejected losses. Its boundary checks cover the
+1 percent limit, equal RAM and either RAM metric increasing.
+
+Both H1024 modes pass (nofold EXACT516/REUSED508; legacy
+EXACT516/REUSED504/PASS4), G462 exact462 to predecessor, canonical
+DAS4, existing observer32 (512 intervals, 1584 requests), directed72,
+field-offset eight expected negatives and eight corrected passes,
+sibling36 identical. Observer not exhaustive. O0/O1/Os unchanged.
+Installed comparison: 337 changed profiles, 3345/3349 resident words,
+9788397475/9786911348 ticks and 161 summed peak-stack words saved.
+Four relative Os size ranks reopen by three words each, because O2
+improves. Do not reject or inflate the O2 gain. Os stack and O2 timing
+ranks stay closed; admissible equal-size Os timing stays closed.
+Indirect Root peak Os/O2 is 12/13, with O2 smaller by three words;
+two equal-size stack-priority conflicts remain (19360882 ticks).
+Evidence: `$HOME/tmp/gcc-local-initializer-carriers.f90WeKNO`.
+Manifest SHA256 `2ccc217c0768c3efee6b4022e89323caad84c1161b25ea0f1441be61f54e1acd`.
+Candidate cc1 SHA256 `43614ab97f0024db0f67d0be5c1a7277f3df8ed6ed4d7b0245d954dedb735e42`.
+Private qualification only; no installation, commit, push or wider
+production acceptance.

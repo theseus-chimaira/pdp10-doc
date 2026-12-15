@@ -46,6 +46,21 @@ The following section records the earlier implementation and
 qualification under its historical names and fingerprints. Those
 archive hashes do not identify the renamed candidate archives.
 
+## Live KCC installation (2026-12-15)
+
+Current KCC and its matching canonical runtime are installed in
+PDP10_PREFIX. Both compiler views of libp10c.a are byte-identical
+(SHA256 b09e178244a6cd7088cebce4c7dca8ccbe97dd94ed3eb54250dda2c6c55d8a2a).
+The installed KCC binary SHA256 is
+3c22dd517919785dada72be6458b3830e05a34fb0cf6db8f88585874e71d89b9.
+GCC cc1 is unchanged; GCC-specific math/stdio and raw72 migration
+remain outside this qualification. The private KCC/PDP-6 sweep was
+deliberately stopped after 45 PASS, no FAIL and one interrupted cell.
+Live runner accounting and bounded SIMH/AAP tests (4/4) pass.
+Evidence: HOME/tmp/kcc-pdp6-sweep.fDhj0lV3. Previous binaries and
+affected library directories: HOME/tmp/kcc-p10run-install-backup.6Wt6ogYE.
+No complete compiler sweep or native self-host qualification implied.
+
 ---
 
 # Canonical PDP-10 freestanding libraries (2026-12-01, v3)

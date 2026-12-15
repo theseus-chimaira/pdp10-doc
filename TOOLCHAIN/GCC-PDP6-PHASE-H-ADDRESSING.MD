@@ -710,6 +710,37 @@ alternative is a required optimization preference when admissible, not
 a new blanket relative-rank rejection gate. Record unresolved cases and
 qualify general compiler rules using the existing measurements.
 
+### RAM-first timing acceptance (2026-12-15)
+
+The operator approved a bounded timing concession for actual RAM
+savings. This supersedes the unconditional absolute timing gate in
+previous phase-H policy notes for Os and O2. All correctness, semantic,
+ABI and applicable physical transaction gates remain strict. Neither
+linked resident image words nor peak AC17 stack words may increase
+in any matched profile. If both are unchanged, execution ticks may
+not increase. If at least one RAM measure strictly decreases and the
+other does not increase, accept at most one percent additional model
+ticks per profile (100 * positive tick delta <= reference ticks).
+This conservative initial bound is a policy parameter, not a measured
+hardware limit. Do not average gains against losses across profiles.
+
+Apply the exception against the qualified predecessor and installed
+baseline. Also retain a fixed, hash-bound pre-exception reference
+(`gcc-volatile-integer-pair.kJSx8xDD`, manifest SHA256
+`9dd77edddf5e667094d1feab7063b035fe704bd859536fc1a8cca637ca00bd29`)
+for the same matched profiles and both DAS modes. Check this reference
+on subsequent candidates to prevent accumulated timing concessions.
+Do not reset it merely to admit another slowdown. Record every raw
+positive timing delta, RAM saving and accepted exception separately
+from rejected regressions. When resident size and stack are equal,
+prefer the faster form. Relative ranks remain diagnostic; do not
+inflate or slow another optimization level to restore a rank.
+The existing qualification runner and evidence checks are retained;
+only the acceptance decision on measured costs changes. This policy
+applies to the current PDP-6 GCC Os/O2 optimization campaign; it does
+not waive independent production qualification or change other targets.
+
+
 ## O2 destructive native9
 
 Historical record: PDP-6 GCC Phase H: destructive symbolic native9 index V1760.
@@ -1163,9 +1194,12 @@ size ranks totaling six words. Restricting to nonvolatile stores
 passes512 O2/Os cells, eight changed,-118/-18237010/0 vs V2190.
 Full V2198/V2199 H1024 each pass the absolute gates, G462 exact,
 V373 PASS. Nofold size rank closes, but legacy has two one-word
-size deficits for generic SF Parameter at both ABIs. The combined
-manifest assertion correctly rejected that candidate. Do not adopt
-the shared store before closing both rankings.
+size deficits for generic SF Parameter at both ABIs. The then-current
+combined manifest assertion rejected that candidate on relative rank
+alone. This historical admission criterion is superseded by the
+rank-policy clarification above. The current shared full-word parameter
+coordinate admits both loads and stores, including volatile accesses;
+its absolute qualification is independent of relative ranks.
 
 ### Qualification
 
@@ -1264,3 +1298,24 @@ and the existing observer passes 32 profiles at both optimization
 levels. All O2 timing comparisons pass. Relative Os size deficits
 total 39 words in 17 profiles. Broader physical-path and production
 qualification remain separate.
+
+## Shared pair-home address and native halfword advancement at Os
+
+Reuse the multiword parameter-home helper for Os full-pair addresses
+before adding the word quotient. The existing native byte-pointer
+advancement path can also serve Os loads of halfword-width fields
+from established word-addressed parameter memory homes. Preserve
+the existing live-origin, alignment, residual, access and volatility
+conditions; neither change adds a new physical pointer proof.
+
+The combined private increment changes twelve Os objects and saves
+44 resident words, 2261864 model ticks in nofold (2261604 legacy),
+with unchanged peak stack. Both H1024 modes, G462 exact462, canonical
+DAS12, directed72, eight negative and eight corrected field-offset
+checks, 36 sibling pairs and the existing observer16 pass. The first
+observer invocation used an incorrect matrix directory; rerunning
+against the completed matrix passed with the original accessor-body
+binding and physical checks intact. O0/O1/O2 objects are unchanged.
+Os relative size deficits fall to 16 profiles/29 words. Three new O2
+relative timing deficits are diagnostic only. This candidate replaces
+the earlier base-only trial; do not sum overlapping improvements.
