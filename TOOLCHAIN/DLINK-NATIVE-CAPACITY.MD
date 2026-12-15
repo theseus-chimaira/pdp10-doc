@@ -10,13 +10,19 @@ metadata, limits 512 global definitions and 16 archives, and has no
 fixed 48-object array. It retains a bounded static relocation bitmap.
 The canonical native manuals are in DAIMOS/userland/manual.
 
-The separate daimos-tools/native implementation is older: fixed
-48 objects, eight archives, 384 definitions, 96 local symbols and
-DOBJ1-only reader. Its separate Makefile native build is not the
-DAIMOS boot-build implementation. Its old manual limits therefore
-describe that reference, not current DAIMOS. Do not mix the builds;
-source reconciliation and fresh native qualification remain separate.
-The current-source guest qualification below is scoped to native DLINK.
+The old daimos-tools/native DOBJ1-only implementation and its three
+manuals are retired. They remain recoverable from daimos-tools Git
+`dde0fb9a765670096919aafd710f6dd079a4e608`. The daimos-tools `make
+native` target delegates to DAIMOS/userland/Makefile with KCC and
+checks the canonical manuals. Both entry points now produce identical
+DARC, DLINK and OBJDUMP DXRs and symbol maps. DLINK also matches the
+previously guest-qualified executable byte for byte. The independent
+host build and the shared native OVLPACK core remain supported.
+The existing large-DXR regression checks the canonical native source;
+historical native DOBJ experiments obtain their original header from
+Git. No native object format, memory limit or DAIMOS production C
+source changed. The guest qualification below remains scoped to native
+DLINK; no new complete guest boot is implied.
 
 Native DLINK allocates local symbol records, reference bitmaps,
 name storage, global definitions, objects and archive tables on demand.
