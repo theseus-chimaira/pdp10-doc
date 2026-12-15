@@ -50,6 +50,40 @@ Original reports (exact DAIMOS Git snapshot `33720649fc7a7ffb65d085473c80cf5778c
 - `design/file-flock-mode-table-20261026-v424.md`
 - `design/file-vfs-direct-op-cutover-20261026-v442.md`
 
+### Earlier FILE/VFS dispatch consolidation
+
+The October 26-27 scoped optimization sequence established the
+OPEN flag normalization (v436, all 262144 18-bit inputs), compact
+directory projection (v441, all 64 type inputs), common provider
+completion (v431), and shared CREATE/SYMLINK request marshalling
+(v447). The latter retains a zero E argument for SYMLINK.
+The v449 shared TRUNCATE/WRITE guard retains distinct operation
+numbers, read-only and executable-backing checks, four-argument
+restore, and the separate PIPE fast path. The current source still
+uses this guard. RENAME's v472 three-word frame is historical:
+the current vfs_rename uses two read-only probes and a combined
+provider/mount comparison without that older frame.
+
+The v431 fast-path experiment initially grew the image; its accepted
+correction saved three linked words and retained provider lease
+release. v436/v441/v447 saved one word each, v449 saved six and v472
+saved two in their respective historical linked baselines. Do not
+add these deltas to current image measurements. The v473 CREATE
+fallthrough experiment was reverted despite passing focused tests
+because the fully linked image did not shrink. Original focused
+test coverage and limitations remain in the reports. No new runtime
+or timing qualification is claimed here.
+
+Original historical reports (DAIMOS Git snapshot `eaa064894b253456ca3e94c40077fdca6cb7e38a`):
+
+- `design/open-directory-projection-20261026-v441.md`
+- `design/open-flag-register-abi-20261026-v436.md`
+- `design/provider-bridge-no-service-unification-20261026-v431.md`
+- `design/vfs-create-fallthrough-size-experiment-20261027-v473.md`
+- `design/vfs-rename-ac4-stack-20261027-v472.md`
+- `design/vfs-symlink-provider-e-20261026-v447.md`
+- `design/vfs-write-truncate-guard-20261026-v449.md`
+
 The remaining dated sections preserve scoped historical results and
 are not independent current worklists.
 

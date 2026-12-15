@@ -44,6 +44,34 @@ GCC/KCC. MRES sizes unchanged; minimal 32K D6FS/TTY guest passes with
 239 words beyond the unchanged boot stack reserve. Physical media
 fault/recovery and full guest shared-cursor qualification remain open.
 
+## Ordinary regular-file growth: current source contract
+
+The earlier immediate-EOF publication defect is no longer the
+current implementation. In system/kernel/fs/d6fs_runtime.s,
+d6fs_provider_write_words uses the staged-growth flag when
+extending a regular file. d6fs_provider_resize_fcb in
+d6fs_provider_mutation.s updates the in-memory FCB/extent mapping
+but bypasses the final FCB write for staged growth. The provider
+writes the complete requested payload before committing the new
+FCB and rejects short transfers. A failed payload invokes
+d6fs_provider_abort_staged_growth, which rereads the old FCB and
+preserves its allocated extent capacity rather than only its EOF.
+If cleanup fails, offline d6fsck may be required.
+
+Ordinary writes retain their existing count/error ABI. The explicit
+record modifier below separately distinguishes ambiguous final FCB
+publication (-2) from an unpublished record (-1). No rollback frees
+new extents on that ambiguous final publication path. Writes into
+previously allocated data are not undone by staged growth. This is
+not general crash-atomic creation, arbitrary in-place write atomicity
+or torn-media recovery. The existing staged-growth source contract
+test passes (2026-12-15); no new ordinary-write guest cut matrix was run.
+
+Original historical reports (DAIMOS Git snapshot `eaa064894b253456ca3e94c40077fdca6cb7e38a`):
+
+- `design/d6fs-record-atomicity-20261011-v1.md`
+- `design/d6fs-v2-growth-staging-20261011-v1.md`
+
 ## 2026-12-09 V184: explicit ordered record append
 
 `SYS_WRITE_WORDS` accepts the count modifier `SYS_WRITE_RECORD_APPEND`
