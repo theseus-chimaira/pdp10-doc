@@ -1,7 +1,7 @@
 # PDP-6 live-result word increment and decrement
 
 Date: 2026-12-03. GCC commit 6d6559c8; testkit commit e1a18b81.
-Follows P10PERF-GCC-PDP6-COST-20261203-V8.MD.
+Follows P10PERF-GCC-PDP6-COST.MD#complete-pattern-profitability.
 
 ## Cause and implementation
 

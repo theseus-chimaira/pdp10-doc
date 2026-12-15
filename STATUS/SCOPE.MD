@@ -1,3 +1,14 @@
+## Kernel development skills
+
+The local daimos-kcore skill (HOME/git/daimos-kcore) routes kernel
+design and optimization to current DAIMOS/AGENTS.md, PROJECT-STATE.MD,
+KCORE.MD, active TODOs and the KCORE agent contract. It does not own
+kernel layouts or requirements. Use pdp10-asm for instruction-level
+selection. Rank eligible equivalent designs by actual live RAM, then
+matched execution cost, preserving the current functional/release
+scope and existing Policy. Report fixed KCORE, selected MRES and
+actual allocations/phase peaks separately; no size-only campaign.
+
 ## V20261211.37 production scope decision
 
 Retain fixed KCORE near 9.5 KW on PDP-6 and KA10. The former 8K/9K
@@ -19,7 +30,8 @@ PROJECT-STATE.MD; active kernel and userspace gates are in TODO.MD,
 kcore-todo.md and TODO_USERSPACE.MD. This is a scope reference, not a
 second roadmap or release signoff.
 
-Grouped D6CODEC, restricted privileged MEMFS XIP, K01-K09 and scoped
+The canonical D6 block LZ/RLE codec, restricted privileged MEMFS XIP,
+K01-K09 and scoped
 basic KA10 K17 are accepted in their defined source/profile contracts.
 RAW PURE remains OFF by default pending remaining release/RAM gates;
 mutable-memory compression is retired; no compressed disk swap. Complete remaining KCORE fault/profile
@@ -187,3 +199,47 @@ SEE TODO_USERSPACE.MD PHASE 8 FOR THE REMAINING WORK.
 - THE TOP-LEVEL REGRESSION GATE MUST COVER NORMAL MULTIUSER BOOT AND KCC-BUILT
   USERSPACE.
 - COMPILER/ASSEMBLER BUGS TAKE PRIORITY OVER FEATURE DEVELOPMENT.
+
+## Regression entry points
+
+The DAIMOS acceptance matrix is maintained in
+daimos-testkit/tests/validation/daimos-regression-matrix.tsv.
+Use make check for the ordinary host checks, make regression-status
+to inspect the existing checkpoints, and make regression-restart
+for a fresh serial acceptance sweep when explicitly authorized.
+The 32 matrix rows retain their existing scope and order.
+Historical checkpoint locations and migration ledgers are retained.
+The native guest-toolchain registry is separate: use
+make test-daimos-native-toolchain-list and
+make test-daimos-native-toolchain-verify for discovery and offline
+dispatch checks, not as evidence of guest execution.
+
+Retired mutable-memory compression and the removed D6LZ36 file
+codec have no active implementation acceptance targets. Retain tests
+of current RAW PURE, disk swap, and canonical D6 block compression.
+
+Obsolete test generations and completed diagnostic campaigns are
+deleted, not separately archived (operator decision 2026-12-14).
+Committed historical sources remain in Git; independent current
+oracles and their dependencies remain active. Early PURE/MM/Swap
+diagnostics have been reduced by 100 files. Native MM capacity
+and typed exhaustion fixtures pass after harness dependency fixes;
+the no-partner swap fixture still requires a current scheduler
+port. This is not a full native guest qualification.
+
+Deleted 263 historical native grouped-codec experiment files and
+baseline runner from 33 obsolete families. Retained 61 dependency
+files in six early codec families. The current host block-codec
+reference and native low-core/VFS tests pass before and after the
+removal, including all five full DXRs from the earlier complete
+ABI-consolidation build. No new archive, fresh boot or format change.
+The host block-codec reference entry point is
+`make test-d6codec-host-reference` in daimos-testkit. Independent
+historical reference helpers still used by that test are retained.
+
+The native block decoder component entry point in daimos-testkit
+is make test-d6codec-native, replacing the retired D6LZ36 native
+and Stage-1 decoder tests. The fixed-core and VFS adapter suites
+use current linked boot DXRs. This is native component acceptance,
+not Stage-1 cold-boot or size acceptance. The old compressed EXEC
+producer and TSFS lifecycle tests still require a block-codec port.

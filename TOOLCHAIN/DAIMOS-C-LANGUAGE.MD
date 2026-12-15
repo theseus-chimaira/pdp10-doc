@@ -1,6 +1,23 @@
-# Daimos C Language
+# DAIMOS C language
 
 This document consolidates measured PDP-10 KCC/GCC interoperability findings originally maintained in pdp10-testkit. Each subsection preserves its source document and qualification; measurements are not generalized beyond their stated probes.
+
+## Current reading guide (2026-12-14)
+
+The compiler-neutral test types are defined in pdp10-testkit
+support/common/pdp10-types.h. The obsolete daimos-language.h and
+DAIMOS_HAVE_EXACT_INT16/32 statements below describe the initial
+compatibility milestone. Current pdp10_intN_t/pdp10_uintN_t support
+6, 7, 8, 9, 16, 18 and 32-bit value widths in both compilers.
+For legacy KCC char16/char18 versus GCC size(16)/size(18), the
+address-unit layout remains different; use the existing word adapters
+at mixed ABI boundaries. GNU size(16) has a distinct qualified KCC
+spelling/layout; see KCC-SCALAR-SIZE-ATTRIBUTE-20261128-V61N.MD.
+Strict ISO and GNU dialect acceptance are distinct. Do not add a new
+adapter or erase semantic attributes without an actual demonstrated
+need. Use current test-compiler-compat.h and the selected compiler
+headers. Historical installed archive/header names describe their
+recorded installations, not a request for new versioned source names.
 
 ## OS-independent PDP-6 libc BLT acceleration (2026-10-14)
 
@@ -50,19 +67,21 @@ or of libc linkage; those semantic tests remain separately pending.
 
 # DAIMOS KCC/GCC language compatibility v1
 
-## Exact-width common subset
+## Original exact-width common subset (historical spellings)
 
 KCC and PDP-10 GCC share exact signed and unsigned 6-, 7-, 8-, 9-, and
 18-bit integer semantics.  The v13 executable probes verify truncation,
 sign interpretation, integer promotion, array storage independence, argument
 use, and returned values under both compilers.
 
-The canonical spellings are `daimos_intN_t` and `daimos_uintN_t` from
-`support/common/daimos-language.h`.
+The original spellings were `daimos_intN_t` and `daimos_uintN_t` from
+`support/common/daimos-language.h`; use the current pdp10-types.h
+interface described below instead.
 
-## Widths not shared natively
+## Historical missing-width restriction (superseded)
 
-GCC supports exact 16- and 32-bit integer types.  KCC does not.  KCC must not
+At the original milestone GCC supported exact 16- and 32-bit integer types
+and KCC did not. KCC must not
 silently call a 36-bit `int` an exact 16- or 32-bit type.
 
 The shared header therefore reports `DAIMOS_HAVE_EXACT_INT16` and
@@ -147,7 +166,8 @@ Unsigned narrow values also promote to 36-bit `int`: every supported unsigned na
 
 The `DAIMOS_INT*_C` and `DAIMOS_UINT*_C` macros construct word-sized source constants. Assignment to an exact-width object performs the documented truncation. They do not create distinct narrow literal types.
 
-Exact 16- and 32-bit arithmetic remains outside the KCC common language subset.
+The original missing 16/32-bit restriction was superseded by the
+compiler-neutral test types and later scalar-size qualification below.
 
 ## Compiler-neutral PDP-10 test types (2026-11-24, v39b)
 

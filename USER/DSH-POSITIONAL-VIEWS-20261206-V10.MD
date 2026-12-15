@@ -85,7 +85,7 @@ open. No production installation or commit.
 
 Tests in daimos-testkit:
 
-    tests/host/daimos-dsh-positional-expansion-20261206-v10.sh
+    tests/host/daimos-dsh-positional-expansion.sh
     tests/validation/daimos-dsh-positional-live-20261206-v10.sh
 
 Evidence under HOME/tmp:
@@ -93,3 +93,5 @@ Evidence under HOME/tmp:
     dsh-positional-v10.zJWfcN
     edcore-dsh-live-v4-kcc-off.3eyqbi
     edcore-dsh-live-v4-kcc-off.6N75Kb
+
+2026-12-14 test consolidation: The current positional fixture preserves the supported counted-view cases in both profiles; the retired expanded view is historical.

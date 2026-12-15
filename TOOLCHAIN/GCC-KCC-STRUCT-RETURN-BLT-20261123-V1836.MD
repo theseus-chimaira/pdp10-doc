@@ -51,7 +51,7 @@ compiled without optimization for `-O0` and with `-O` for the other
 profiles. Every cell checked direct and function-pointer returns
 of all six structure sizes.
 
-The independent `daimos-gcc-blt-word-frame-v1837` regression passed
+The independent `daimos-gcc-blt-word-frame` regression passed
 16/16 GCC cells. It checks whole-word copies from global arrays to
 global arrays, globals to stack arrays, stack to stack, and stack to
 globals, plus independence after mutating the original source.

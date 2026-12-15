@@ -69,7 +69,7 @@ pass. The script ownership audit reports zero issues.
 The p10perf-v9 analyzer retains the KS10 class observer support
 from v8 without changing its report or comparison code.
 The KS10 reference subtotal is not calibrated elapsed time;
-see P10PERF-KS10-REFERENCE-PROFILE-20261202-V1.MD.
+see P10PERF-KS10-DSKFA.MD#reference-profile.
 
 Evidence: HOME/tmp/p10perf-kl10-reference-v1.Dkt6vFkV,
 kl20-install.pdf and kl20-10-26-v1.jpg through

@@ -77,7 +77,20 @@ WAS CORRECTED RATHER THAN WORKED AROUND IN DAIMOS.
 
 ## 5. VALIDATION
 
-`daimos-testkit` TARGET `test-daimos-wcnsls-raw` BOOTS A REAL PDP-6 DAIMOS
-IMAGE, OPENS `/DEV/WCNSLS` AS ROOT, ENABLES REALTIME SCHEDULING, SUBMITS A
-BATCH CONTAINING RED/GREEN CONO CHANGES AND TWO DATAO POINTS, PERFORMS RAW
-DATAI, AND CHECKS THE SIMH DEVICE TRACE FOR THE EXACT OPERATIONS.
+The retained daimos-testkit target test-daimos-wcnsls-raw builds and
+boots a private PDP-6 DAIMOS image. On 2026-12-14 the original DSH
+admission and private toolchain staging blockers were resolved.
+The next failure, OPEN returning an error (<O), was caused by the
+headless boot configuration disabling WCNSLS. The test now explicitly
+enables WCNSLS while leaving the color-scope window disabled. The
+original C fixture and all access, RTCTL and device trace assertions
+are unchanged. A fresh boot with this corrected setup passes the
+privileged raw DATAI/CONO/DATAO path. The kernel's device admission and
+credential policy are unchanged.
+
+The test source and runner use canonical names
+daimos-wcnsls-raw.c and daimos-wcnsls-raw.sh in daimos-testkit/tests/validation.
+The program opens /DEV/WCNSLS as ROOT, enables realtime scheduling,
+submits a batch containing red/green CONO changes and two DATAO points,
+performs raw DATAI, and checks the SIMH device trace for the exact
+operations. This is not a GUI rendering or negative credential test.

@@ -73,8 +73,8 @@ and 20 missing hosted-library declarations or headers. The 65 link
 failures are all missing printf, vprintf or putchar. The genuine
 DAIMOS console adapter already exists, but requires a real output sink
 and is not automatically suitable for standalone simulator tests.
-See GCC-PDP10-DAIMOS-CONSOLE-LINK-20261123-V1.MD and
-GCC-DAIMOS-CONSOLE-ARGV-GUEST-20261123-V1822.MD. Do not satisfy these
+See GCC-DAIMOS-CONSOLE.MD#archive-linkage and
+GCC-DAIMOS-CONSOLE.MD#guest-and-abi. Do not satisfy these
 symbols with dummy functions or silently weaken the upstream oracles.
 Null-base address probes in static-offset-v61c demonstrate inconsistent
 raw offset versus encoded pointer coordinates; no v61d fix applied yet.

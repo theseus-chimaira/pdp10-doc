@@ -1,11 +1,92 @@
 # DAS ENGINEERING REFERENCE
 
 The embedded SIXMD text below is a historical snapshot, not the current
-manual. The authoritative installed command manual is `das/DAS.SIXMD`
-in the DAS source tree. Consult it for the current CLI, syntax, object
-formats and implementation limits. (2026-12-06)
+manual. The authoritative platform manuals in the DAS source tree are
+`das/DAS.SIXMD` for native DAIMOS and `das/das.1` for the Unix host.
+Consult the relevant manual for current CLI, syntax, object formats and
+implementation limits. The host manual is installed in share/man/man1;
+the native manual remains in share/daimos/manual. (2026-12-14)
 
-## 2026-11-03 V1070: DXR2 ST2 METADATA CHECKING
+The DAS Makefile provides separate build and install operations.
+Manual editing is checked directly with sixmd-check DAS.SIXMD DAS
+and mandoc -Tlint das.1, outside the build and without an additional
+testkit gate. Both checks pass; mandoc is installed on the host.
+
+
+## Utility command manuals (2026-12-14)
+
+The DAS repository now contains Unix section-1 manuals s6text.1,
+s6filter.1, dxrcheck.1 and dxrconvert.1. All five public host manuals
+are installed together. S6TEXT.SIXMD, DXRCHECK.SIXMD and
+DXRCONVERT.SIXMD are provisional native command specifications and
+are not installed until their implementations are available. Native
+S6TEXT should reuse the existing text converters; DXRCHECK should
+reuse DXRINFO. The S6FILTER merge and native DXRCONVERT interface
+remain open. No new automatic documentation test or build gate.
+
+All five Unix manuals and four SIXMD documents validate manually.
+Staged installation/uninstallation, existing S6REC utility tests,
+DXR inspection and five conversion modes pass. No runtime changes.
+
+## Current input options and output formats (2026-12-14)
+
+The public strict-base option and its lowercase compatibility spelling
+are retired. The default assembler accepts the supported instruction
+set; -K retains the historical integer/kernel-I/O profile. The reserved
+-U option for UTF-9 source is a stub: both host and native parsers
+report not implemented and return failure before assembling or opening
+source/output files. No UTF-9 decoder or implicit encoding change is
+introduced. The existing ASCII/S6REC behavior remains.
+
+DXR is the directly loadable executable format (three header words,
+initialized image, relocation bitmap). DOBJ is relocatable linker input
+with sections, symbol definitions/imports and relocation records;
+DLINK produces DXR. The README and both platform manuals summarize
+the formats and explicitly mark UTF-9 support as TODO.
+
+The host fast suite, six old/new exact image/object comparisons, option
+refusal and retained kernel-profile checks pass. The native six-overlay
+build remains within the 14336-word rounded user allocation; native
+guest execution of the new option has not yet been replayed.
+
+## Numeric radix, storage units and POINT positions
+
+The current DAS source manual distinguishes numeric contexts. Ordinary
+`.WORD` expressions default to decimal; instruction effective addresses,
+bracket literal expressions and `.BLOCK` counts default to octal. Use
+explicit radix prefixes for portable source. `.BLOCK` counts 36-bit words;
+`.SPACE` counts four storage units per word, rounded up.
+
+For `POINT size,address,position`, the explicit position is a DEC bit
+number, with P encoded as 35-position. Omitting position (or using -1)
+encodes P=36 for increment-before-access. `POINT 7,TEXT,6` encodes P=29
+(decimal), so LDB extracts the first seven-bit character.
+
+Verified with public DAS and the p10run assembler on PDP-6 SIMH/AAP
+and KA10 SIMH: `MOVEI 1,10` produces octal 10, `MOVE 1,[16]` produces
+octal 16, `.WORD 16` produces octal 20, `.BLOCK 10` reserves octal 10
+words, and `.SPACE 0D9` reserves three words. The earlier pointer probe
+checked the encoded P field, LDB and ILDB results. The assembled objects
+matched between public and compatibility assembler entry points. The
+manual corrections do not change assembler behavior.
+
+## Current executable and optimizer boundary (2026-12-14)
+
+DXRCHECK and DXRCONVERT use the canonical three-word DXR header.
+The third word contains TEXT,,STACK, with a nonzero stack reservation
+of at most 1024 words and TEXT not exceeding initialized image size.
+Legacy DXR1, TX2 and ST2 acceptance is retired. See current
+das/dxrcheck.c and DAIMOS/system/kernel/proc/exec.h. DOBJ1 and DOBJ3
+are supported in the current native object path; DOBJ2/global-address
+forms are host-only. DASCTX/DASLIN are private transport identities,
+not public object formats. The instruction optimizer was removed:
+-F has no effect; source/compiler transformations and link folding
+have their own qualification. Use matching host phase binaries.
+
+## Historical 2026-11-03 V1070: DXR2 ST2 metadata checking
+
+The following report describes superseded metadata acceptance, not
+current DXRCHECK behavior.
 
 THE HOST `DXRCHECK` IN DAS MAIN NOW ACCEPTS ST2 METADATA FOR
 UNCOMPRESSED, NON-PURE DXR2 FILES WHEN THE STACK RESERVATION IS IN
@@ -29,10 +110,11 @@ DAS IS DESIGNED FOR SMALL RESIDENT MEMORY.  SYMBOLS, LITERALS, MACRO AND
 REPETITION TEXT, AND PHASE RECORDS USE BOUNDED RESIDENT STATE WITH SCRATCH
 BACKING.  THE NORMAL DXR ASSEMBLER RUNS PASS 1 AND PASS 2 AS SEPARATE PHASES.
 
-THE NORMAL DXR PATH USES TWO SEQUENTIAL PHASES CONNECTED BY THE VERSIONED
-DASIR3 INTERMEDIATE FORMAT, KEEPING RESIDENT MEMORY BOUNDED.
+THE HOST DXR PATH USES TWO SEQUENTIAL PHASES CONNECTED BY THE PRIVATE
+DASCTX INTERMEDIATE FORMAT, KEEPING RESIDENT MEMORY BOUNDED.
+THE EXPANDED SOURCE LINE STREAM USES THE DISTINCT DASLIN IDENTITY.
 SYMBOL NAMES ARE SIGNIFICANT THROUGH 63 ASCII CHARACTERS.
-LONGER NAMES ARE REJECTED. DASIR3 USES 19-WORD SYMBOL RECORDS;
+LONGER NAMES ARE REJECTED. DASCTX USES 19-WORD SYMBOL RECORDS;
 MATCHING PHASE BINARIES ARE REQUIRED. DOBJ AND DXR ARE UNCHANGED.
 
 ## INVOCATION

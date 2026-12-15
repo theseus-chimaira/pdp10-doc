@@ -6,6 +6,51 @@ results. All DSH development tasks are in DAIMOS TODO_USERSPACE.MD.
 USER/DSH_DESIGN.MD defines the language and ABI contract;
 DAIMOS PROJECT-STATE.MD and the versioned DSH reports retain test history.
 
+## Current focused host regressions
+
+2026-12-14: The canonical builtin-dispatch, diagnostics, packed-text,
+parameter, positional-expansion and completion fixtures reside under
+`daimos-testkit/tests/host/daimos-dsh-*.{c,sh}`. Current-source host
+regression results: 42 builtin classifications; 2145 packed output
+cases and 550 diagnostic comparisons; 2896 reader cases in each of two
+profiles; 25 standard and 12 minimal parameter cases; counted positional
+views in both profiles; 21 completion cases, two close refusals and the
+disabled completion symbol gate. The host fixtures reuse the existing
+native C reference helpers where native assembly is not host executable.
+Earlier packed-output and parameter fixtures are superseded; the old SET
+builtin and expanded argument view have been retired in production.
+No native guest execution or release qualification is implied.
+
+Further host qualification on 2026-12-14: `daimos-dsh-minimal-start.sh`
+passes all 25 cases using the current identity and shared FD reader;
+`daimos-dsh-semantic.sh` passes the complete semantic fixture and exact
+FD ownership with the current MKFS.DTFS -S SITE DEVICE manual contract.
+The shared test library `tests/lib/host-s6.c` contains the existing
+find, slice and unsigned conversion reference leaves, also used by
+`tests/validation/daimos-init-supervisor.sh` (full/minimal PASS).
+The existing scope and WAIT cases, FD ownership and 1153 job lifecycle
+cases per profile also pass. The three remaining legacy fixtures have
+now been ported: Expand uses the current postfix and per-record argv
+ownership, Sparse-State uses packed aliases and resident job slots, and
+Cleanup uses exact scoped PID cancellation, current FD restoration,
+two-slot selection/recency, and the bounded postfix pipeline collector.
+`make test-daimos-dsh-executor` runs all three in both profiles (6/6 PASS).
+See [argument ownership](DSH-ARGUMENT-OWNERSHIP.MD) and
+[executor state](DSH-EXECUTOR-STATE.MD) for the historical engineering
+records. No native guest qualification is implied.
+
+The host GCC 15.2 standalone executor translation unit, compiled with
+-O2 -Wall -Wextra -Wmaybe-uninitialized and the same feature flags,
+is warning-free in both profiles. The cleanup fixture's included
+translation unit still reports pid and inner_pids warnings. The sole
+foreground launch caller admits nonzero argc; successful RUN publishes
+the PID before its use, and pipeline rollback reads only the written
+prefix of length started (zero means no access). Source inspection has
+not established an uninitialized read. No artificial initialization or
+diagnostic suppression was added. Current portable test oracles reside
+in tests/fixtures/native-c-reference; the historical AST parser resides
+in tests/fixtures/retired-daimos.
+
 ## Implementation and language
 
 DSH is a bounded native SIXBIT shell inspired by ksh, not a POSIX sh
@@ -942,4 +987,233 @@ archived historical report (V49),
 DSH-FUNCTION-STORE-20261207-V46.MD,
 DSH-LITERAL-AUDIT-20261207-V47.MD,
 DSH-DIRECT-COMPLETION-20261207-V44.MD and
-DSH-CONFORMANCE-JOB-CONTROL-20261207-V42.MD.
+DSH-EXECUTOR-STATE.MD#conformance-job-control.
+
+## Current test entry points
+
+The canonical host prompt, parameter and positional expansion
+fixtures are tests/host/daimos-dsh-prompt.sh,
+daimos-dsh-parameter.sh and daimos-dsh-positional-expansion.sh in
+daimos-testkit. They use current DSH source and the shared hosted
+raw-SIXBIT reference in tests/lib/host-s6.c. Parameter and positional
+expansion run in standard and minimal profiles.
+The current lexer is used directly, not the historical indexed
+lexer oracle. The previous generations remain in Git history.
+
+The existing guest conformance, pipeline, failed-launch reap,
+nested SOURCE, argument frame and variable heap probes use
+unversioned paths. Their format checks are not a guest qualification.
+The focused grammar fixture now uses the current pull parser and
+postfix validator; run make test-daimos-dsh-grammar in daimos-testkit.
+The exhaustive parser oracle also runs against the current pull
+lexer and parser, via make test-daimos-dsh-parser-oracle. The
+independent indexed lexer and AST lowering are retained under
+daimos-dsh-lexer-reference.c and daimos-dsh-postfix-reference.c.
+Each profile passes 168550 input cases, including 25013 nonempty
+word-identical trees, 9262 empty inputs, 51938 relocated subtrees
+and 333221 postfix rejection checks. Former empty AST nodes are
+not allocated in the current parser. Legacy artificial token
+capacity/error precedence differences are reported separately;
+the retired flat-parser buffer and lexer diagnostic offset APIs
+are not tested. Host heap relocation and in-place growth are
+both exercised, not physical target RAM measurements.
+Current snapshot/profile, editor input and history cache/VI/record
+host fixtures also pass. The independent snapshot serializer uses
+explicit length fields instead of hosted structure type punning.
+The editor input fixture models completion responses; it does not
+qualify semantic completion. The canonical EDCORE line and packed
+suites pass on the host and with KCC/GCC on PDP-6 SIMH; line tests
+also pass with both compilers on AAP. Earlier EDCORE generations
+are retired. Canonical scripts are daimos-edcore-line.sh and
+daimos-edcore-packed.sh in daimos-testkit/tests/validation.
+Current RUN/EXEC and descriptor ownership host fixtures also pass:
+make test-daimos-dsh-run-packed, make test-daimos-dsh-fds and
+make test-daimos-dsh-profile in daimos-testkit. RUN/EXEC checks
+4225 length pairs, 1404 path/FD/ABI comparisons and 208
+caller-owned argument cases per configuration, using the current
+synchronous request builder. FD ownership checks all eight standard
+stream configurations in both profiles. Worker snapshot tests
+include the complete packet header and footer and failed RUN
+without PID publication or retained allocation. The current
+profile and RUN fixtures supersede the earlier profile generations
+and the completed V262 scratch campaign's host adapter. Its selected
+40-word scratch limit is unchanged. Historical measurements and
+the obsolete early replay chains were deleted; committed historical
+sources are available in Git history. The FD suite also
+exercises the production capture and background-group paths:
+72 launch/refusal/close/transfer cases per profile plus full FD
+tables. It checks retained ownership on refused CLOSE and exact
+cancellation/WAIT on group transfer failure. Its synchronous host
+I/O model cannot establish blocking EOF behavior; retained writer
+ownership is represented by an injected read error. The old V229
+worker-pipe fixtures are retired. These host checks do not qualify
+live pipeline launch/reap or scheduler behavior.
+The original four-job resource check is not currently satisfied
+by the two-entry implementation. V220's documented two-entry
+selection applied to the minimal candidate; standard production
+policy was to remain unchanged. Resolve this scope before changing
+the test. The active conformance and heap probes now use NAME=VALUE.
+Canonical guest collections in daimos-testkit/probes are
+daimos-dsh-builtin.txt, daimos-dsh-minimal-profile.txt,
+daimos-dsh-pipe-isolation.txt and daimos-dsh-parameter.txt
+(extended parameters are standard-only). Five obsolete SET-dependent
+collections are retired. On an isolated copy of the previous
+96K PDP-6 minimal release image, heap7/7, failed-launch/reap3/3,
+minimal-profile17/17, pipe-isolation11/11 and orderly HALT passed;
+D6FS remained CLEAN. No fresh current-image or full standard
+guest qualification is implied.
+
+The canonical GETOPTS, READ, background-worker, COMMAND and EXEC
+collections are daimos-dsh-{getopts,read,bgworker,command,exec}.txt
+in daimos-testkit/probes. Earlier duplicate collections were retired;
+the current EXEC runner is tests/validation/daimos-dsh-exec.sh.
+All 95 probe formats pass, including the two corrected duplicate
+READ identifiers. All original current guest commands, control
+characters and matching criteria remain byte-identical.
+GETOPTS 19/19 and orderly HALT pass on an isolated previous 96K
+PDP-6 minimal release; D6FS CLEAN seq3, original media CLEAN seq1.
+READ, background-worker, COMMAND and EXEC were format-checked only
+in that round.
+
+The canonical LOCAL, redirection and cursor collections are
+daimos-dsh-{local,redir,cursor}.txt in daimos-testkit/probes.
+LOCAL includes the three restored SOURCE and script status cases;
+33/33 and orderly HALT passed on the isolated previous 96K PDP-6
+minimal release, with D6FS CLEAN. The native LOCAL descriptor test
+tests/validation/daimos-dsh-local.sh uses current production frame
+helpers and native variable/SIXBIT routines, GCC/SIMH and GCC/AAP
+PASS. Old native compact-layout and KCC comparisons were not rerun.
+The redirect and cursor runners now share a witness builder, while
+their separate 20 and 26 probe collections pass format checks.
+Historical shared-offset refusal tests are obsolete after explicit
+cursor integration. Cursor's removed SET builtin witness now uses
+GETOPTS. The two guest redirect/cursor collections were not executed
+in this round. No fresh current-image boot is implied.
+
+The current scoped cleanup and WAIT lifecycle fixtures are available
+through make test-daimos-dsh-scope-cleanup and
+make test-daimos-dsh-job-progress in daimos-testkit. Exact PID cleanup
+8/8, common WAIT events 8/8 and 1153 lifecycle trace comparisons
+pass in each host profile. The independent reference is the archived
+V237 baseline syscall/progress trace, not regenerated from current
+source. Only trailing spaces and the historical footer label are
+normalized. TRAP interruption is injected by the inherited host
+fixture; this is not configured TRAP or live scheduler qualification.
+The superseded host test generations and rejected V237 optimization
+generators are retired. Standard nested background-job and live
+terminal STOP/CONT probes remain separate; the profile job-capacity
+contract is not changed.
+
+The independent wildcard oracle is now available through
+`make test-daimos-dsh-wildcard` in daimos-testkit. It reuses the
+existing range and quotation-mask cases and exercises the current
+production matcher rather than discarded tagged matcher variants.
+Host 12192/12192 and GCC/KCC on PDP-6 SIMH/AAP 612/612
+per native combination PASS. KCC AAP completes after 45407331
+steps. SIMH stepping at 15M and 30M produced the same stop PCs
+and initialized exit word as AAP with the byte-identical DXR.
+The 50M-step/360s budget is therefore specific to the expensive
+KCC AAP test, not a relaxation of result assertions. No compiler
+or emulator defect is established by the original step-limit stops.
+
+The canonical shared-reader component suite is available through
+make test-daimos-text-shared-read. It combines the former shared,
+buffered and counted-record fixtures, using the current text.c
+and text_direct.c implementations. GCC/KCC on SIMH/AAP pass all
+eight combinations. Direct-only tests cover the exported shared
+descriptor interface; full-reader tests also retain buffered and
+counted wrappers. The obsolete composite runners, earlier matcher
+comparison fixtures and retired assembly copy are deleted. The
+assembly copy was byte-identical to its historical Git source.
+No new source archive or whole-system guest qualification.
+Rejected candidate generators for append-only argument vectors,
+direct RUN reuse, temporary arenas, common FD cleanup, tagged
+patterns, PATH packet caching and the single-job experiment are
+retired. Historical measurement records and dependent frozen
+replays remain available; the removed generator versions are in
+Git history.
+
+The completed early and later DSH private campaigns were retired
+in two groups: 326 early paths including 22 frozen replay
+directories, and 71 later optimization and superseded parser
+comparison files. 73 early and 33 later test/diagnostic/model
+inputs remain for their independent coverage or dependencies.
+Operator decision 2026-12-14: delete obsolete campaign files;
+no separate source archives. Previously created campaign archives
+were deleted, and committed historical sources remain in Git.
+Historical measurement documents remain. All nine canonical
+DSH component Make tests, make check and dispatcher validation
+passed after both removals. No historical replay or fresh guest
+release qualification is implied.
+
+The native SIXBIT and packed-append component fixtures now use
+canonical targets in daimos-testkit:
+make test-daimos-dsh-native-s6 and make test-daimos-dsh-packed-append.
+Portable reference and native assembly each pass on PDP-6 SIMH/AAP
+with GCC/KCC. All 4355 length pairs per append entry (three entries)
+pass the host reference and both native compilers on SIMH; guard,
+padding, metadata, truncation and invalid-input checks retained.
+The older two-entry append fixture was deleted after restoring KCC
+coverage to the superset. No new archive or whole-system guest
+qualification.
+
+The canonical native record and alias checks are now available
+through make test-daimos-dsh-records and make test-daimos-dsh-alias.
+The record fixture retains all 1040 length/mask combinations,
+copy and guard checks and the pipe keyword case. Host portable
+reference and GCC/KCC SIMH/AAP pass. The retired AST parser is
+not required by the record primitives. Alias fixture exercises
+the exact current builtin-variable and alias helpers with actual
+native record/slice primitives and guarded mock heap extents.
+The unrelated variable branches are guarded mocks. GCC and KCC
+each pass 2016 SIMH length partitions and 85 curated AAP partitions,
+plus the prior table-full, replacement, refusal and reuse checks.
+Obsolete candidate comparison runners and the older alias fixture
+are deleted; no new archive. This is native component coverage,
+not a new whole-system guest qualification.
+
+The independent two-pool allocator occupancy model now runs
+through make test-daimos-dsh-heap-model in daimos-testkit.
+It includes the current allocator, uses standard reserve geometry
+or a synthetic minimal BSS/stack/BRK arena, and checks exact
+lower-first placement, payload retention, free/grow, refusal and
+reserve reuse. The inherited 640-operation sequence replaces
+retired trim operations with growth; history-enabled tests retain
+optional page admission. GCC standard/history/minimal and KCC
+standard/history each pass on SIMH/AAP, ten cells, with the
+private corrected GCC. The installed compiler has an address
+subtraction constant-folding bug; the source fix is not yet
+installed. The obsolete trim-specific test pair was removed;
+its 32 non-trim growth checks remain in the older growth fixture.
+Independent pressure, boundary and growth fixture migration and
+whole-system guest qualification remain open.
+
+## Default GCC standard-profile admission (2026-12-14)
+
+The default standard-101 build now satisfies its unchanged 16K initial
+VM and 036000 image gates. Existing native71 frame share/extend passes
+are reused on the explicit standard C modules, excluding the executor
+with inline DPB assembly. Ordinary non-PURE link order, two-word fold
+floor, libgcc, full packed reader, 904-word initial heap reserve and
+1024-word stack reserve remain. Strip only unreferenced objects.
+
+| Build | Initial VM words |
+| --- | ---: |
+| Previous standard | 16744 |
+| Strip-only experiment | 16573 |
+| Current standard | 16304 |
+| Current minimal | 11596 |
+| Optional history standard-111 | 17506 (not admitted) |
+
+BSS unchanged at octal 02136 in standard-101. The minimal DXR is
+byte-identical to the previous image. Corrected accidental generated
+helper symbol spellings (register counts are not versions). Current
+source-built host tools reproduce both images byte-for-byte. Existing
+20 frame ABI cells on SIMH/AAP pass, host parser/executor/profile,
+grammar, packed RUN/EXEC, completion/editor and manual checks pass.
+Fresh PDP-6 96K GCC standard guest passes DCS0 ROOT login, ECHO,
+external TRUE, orderly HALT and pre/post CLEAN D6FS checks. Full
+interactive, pressure, timing and optional history acceptance remain
+open; the 80-word margin is before page rounding, not runtime free
+heap. The WCNSLS guest now builds and boots but fails its independent
+OPEN assertion; do not attribute that to DSH admission.

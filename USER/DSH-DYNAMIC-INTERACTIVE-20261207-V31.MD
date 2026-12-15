@@ -33,7 +33,7 @@ The existing standard profile retains its resident interactive module.
 Separate manifests are independently linked and verified in two stages.
 The new shared packer option computes the dynamic base from the exact
 DXR/BSS/stack/rounded extent, not a guessed address. See
-TOOLCHAIN/DAS-DYNAMIC-WINDOW-20261207-V31.MD. The optional module is
+TOOLCHAIN/DAS-OVERLAYS.MD#dynamic-window-and-chained-stream. The optional module is
 TEXT-only; immutable, with shared resident input buffer. Capacity 512
 words is a provisional conservative choice, payload 426 words, unused
 86 words. Both manifests use unchanged DOVL02. The second file contains
@@ -93,7 +93,7 @@ No install or commit. Keep experimental flag until remaining gates.
 
 Tests in daimos-testkit:
 
-    tests/validation/das-dynamic-window-20261207-v31.py
+    tests/validation/das-dynamic-window.py
     tests/validation/daimos-dsh-interactive-overlay-live-20261207-v31.sh
     tests/validation/daimos-dsh-expand-live-20261206-v17.sh
     tests/validation/daimos-dsh-vm-observer-20261207-v28.py

@@ -10,6 +10,15 @@ primary objective; execution time and peak stack are independently checked
 per profile. Relative ranks are diagnostic, not acceptance gates, as stated
 in the existing optimization policy clarification.
 
+## Policy clarification (2026-12-14)
+
+For equal linked resident word counts, both O2 and Os prefer the
+faster independently qualified alternative, regardless of which level
+originally generated it. Existing absolute size, timing, peak-stack,
+semantic, ABI and physical transaction constraints remain unchanged.
+Relative ranks alone are not rejection gates. See the equal-size speed
+tie-break in GCC-PDP6-PHASE-H-ADDRESSING.MD.
+
 ## Results
 
 | Measure | nofold | legacy |
@@ -84,3 +93,50 @@ Only cc1 was replaced. All 8904 other regular
 non-symlink prefix files were verified unchanged. Post-install reload
 8/8 and V373 16/16 passed with the installed compiler. The previous
 compiler is backed up locally. No acceptance gate has been waived.
+
+
+## Reopened O2 campaign: completed 2026-12-14
+
+The independently qualified O2 and Os improvements and the pointer
+subtraction correctness fix are consolidated on the previous installed
+Os commit `f2ce65ffb7ea600c16630b25a299ce9de7c85f01`. The final local
+skip-pair fold accepts a shared sibling call at O2, retaining the
+existing Os ordinary-call/return guard. It saves eight words and 400
+ticks across four Stack Pointer Insert profiles without changing peak
+stack. No measured O2 timing deficit remains in either assembler mode.
+
+| Measure against previous installed compiler | nofold | legacy |
+| --- | ---: | ---: |
+| Changed O2 objects | 142 | 142 |
+| O2 linked resident word delta | -1150 | -1155 |
+| O2 execution tick delta | -5070078802 | -5070224190 |
+| O2 summed peak stack word delta | -20 | -20 |
+| Changed Os objects | 84 | 84 |
+| Os linked resident word delta | -326 | -324 |
+| Os execution tick delta | -98815180 | -98918170 |
+| Absolute measured losses | 0 | 0 |
+| Relative O2 timing deficits | 0/256 | 0/256 |
+| Relative Os size deficits | 53/256 | 53/256 |
+| Os size gap (words) | 178 | 179 |
+
+H1024 nofold EXACT532/REUSED492; legacy EXACT532/REUSED488/PASS4.
+G462 identical462, canonical DAS4/4, existing V202/V203 observer16/16
+(256 intervals, 792 requests), reload8/8, V373 expected negative8 and
+corrected8, shared-return8/8, immediate checks8/8, pointer subtraction
+48/48, sibling replay36 paired profiles/144 executions identical.
+EXACT and REUSED are verified object-bound reuse, not fresh execution.
+
+Commit `431089a80f22923a6864af655b54e6add4a9d361` pushed to master,
+verified by remote ref. All seven source overlays match the commit.
+The exact qualified cc1 is installed; all other prefix files remain
+unchanged. Installed driver O2/Os smoke passes. Isolated release
+worktree avoids disturbing concurrent local source-name cleanup; the
+original dirty master checkout remains at its old HEAD until reconciled.
+Evidence: HOME/tmp/gcc-o2-local-tail-check-pair.B9YU0VI4 (manifest,
+combined patch, matrix reports, install.log, prior binary backup).
+Manifest SHA256 `c609bf6c421c4840b124ff48b0d9cb2c94f142f005255b5fa85eca4fa0eb222c`.
+Installed cc1 SHA256 `f9c50a0bbb874759c71bea47817942fd77f43b9c54a5ec2602cda2fe97aa0f55`.
+This closes the O2 optimization objective, not the independent KCC,
+cross-CPU, outstanding direct physical-access or clean full-build
+production qualification. Continue Os under the equal-size speed and
+lower-stack preference; preserve all absolute gates.

@@ -37,5 +37,10 @@ the driver and qualified runtime archives are unchanged. This is a
 focused correctness release, not a new H1024/G462 or whole-system
 qualification. Canonical DXR integration remains a separate task.
 
-Regression: daimos-testkit/tests/validation/gcc-frame-address-reload-v20261212-1/run-v1.sh.
+Regression: daimos-testkit/tests/validation/gcc-frame-address-reload/run.sh.
 Local evidence: HOME/tmp/gcc-address-ice-v20261212-1.YKMIxJ.
+
+2026-12-14 naming requalification: both C fixtures are byte-identical;
+8/8 O0/O1/O2/Os SIMH/AAP cells pass with private cc1 SHA256
+197ca892b96d3e8b3347713d1a6288532488e5edf9d6a696ec191bf28ac96c4f.
+Evidence HOME/tmp/gcc-frame-address-reload.X3qfSR. No installation.

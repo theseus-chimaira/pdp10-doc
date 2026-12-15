@@ -1,3 +1,28 @@
+## 2026-12-14 - Current source-linked PURE harness requalification
+
+The existing mandatory one-word DTFS media contract is exercised by
+`make test-pure-drop-availability`: 118 controlled native cases on
+mounts 1 and 18, six existing unsafe variants rejected. No new kernel
+policy or independent physical media proof. Current shared DXR fixtures
+use the canonical three-word header with TEXT,,STACK; the archived TX2
+loader remains separately identified. Source-linked PREFIX/FULL,
+backing identity, media bridge, rollback, MM owner, FULL commit and
+mount guards, two-owner, both service generations, PI6 fault pressure
+and lost-reply regression pass. MM precommit and persistent recovery
+now also pass after correcting the two-owner fixture's core/arena bounds
+and provider identity. Both original negative controls per suite execute
+and fail at their expected native exit codes. The current native Make
+targets are test-pure-mm-precommit-native, test-pure-mm-persistent-native,
+and test-pure-k05-restore-reply-native. Physical guest replay remains
+open; see testkit TODO.MD.
+
+Historical physical evidence is organized by contract in
+PURE-FULL-TRANSACTIONS.MD, PURE-OWNER-RECOVERY.MD,
+PURE-SCHEDULER-RECOVERY.MD, PURE-TERMINAL-LIFECYCLE.MD,
+PURE-BACKING-RECOVERY.MD and PURE-RUNTIME-PRESSURE.MD. The original
+report bodies and qualification limits are retained. The physical
+DTFS media and FULL commit guest runners were not replayed in this pass.
+
 ## V20261210.9 - Mutable RAM compression retired
 
 Runtime process bitmap compression, mode3, both bitmap codecs, optional
@@ -6,11 +31,14 @@ owner commit/restore/terminal/recovery transactions are removed by
 operator decision. Compression-specific reports are retained in Git history.
 Uncompressed RAW PURE suffix preservation remains an independent
 optional memory service; ordinary disk swap and file/boot compression
-are unchanged. Legacy DXR TX2 eligibility markers are ignored by the
-DAIMOS loader; new DAIMOS DLINK output cannot request that feature.
-Native RAW DROP/restore and marked executable compatibility tests pass.
-The current isolated candidate saves 17 fixed words and five RAW PURE
-MRES words relative to V8. No stack reservation change was made.
+are unchanged. At the 2026-12-10 retirement milestone, legacy DXR TX2
+eligibility markers were ignored and the native RAW DROP/restore and
+marked executable compatibility tests passed. The isolated candidate
+saved 17 fixed words and five RAW PURE MRES words relative to V8.
+No stack reservation change was made. The later canonical DXR cutover
+removed legacy TX2 header acceptance; current executables use the
+three-word TEXT,,STACK header. Remaining lifecycle/profile coverage is
+tracked in DAIMOS TODO.MD. Do not retain obsolete acceptance paths.
 
 ## 2026-11-27 v2000: runtime stack acceptance policy
 
@@ -52,10 +80,11 @@ after review of K01-K08 prerequisites and all K09 gates.
 No default enablement: RAW PURE OFF. Deferred 16K
 ceiling and net memory optimization remain open; previous
 budget misses retained and add30 where DSK installed.
-Physical hardware/release qualification and repository
-branch retirement separate. Next mandatory K17 native
-KA10 contiguous low-segment backend, before optional
-K10-K16 compression.
+At this historical milestone the broader release matrix, branch
+retirement and K17 native KA10 backend were separate work. The
+basic K17 scope was subsequently accepted, the branches integrated,
+and mutable-memory compression retired. Physical hardware is not
+a current acceptance requirement; see STATUS/SCOPE.MD.
 Evidence $TMPDIR/k09-address-v1959.1opCid/{general,strict}-48;
 testkit 2561080 and final closure record in DAIMOS.
 
@@ -302,13 +331,13 @@ Both failed FULL transactions retain the exact original unpinned
 2176-word PACKED suffix and original backing, retire the temporary
 target, and retain READ_SUSPECT. Original reel return permits five
 exact WAITs and leak-free retirement. No additional resident RAM or
-production image changes. See `PURE-K07-SOURCE-RECOVERY-V1945.MD`.
+production image changes. See `PURE-BACKING-RECOVERY.MD#k07-source-recovery`.
 K08/K09 and native KA10 K17 remain open; RAW PURE remains
 OFF by default. Dated development-branch notes below are historical.
 
 ## 2026-11-19 v1684: two RAW PURE executable owners during FULL (C89 native PASS)
 
-The source-linked daimos-testkit `pure-multiowner-source-v1684`
+The source-linked daimos-testkit `pure-multiowner-source`
 PDP-6 C89 test executes two original zero-copy `proc_pure_ram_drop_v1381`
 transactions, original MM PURE rebase assembly, source-backed
 `proc_swap_mount_busy` and `proc_swap_backing_busy` assembler, and the
@@ -335,7 +364,7 @@ or boot image was modified. Acceptance is **native component scope**;
 this is not the nine-owner physical PI6/secondary-DTFS loss/unmount/
 rename or intermediate high-water release gate. See DAIMOS
 `archived historical report (V1684)` and
-`daimos-testkit/tests/validation/pure-multiowner-source-v1684/README-v1684.md`.
+`daimos-testkit/tests/validation/pure-multiowner-source/README.md`.
 
 ## 2026-11-19 v1674: 48K PDP-6 physical RAW PURE high-water PASS
 
@@ -1801,7 +1830,7 @@ suffix. Thus even compressed FULL DXR uses the original decoder
 without overwriting the only authoritative source suffix.
 
 The native PDP-6 `daimos-testkit/tests/validation/
-exec-image-full-backing-v1390` test links the **actual staged**
+exec-image-full-backing` test links the **actual staged**
 v1381 RAM drop/restore transaction and real backing-unpack assembly
 to this common FULL path. Controlled immutable providers exercise
 plain and compressed DXR2, mount 1 and mount 18, failed short reads,
@@ -1985,8 +2014,8 @@ full-sector prefix bounds, malformed headers, short reads and
 compressed-format rejection. It directly reads only
 `[APR_base + 020, APR_base + pure_prefix)`; it never writes the
 already-owned mutable suffix. These tests PASS in
-`daimos-testkit/tests/system/pure-ram-prefix-v1384` and native
-`tests/validation/pure-ram-prefix-v1384`/`pure-ram-prefix-v1385`.
+`daimos-testkit/tests/system/pure-ram-prefix` and native
+`tests/validation/pure-ram-prefix`/`pure-ram-prefix-v1385`.
 An inverted PDP-6 arena comparison was found by native tests and
 corrected. No active KCORE linking is altered.
 

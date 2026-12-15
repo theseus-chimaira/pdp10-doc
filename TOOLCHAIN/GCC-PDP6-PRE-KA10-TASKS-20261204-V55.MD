@@ -122,7 +122,7 @@ Six existing string assembly routines retained after scalar comparison.
 3096/3096 benchmark executions, 12/12 compiled C configurations,
 common installation and multilib probes PASS. Native/raw common core
 rebuilt in the private prefix; production unchanged. BLT threshold
-unchanged. See GCC-PDP6-SHARED-LIBC-20261204-V58.MD.
+unchanged. See PDP10-COMMON-FREESTANDING-LIBC.MD#pdp6-shared-libc-optimization.
 
 ## Task E: result
 
@@ -521,7 +521,7 @@ checks, 2352 direct constructors and 144 ordinary C guest checks pass.
 Raw constant/dynamic templates and optional archive replays pass.
 568 definitions, 563 rows, 64 profiles, 577 output paths, 104 roots.
 Eight optional archives change; four libgcc archives unchanged.
-See GCC-PDP6-TYPED-POINTER-WRAP-20261205-V142D.MD.
+See GCC-POINTER-SEMANTICS.MD#typed-pointer-wrap.
 G2.3 closed in bounded scope; G3-G7 remain open.
 
 ## Task G3a host DAS optimizer (v143)
@@ -532,7 +532,7 @@ comparisons pass; 108 expected old mismatches. Standard GCC -c:
 72 byte-identical objects, all 20 archives unchanged. Existing DAS
 suites pass after correcting a stale whole-unit layout guard oracle.
 48 optimizer functions and 22 rewrite families mapped. See
-GCC-PDP6-DAS-OPTIMIZER-20261205-V143.MD. G3b encoder/strict-base
+GCC-PDP6-DAS-QUALIFICATION.MD#optimizer. G3b encoder/strict-base
 and G3c relocation/link review remain open; G4-G7 remain open.
 
 ## Task G3b1 DAS base-profile encoding (v144)
@@ -544,7 +544,7 @@ early JRST masks and raw numeric data unchanged. 457 spellings,
 version pass; 520 old strict acceptances rejected. G3a replay passes;
 72 GCC objects and 20 archives unchanged. Native DAS2 saves three
 words; existing native size failures remain. See
-GCC-PDP6-DAS-BASE-ENCODING-20261205-V144.MD.
+GCC-PDP6-DAS-ENCODING.MD#base-encoding.
 G3b2 operand parsing defects confirmed; G3c and G4-G7 open.
 
 ## Task G3b2a DAS operand fields and data directives (v145b)
@@ -557,7 +557,7 @@ relocations, six positive controls, 145 invalid mode rejections
 mismatches. G3a/G3b1 replays pass, 72 GCC objects and 20 archives
 unchanged. DAS1 grows 37 words, DAS2 saves 37 vs v144; existing
 native size failures remain. See
-GCC-PDP6-DAS-OPERANDS-20261205-V145B.MD. G3b2b exact mnemonic and
+GCC-PDP6-DAS-ENCODING.MD#operands. G3b2b exact mnemonic and
 alias/literal resolution defects confirmed; G3c and G4-G7 open.
 
 ## Task G3b2b DAS exact mnemonic and literal symbols (v146b)
@@ -571,7 +571,7 @@ controls and 90 candidate guest comparisons pass. G3a/G3b2a replay,
 72 GCC objects and 20 archives unchanged. Final native DAS1 +105,
 DAS2 +42 words vs v145b, 283 words saved vs initial v146 candidate;
 DAS1 process exceeds 16K by 473 words. See
-GCC-PDP6-DAS-MNEMONICS-20261205-V146B.MD. G3b2c quoted bracket
+GCC-PDP6-DAS-ENCODING.MD#mnemonics. G3b2c quoted bracket
 scanning defects confirmed; G3c and G4-G7 remain open.
 
 ## Task G3b2c1 DAS quoted text and literal boundaries (v147e)
@@ -582,7 +582,7 @@ punctuation and LONG separators. 170 mode controls pass (95 old
 failures), 1415 matrix words and 315 relocations, 90 guest comparisons.
 G3a/G3b2a/G3b2b replays pass; 72 GCC objects and 20 archives
 unchanged. DAS1 +439, DAS2 +265 words vs v146b; existing native
-size gates remain unmet. See GCC-PDP6-DAS-QUOTED-LITERALS-20261205-V147E.MD.
+size gates remain unmet. See GCC-PDP6-DAS-ENCODING.MD#quoted-literals.
 G3b2c2 macro and mixed multiword field boundary defects confirmed;
 G3c and G4-G7 open.
 
@@ -596,7 +596,7 @@ All prior G3a/G3b2 replays pass; 72 GCC objects and 20 archives
 unchanged. DAS1 +343, DAS2 +211 words vs v147e; native DAS1
 process 17639 words, 1255 over budget. G3b2 closed in bounded
 compiler-facing scope; G3c relocation/link next. See
-GCC-PDP6-DAS-MIXED-LITERALS-20261205-V148C.MD.
+GCC-PDP6-DAS-ENCODING.MD#mixed-literals.
 
 ## Task G3c1 DLINK LH18 DXR representability (v149)
 
@@ -608,7 +608,7 @@ DOBJ3 and RH18 suites pass; 80 archive cells and 40 negative links
 pass, actual GCC driver selects private candidate. Native DLINK
 +4 words; no native guest qualification. Paired MRES output requiring
 relative LH18 now rejects its unrepresentable DXR companion; ordinary
-RH-only pair unchanged. See GCC-PDP6-DLINK-LH18-20261205-V149.MD.
+RH-only pair unchanged. See GCC-PDP6-DLINK-RELOCATIONS.MD#lh18.
 G3c2 dot section identity defect confirmed, remaining G3c/G4-G7 open.
 
 ## Task G3c2a DAS dot section identity (v150a)
@@ -621,7 +621,7 @@ link fixture objects, 72 GCC objects and 20 archives unchanged.
 Native DAS1/DAS2 process savings 44/64 words; DAS1 remains
 1211 words above 16K. G3c2b addend representability and
 external EQU relocation identity defects confirmed; remaining
-G3c/G4-G7 open. See GCC-PDP6-DAS-DOT-SECTION-20261205-V150A.MD.
+G3c/G4-G7 open. See GCC-PDP6-DAS-RELOCATIONS.MD#dot-section.
 
 ## Task G3c2c1 direct DXR RH18 validation (v152)
 
@@ -630,7 +630,7 @@ validated before masking. 315 direct cases, 90 old failures and nine
 unchanged controls; earlier G3 replays pass. 201 link fixtures, 72 GCC
 objects, 20 archives unchanged. Native size optimization deferred;
 native guest execution outstanding. G3c2c2 forward local EQU next.
-See GCC-PDP6-DAS-DIRECT-RH18-20261205-V152.MD.
+See GCC-PDP6-DAS-RELOCATIONS.MD#direct-rh18.
 
 ## Task G3c2c2 forward assignment identity (v153)
 
@@ -640,7 +640,7 @@ cells, 212 linked images, 30 guest comparisons PASS; 174 old failures.
 Earlier G3 replays pass; 201 link fixtures, 72 GCC objects and 20 archives
 unchanged. Native size work deferred. G3c3 remaining relocation/link
 coverage and G4-G7 open. See
-GCC-PDP6-DAS-FORWARD-ASSIGNMENT-20261205-V153.MD.
+GCC-PDP6-DAS-RELOCATIONS.MD#forward-assignment.
 
 ## Task G3c3a imported absolute WORD36 constants (v154)
 
@@ -649,7 +649,7 @@ and native DLINK. 224 DXR, 14 MRES, 32 guest comparisons; resident
 harness 112 positive and 20 negative cases PASS. Prior LH18 and
 archive suites pass; 1398 prior linked images, 72 GCC objects and
 20 archives unchanged. DAS size work deferred. Remaining G3c3
-and G4-G7 open. See GCC-PDP6-DLINK-WORD36-ABSOLUTE-20261205-V154.MD.
+and G4-G7 open. See GCC-PDP6-DLINK-RELOCATIONS.MD#word36-absolute.
 
 ## Task G3c3b named TEXT fold addends (v155)
 
@@ -657,7 +657,7 @@ Original symbolic target offset plus addend remapped through fold plan.
 336 fold cells, 56 MRES and 12 guest comparisons PASS. 1398 previous
 images, 72 GCC objects and 20 archives unchanged. Native DLINK unchanged.
 Remaining relocation/output inventory and G4-G7 open. See
-GCC-PDP6-DLINK-FOLD-ADDEND-20261205-V155.MD.
+GCC-PDP6-DLINK-RELOCATIONS.MD#fold-addend.
 
 ## Task G3c3c1 absolute import map validation (v156)
 
@@ -665,7 +665,7 @@ Complete unsigned-octal tokens validated; 18-bit address-only contract
 retained. 240 valid configurations, 20 MRES cases and 17 malformed
 controls PASS. Prior regression images, GCC objects and archives
 unchanged. Native DLINK unchanged; optional output and UUO audit open.
-See GCC-PDP6-DLINK-ABSOLUTE-MAP-20261205-V156.MD.
+See GCC-PDP6-DLINK-RELOCATIONS.MD#absolute-map.
 
 ## Task G3c3c2a relocation-aware PURE check (v157)
 
@@ -673,7 +673,7 @@ Direct writing instructions use existing RH bitmap to distinguish
 relative TEXT offsets from unmarked AC addresses. 1728 host and 416
 resident candidate cases PASS; prior images, objects and archives
 unchanged. Resident DLINK +28 image words; BSS unchanged. Remaining
-optional output/UUO audit open. See GCC-PDP6-DLINK-PURE-20261205-V157.MD.
+optional output/UUO audit open. See GCC-PDP6-DLINK-PURE-AND-UUO.MD#pure.
 
 ## Task G3c3c2b1 resident UUO references (v158)
 
@@ -681,7 +681,7 @@ Exact native direct-call predicate used during archive resolution and
 relocation. 124 host and 320 resident candidate cases PASS; PURE and
 WORD36 replay PASS. Host identity unchanged. Native image +98 words,
 BSS unchanged. Paired halfword, full veneer table and remaining
-optional output coverage open. See GCC-PDP6-DLINK-UUO-REFERENCES-20261205-V158.MD.
+optional output coverage open. See GCC-PDP6-DLINK-PURE-AND-UUO.MD#uuo-references.
 
 ## Task G3c3c2b2 paired UUO relocations (v159)
 
@@ -690,7 +690,7 @@ Exclusive relocation ownership required for whole-instruction rewrite.
 verified. Prior image, object and archive replays unchanged. Native
 image +161 words; BSS unchanged. Remaining optional output coverage
 and final relocation inventory open. See
-GCC-PDP6-DLINK-UUO-PAIRED-20261205-V159.MD.
+GCC-PDP6-DLINK-PURE-AND-UUO.MD#uuo-paired.
 
 ## Task G3c3c2c DXR extent validation (v160a)
 
@@ -698,7 +698,7 @@ Host BSS and fixed-base extent guards; native empty image guard.
 Large unmarked host DXR2 compatibility retained. 120 DXR, 33 XIP
 and resident layout/header tests PASS. Prior images, objects and
 archives unchanged. Final relocation inventory open. See
-GCC-PDP6-DLINK-DXR-LIMITS-20261205-V160A.MD.
+GCC-PDP6-DLINK-RELOCATIONS.MD#dxr-limits.
 
 ## Task G3c3d1 relocation inventory (v161)
 
@@ -844,7 +844,7 @@ Three full-word field-store forms explicitly priced; 480 probes per
 compiler, 120 exact links, 240 guest runs pass. Prior 120 semantic
 objects, 72 G3 objects and 20 archives unchanged. Remaining
 indexed/indirect and uncertain metadata pricing open. See
-GCC-PDP6-FIELD-PRICE-20261205-V178A.MD.
+GCC-PDP6-EXPMED-AND-FIELD.MD#field-price.
 
 ## Task G5a3d1 indexed and indirect HRRZM (v179b)
 
@@ -866,7 +866,7 @@ field stores remain open. See GCC-PDP6-NARROW-INDEX-20261205-V180A.MD.
 and 240 guest runs pass. Prior 120 semantic and 72 G3 objects
 and all 20 runtime archives unchanged. Remaining symbolic-indexed,
 indirect and ambiguous domains open. See
-GCC-PDP6-FIELD-INDEX-20261205-V181A.MD.
+GCC-PDP6-EXPMED-AND-FIELD.MD#field-index.
 
 ## Task G5a3d4 symbolic indexed stores (v182b)
 
@@ -907,7 +907,7 @@ Two natural defects repaired by early physical slices in expr.c.
 316 candidate exact links, 632 guest runs pass; six old/mid
 controls reproduce both failures. 284 prior assemblies, 72 G3
 objects and 20 archives unchanged. Nested AC0/derived reachability
-remains open. See GCC-PDP6-PACKED-NAMED-20261205-V187C.MD.
+remains open. See GCC-PDP6-PACKED-ADDRESSING.MD#packed-named.
 
 ## Task G5a3d5e volatile packed array and parameter lowering (v188a)
 
@@ -915,7 +915,7 @@ Three natural regression families repaired in expr.c. 364 candidate
 links and 728 guest runs pass; five old controls reproduce failures.
 316 prior assemblies, 72 G3 objects and 20 archives unchanged.
 Natural nested AC0/derived reachability remains open.
-See GCC-PDP6-PACKED-VOLATILE-ARRAY-20261205-V188A.MD.
+See GCC-PDP6-PACKED-ACCESS.MD#packed-volatile-array.
 
 ## Task G5a3d5f dynamic packed parameter subobjects (v189a)
 
@@ -923,7 +923,7 @@ Memory-home continuous packed parameter dynamic stride repaired
 in expr.c. 380 candidate links, 760 guest runs pass; three old
 controls reproduce the failure. 364 prior assemblies, 72 G3
 objects and 20 archives unchanged. Natural nested AC0/derived
-reachability remains open. See GCC-PDP6-PACKED-PARAM-ARRAY-20261205-V189A.MD.
+reachability remains open. See GCC-PDP6-PACKED-ADDRESSING.MD#packed-param-array.
 
 ## Task G5a3d5g packed subobjects of named enclosing aggregates (v190a)
 
@@ -932,7 +932,7 @@ enclosing records and unions. 396 candidate links, 792 guest
 runs pass; three old controls reproduce the enclosing-record failure.
 380 prior assemblies, 72 G3 objects and 20 archives unchanged.
 Natural nested AC0/derived reachability remains open.
-See GCC-PDP6-PACKED-NESTED-ROOT-20261205-V190A.MD.
+See GCC-PDP6-PACKED-ADDRESSING.MD#packed-nested-root.
 
 ## Task G5a3d5h packed indirect and parameter enclosing roots (v191a)
 
@@ -940,14 +940,14 @@ Word-addressed indirect and parameter scalar paths corrected in
 expr.c. 428 candidate links, 856 guest runs pass; four old
 controls reproduce the failures. 396 prior assemblies, 72 G3
 objects and 20 archives unchanged. Natural nested AC0/derived
-reachability remains open. See GCC-PDP6-PACKED-INDIRECT-ROOT-20261205-V191A.MD.
+reachability remains open. See GCC-PDP6-PACKED-ADDRESSING.MD#packed-indirect-root.
 
 ## Task G5a3d5i packed union root qualification (v192)
 
 Unchanged v191a compiler: 32 additional exact links, 64 guest
 executions PASS; 700 traced calls without late split or nested
 reconstruction. Natural nested AC0/derived reachability remains
-open. See GCC-PDP6-PACKED-UNION-20261205-V192.MD.
+open. See GCC-PDP6-PACKED-LAYOUT.MD#packed-union.
 
 ## Task G5a3d5j packed byte-stride subobjects of word roots (v193a)
 
@@ -955,14 +955,14 @@ Mixed-stride scalar coordinate repair in expr.c. 476 candidate links,
 952 guest runs pass; three old controls reproduce the failure.
 460 prior assemblies, 72 G3 objects and 20 archives unchanged.
 Natural nested AC0/derived reachability remains open.
-See GCC-PDP6-PACKED-MIXED-STRIDE-20261205-V193A.MD.
+See GCC-PDP6-PACKED-LAYOUT.MD#packed-mixed-stride.
 
 ## Task G5a3d5k combined packed word/byte strides (v194)
 
 Unchanged v193a compiler: 32 additional exact links, 64 guest
 executions PASS. Combined dynamic strides and narrower fields
 qualified in bounded scope. Mixed-stride pair fields and natural
-nested AC0/derived reachability remain open. See GCC-PDP6-PACKED-MIXED-GRID-20261205-V194.MD.
+nested AC0/derived reachability remain open. See GCC-PDP6-PACKED-LAYOUT.MD#packed-mixed-grid.
 
 ## Task G5a3d5l mixed-stride D-format pair fields (v195b)
 
@@ -970,7 +970,7 @@ DFmode mixed-stride repair in expr.c. 540 candidate links,
 1080 guest runs pass; three old controls reproduce the failure.
 508 prior assemblies, 72 G3 objects and 20 archives unchanged.
 Independent physical word oracle passes. Other pair modes and
-natural nested AC0/derived reachability remain open. See GCC-PDP6-PACKED-MIXED-PAIR-20261206-V195B.MD.
+natural nested AC0/derived reachability remain open. See GCC-PDP6-PACKED-LAYOUT.MD#packed-mixed-pair.
 
 ## Task G5a3d5m volatile and memory-home D-format pairs (v196a)
 
@@ -979,7 +979,7 @@ Volatile and memory-home DFmode access repaired in expr.c.
 reproduce two failures. 540 prior assemblies, 72 G3 objects and
 20 archives unchanged. Volatile raw-word and final RTL checks
 pass. Other pair modes, repeated shared-word accesses and natural
-nested AC0/derived reachability remain open. See GCC-PDP6-PACKED-VOLATILE-PAIR-20261206-V196A.MD.
+nested AC0/derived reachability remain open. See GCC-PDP6-PACKED-ACCESS.MD#packed-volatile-pair.
 
 ## Task G5 emitted forms and ordinary indexed word price join (v209)
 
@@ -1082,7 +1082,7 @@ old/new object pairs, four driver profiles, 16/16 fast groups. Repair
 stale native WORD36 mock section context; both old/new pass. DAS2
 unchanged, private v218 prefix. Native overlay acceptance separate.
 Native floating, other source families, policy applicability, G2/G5-G7
-remain open. See GCC-PDP6-DAS-HOST-REQUALIFICATION-20261206-V218.MD.
+remain open. See GCC-PDP6-DAS-QUALIFICATION.MD#host-requalification.
 
 ## Task G5 floating evidence rebind (v219)
 
@@ -1092,7 +1092,7 @@ Retained F77 156 TUs/78 paired links exact; 48 F115 current programs,
 joins pending (20 FP, 83 other); union 2252. RAM/speed regression
 in F115 requires investigation, O0 frame increase already at v196a.
 No compiler changes or full sweep. G2/G5-G7 open; native DAS separate.
-See GCC-PDP6-FLOATING-REBIND-20261206-V219.MD.
+See GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#floating-rebind.
 
 ## Task G5 split-pair frame repair (v220b)
 
@@ -1114,7 +1114,7 @@ objects, 924 natural and 126 floating image/map replays exact.
 2253 current forms, 2141 retained bounded policies, 112 pending.
 Synthetic/observer rebind, remaining source/policy joins, G2/G5-G7
 open; native DAS separate. No production install. See
-GCC-PDP6-RUNTIME-REBIND-20261206-V221.MD.
+GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#runtime-archives-and-host-das-equivalence.
 
 ## Task G5 injection and transaction rebind (v222)
 
@@ -1122,7 +1122,7 @@ GCC-PDP6-RUNTIME-REBIND-20261206-V221.MD.
 96 transaction cells/1536 intervals, eight fresh observations,
 88 retained, all negative controls. Producer provenance, 112 price
 joins, changed V5 host DAS requalification and G2/G5-G7 open.
-See GCC-PDP6-OBSERVER-REBIND-20261206-V222.MD.
+See GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#injection-and-marked-memory-requests.
 
 ## Task G5 producer provenance and V5 host equivalence (v223)
 
@@ -1132,7 +1132,7 @@ controls pass (24 split, 42 derived, two fallback, 5832 metadata).
 V5 host preprocessed units and six rebuilt binaries exact to V4;
 16/16 fast checks. DSH Makefile remains frozen. 112 remaining
 forms and source/policy closure, G2/G5-G7 open. See
-GCC-PDP6-PROVENANCE-REBIND-20261206-V223.MD.
+GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#natural-producers-and-host-das-equivalence.
 
 ## Task G5 remaining integer joins (v224)
 
@@ -1157,7 +1157,7 @@ rebinds pending. See GCC-PDP6-NARROW-FLOAT-REPAIR-20261206-V225.MD.
 14 hook objects, 56 corrected conversion sequences; 2236/2254
 bounded forms, 18 ordinary FP pending. Synthetic/observer/producer
 rebinds and source/policy closure remain open. See
-GCC-PDP6-RUNTIME-REBIND-20261206-V226.MD.
+GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#corrected-runtime-and-emitted-inventory.
 
 ## Task G5 remaining normalized floating joins (v227)
 
@@ -1173,7 +1173,7 @@ remain open. See GCC-PDP6-FLOATING-JOIN-20261206-V227.MD.
 96 observer cells/1536 retained intervals, negative controls and
 two identical verifications. 2254 current bounded policies retained.
 Natural producer provenance and source/policy closure remain open.
-See GCC-PDP6-OBSERVER-REBIND-20261206-V228.MD.
+See GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#synthetic-controls-and-transaction-replay.
 
 ## Task G5 extended producer provenance and V8 host equivalence (v229)
 
@@ -1183,7 +1183,7 @@ natural derived / 376 scalar cells. All 24 split, 42 derived, two
 fallback and 5832 metadata controls pass. V8 host units and six
 rebuilt binaries exact to V5, 16/16 fast checks. Finite producer
 coverage, G2/G5-G7 remain open. DSH Makefile frozen. See
-GCC-PDP6-PROVENANCE-REBIND-20261206-V229.MD.
+GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD#corrected-producer-and-staged-das-equivalence.
 
 ## Task G2 current source inventory (v230)
 
@@ -1221,7 +1221,7 @@ v233 archive rebuild, 924 natural / 126 floating image/form replays,
 hook controls exact. 2254 observed bounded forms; current MD inventory
 rebound with unchanged dynamic/lowering bodies. Remaining source
 contexts, live DAS/DSH freeze, G6/G7 open. See
-GCC-PDP6-REBIND-20261206-V234.MD.
+GCC-PDP6-EVIDENCE-REBIND.MD#instruction-length-correction.
 
 ## Task G2/G5 static count template contexts (v235)
 
@@ -1248,7 +1248,7 @@ transaction and producer evidence exact. 2254 historical forms plus
 alternatives / 16618 intervals exact. Current MD inventory rebound;
 235 unwitnessed static alternatives remain. Full source/RTL closure,
 live tool/source reconciliation and G6/G7 open. See
-GCC-PDP6-REBIND-20261206-V237.MD.
+GCC-PDP6-EVIDENCE-REBIND.MD#indexed-ac0-and-sign-store-constraints.
 
 ## Task G2/G5 Boolean and halfword contexts (v238)
 
@@ -1279,7 +1279,7 @@ loaded ELF delta, 563 compiled table rows / 475 strings, 924 annotated
 output pairs exact. 216 fresh producer cells, 708 main traces retained;
 2157 fresh printer cases and 188458 retained isolated intervals.
 2262 observed forms. 260 static witnesses, 117 unwitnessed. Full
-semantic closure open. See GCC-PDP6-REBIND-20261206-V241.MD.
+semantic closure open. See GCC-PDP6-EVIDENCE-REBIND.MD#single-word-division-literal-correction.
 
 ## Task G2/G5 special movement and integer arithmetic (v242)
 
@@ -1348,7 +1348,7 @@ See GCC-PDP6-CARRY-REPAIR-20261207-V248.MD.
 844 main producer cells, retained static contexts and integrated index
 form ledger still need rebind; 27 exact pending paths listed in the
 manifest. No new static witness, guest run, install or commit.
-See GCC-PDP6-REBIND-PARTIAL-20261207-V249.MD.
+See GCC-PDP6-EVIDENCE-REBIND.MD#initial-partial-evidence-replay.
 
 ## Task G2/G5 producer and partial static rebind (v250)
 
@@ -1359,7 +1359,7 @@ compiled MD rows / 477 templates and 924 annotated outputs checked.
 87 static paths / 8606 printer cases plus 36 DIV cases replayed; 193
 of 352 candidate witnesses current, 159 older witnesses pending.
 27 genuinely unwitnessed paths unchanged. No new guest runs, compiler
-changes, install or commit. See GCC-PDP6-REBIND-PARTIAL-20261207-V250.MD.
+changes, install or commit. See GCC-PDP6-EVIDENCE-REBIND.MD#producer-replay-and-partial-static-evidence.
 
 ## Task G2/G5 static rebind v251 and XOR repair v252
 
@@ -1369,7 +1369,7 @@ raw-72 xordisi3 overlap (code 274) in v252. 48 strict probes, 24
 guest runs, 924 natural outputs and six targeted configurations
 verified. 353 historical/current candidate witnesses, 26 genuinely
 unwitnessed; new compiler needs bounded rebind. All gates remain
-open. See GCC-PDP6-STATIC-REBIND-20261207-V251.MD and GCC-PDP6-XORDISI-REPAIR-20261207-V252.MD.
+open. See GCC-PDP6-EVIDENCE-REBIND.MD#static-rebind and GCC-PDP6-XORDISI-REPAIR-20261207-V252.MD.
 
 ## Task G2/G5 complete v252 rebind and five pair witnesses (v253)
 
@@ -1381,7 +1381,7 @@ bindings current. Five new pair-negation/bias/shift paths, 816
 positive checks / 14 guest runs. 358/379 static candidate witnesses,
 21 unwitnessed. Remaining semantic, dynamic, lowering, timing and
 G6/G7 work open. No source change, install or commit.
-See GCC-PDP6-REBIND-AND-PAIR-ARITHMETIC-20261207-V253.MD.
+See GCC-PDP6-EVIDENCE-REBIND.MD#rebind-and-pair-arithmetic.
 
 ## Task G2/G5 complete static candidate coverage v254
 
@@ -1452,7 +1452,7 @@ configurations, 864 injection witnesses and 5832 declarations.
 and 32 fresh volatile runs / 224 intervals. 197 original
 groups / 199 paths unreviewed. Timing, dynamic/lowering,
 live tools and G6/G7 open. Repeat audit identical.
-No compiler change, installation or commit. See GCC-PDP6-PRECISION-REBIND-20261207-V259.MD.
+No compiler change, installation or commit. See GCC-PDP6-EVIDENCE-REBIND.MD#precision-rebind.
 
 ## 2026-12-07: PDP-6 GCC narrow conversion repair v260
 
@@ -1495,7 +1495,7 @@ roots remain. Live DAS/KCC, broader timing and G6/G7 open.
 Two final audits identical. No compiler change, install or commit.
 Next: remaining narrow semantic obligations, MOVHI priority and
 dynamic loadhi stack/code cost.
-Documentation: pdp10-doc/TOOLCHAIN/GCC-PDP6-NARROW-REBIND-20261207-V261.MD.
+Documentation: pdp10-doc/TOOLCHAIN/GCC-PDP6-EVIDENCE-REBIND.MD#narrow-rebind.
 Manifest: pdp10-testkit/manifests/PDP6-GCC-REBIND-FINAL-20261207-V261.json.
 SHA256: a128524325bcd4b095853590a9c7b711cf634efb98832c52a3d557de60651986.
 source_complete=false, deployment_ready=false.

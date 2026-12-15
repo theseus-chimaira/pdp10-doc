@@ -1,3 +1,20 @@
+## 2026-12-14: Canonical simulator source names
+
+The static-build path probe, its make target and shell variables, the
+atomic installation temporary filename, the card tokenizer and the
+optional Type 551 partial-write diagnostic use unversioned source names.
+The diagnostic build switch is `PDP6_DTC_PARTIAL_WRITE`; normal builds
+omit it. The existing diagnostic log marker is retained for historical
+pinned test consumers until their coordinated migration. Hardware model,
+media-format and upstream compiler-toolset identities are unchanged.
+Private dynamic PDP-6 and KA10 builds, register checks, launch/exit and
+both PDP-6 PC regressions pass. Current testkit targets are
+`test-simh-pdp6-go-pc` and `test-daimos-simh-console-pc`. The opt-in diagnostic translation unit
+compiles with warnings fatal. The static make path probe returns the
+same values before and after the rename; no complete static link or
+physical partial-write guest regression was run. Installed binaries
+are unchanged. Evidence: HOME/tmp/simh-naming.Gs8D6o.
+
 ## 2026-12-12: CONSOLIDATED INSTALLED SIMH
 
 The installed PDP-6, KA10, KI10, KL10 and KS10 binaries under
@@ -33,7 +50,7 @@ including the existing AAP MIN/-1 overflow policy. The latter is not
 physically verified. All four IDIV destination forms pass the dedicated
 75-case test on both backends. KA10 controls are unchanged. Corrected
 PDP-6 SIMH is installed; no full compiler sweep. See
-PDP6-IDIV-20261204-V49.MD for evidence and rollback information.
+PDP6-IDIV.MD for evidence and rollback information.
 
 ## 2026-11-03 V1070: DCS TRANSMIT READINESS AND GO/PC HISTORY
 

@@ -148,28 +148,19 @@ Confirmed boot-root media loss, by contrast, is a terminal KCORE
 condition, not a remount/reconstruction requirement. See
 `archived historical report (V1513)`.
 
-## AUXSTORE DBOOT conversion compatibility (v1194)
+## Canonical D6FS and D6ROOT identities
 
-The auxiliary-drum image builder first creates a disposable DBOOT
-D6FS descriptor, then `mkauxstore --convert-dboot` replaces its
-block-zero descriptor with AUXST1 while keeping the D6FS region.
-The converter accepts both historical marker `0` and the v1192
-explicit-reservations marker `1` at DBOOT octal word `020`, only
-with the exact otherwise empty precursor header. Other metadata
-and unknown 36-bit flags remain a hard refusal; no destructive
-fallback is allowed. Testkit v638 and v636 PASS.
-
-## DBOOT reserved-layout marker (v1192)
-
-New `mkdsk --d6fs-layout` media sets DBOOT extension word `020` to
-`1` to assert that the reserved-range fields are explicit, even
-when bootstream, LOGSTORE and BADMAP reservations are all zero.
-Previous zero-marker D6FSR2 images retain legacy decoding; marker
-values other than 0 or 1 (including high 36-bit flags) are rejected.
-All members of a root set must agree. This corrects the misleading
-legacy-format warning on an intentionally empty auxiliary-drum
-filesystem before AUXSTORE conversion. See `BOOT/DBOOT.MD` for the
-full word layout; v1192 regression coverage lives in daimos-testkit.
+The superblock magic is SIXBIT D6FS (0442646630000 octal), with the
+existing numeric format field 2 in the low six bits. The complete
+superblock and validated secondary-mount handoff marker is
+0442646630002. DBOOT uses SIXBIT D6ROOT (0442662575764) for its root
+layout. Reserved-range marker word 020 must equal 1; the old implicit
+range interpretation is removed from KINIT, mkd6fs, d6fsck, d6maint and
+AUXSTORE conversion. Explicit zero-length reservations remain supported.
+All current writers and readers use the same schema; old magic values
+are rejected, with no automatic media conversion. See BOOT/DBOOT.MD.
+The legacy swap-reservation migration command is removed. A nonempty
+raw swap tail requires a nonzero explicit reservation.
 
 # MOUNT-CAPACITY DISPATCH NOTE (2026-10-16 V21)
 
@@ -284,9 +275,9 @@ AUTHORITATIVE FREE MAP.  CURRENT DSK SWAP IS DIFFERENT: ITS LOGICAL START MUST
 EQUAL D6FS TOTAL_BLOCKS AND ITS LENGTH EXTENDS INTO THE RAW TRAILING CAPACITY
 EXPORTED BY THE LOWER STORAGE LAYOUT.  DBOOT CONTINUES TO DESCRIBE THAT PHYSICAL
 CAPACITY, BUT THE D6FS SUPERBLOCK IS THE AUTHORITATIVE ACTIVE SWAP RESERVATION
-ON NEW MEDIA.  LEGACY V2 MEDIA WITH ZEROED SWAP FIELDS AND A NONZERO DBOOT
-TAIL MUST BE UPGRADED OFFLINE WITH `D6SWAP --MIGRATE-RESERVATION`.  THE KERNEL
-NO LONGER USES THE DBOOT TAIL AS A SEMANTIC SWAP FALLBACK.
+ON CURRENT MEDIA. A NONEMPTY DBOOT RAW TAIL WITHOUT AN EXPLICIT SWAP
+RESERVATION IS INVALID. KERNEL AND HOST TOOLS REFUSE IT; NO IMPLICIT
+SWAP FALLBACK OR IN-PLACE LEGACY MIGRATION IS PROVIDED.
 
 THE GENERAL CONTRACT IS FOR ACTIVE STORAGE SERVICES TO BE OWNED BY A SPECIFIC
 VFS MOUNT.  VFS PACKS DISTINCT SWAP AND LOGSTORE OWNERSHIP BITS INTO ITS
@@ -374,9 +365,8 @@ ARE PLACEMENT POLICIES, NOT FCB SEMANTICS; THE ON-DISK RESERVATION DESCRIPTORS
 STORE LOGICAL START/LENGTH.
 
 RESERVATIONS MAY BE CREATED AFTER FILESYSTEM CREATION, GROWN, SHRUNK, MOVED,
-OR DELETED WHILE THE CORRESPONDING SERVICE IS INACTIVE.  `D6SWAP
---MIGRATE-RESERVATION` IS THE ONE-TIME V2 UPGRADE FOR MEDIA WHOSE DBOOT RAW
-TAIL PREDATES AUTHORITATIVE D6FS SWAP METADATA.  MOVEMENT PRESERVES
+OR DELETED WHILE THE CORRESPONDING SERVICE IS INACTIVE. D6SWAP RESIZE
+OPERATES ON A COPY OF THE CURRENT EXPLICIT LAYOUT. MOVEMENT PRESERVES
 CONTENTS.  AN ACTIVE SWAP OR LOGSTORE REGISTRATION PINS THE CONTAINING MOUNT
 AGAINST UNMOUNT UNTIL THE SERVICE IS DEACTIVATED.
 
@@ -1046,8 +1036,7 @@ CURRENT MAINTENANCE TOOLS USE THE SAME RESERVATION CODEC AS THE KERNEL.  LOGSTOR
 BLOCKS ARE STRUCTURAL RESERVED OWNERSHIP AND MUST REMAIN ALLOCATED IN THE FREE
 MAP.  THE SWAP RESERVATION STARTS AT TOTAL_BLOCKS AND MUST FIT THE VALIDATED RAW
 TAIL.  FCB EXTENTS MUST BE ORDERED AND NON-OVERLAPPING EVEN WITHIN ONE FCB.
-PACKFS PRESERVES SWAP/LOGSTORE METADATA.  D6SWAP --MIGRATE-RESERVATION UPGRADES
-LEGACY ZERO-SWAP SUPERBLOCKS, AND OFFLINE TAIL RESIZE PRESERVES THE OVERLAPPING
+PACKFS PRESERVES SWAP/LOGSTORE METADATA. OFFLINE TAIL RESIZE PRESERVES THE OVERLAPPING
 LOGICAL SWAP CONTENTS WHILE USING DIRTY->METADATA/GEOMETRY->CLEAN ORDERING.
 
 A SELECTED DIRTY GENERATION REQUIRES FSCK BEFORE ANY MOUNT.  THE KERNEL
@@ -1161,7 +1150,7 @@ two-generation recovery has 2600 (2054 free after seeding). The actual filesyste
 metadata is checked offline, and all retained native objects,
 archives and executables are independently compared before reuse.
 
-Testkit daimos-mkd6fs-fcb-reserve-v1 verifies the source-built
+Testkit daimos-mkd6fs-fcb-reserve.sh verifies the source-built
 formatter, default/64/2048 reservations, rounding, malformed count
 rejection and the filesystem consistency checks. An otherwise empty
 volume has 519, 71 and 2055 free FCBs respectively. Increasing the
@@ -1203,3 +1192,11 @@ image 025337/BSS000420 unchanged. The full256 boot succeeds. The exact
 historical disk is retained; the resumed compiler uses freshly seeded
 media with the corrected allocator and larger FCB table. End-to-end
 compiler comparison remains a separate validation gate.
+
+2026-12-14: The FCB reserve regression now builds mkdsk, mkd6fs and
+d6fsck together from current source, not a stale installed disk formatter
+paired with current filesystem utilities. Initial mixed-source run failed
+with missing D6FS root-layout descriptor. Source-matched and canonical
+replays both pass: default/64/2048 reserve yields 519/71/2055 free FCBs,
+with structural checker and invalid reserve controls. Only fresh
+disposable test images; no guest or production media change.

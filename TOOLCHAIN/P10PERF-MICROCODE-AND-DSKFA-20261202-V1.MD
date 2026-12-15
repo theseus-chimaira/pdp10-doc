@@ -74,7 +74,7 @@ end of the generated loop to CACHE+512 decimal with cache
 allowed, CACHE+2000 decimal with cache inhibited. Thus 444 or
 1932 words are available for the repeated groups before AOJA.
 The earlier v1 extraction reversed these labels; use the v2
-extraction described in P10PERF-KS10-DSKFA-LOOPS-20261202-V1.MD
+extraction described in P10PERF-KS10-DSKFA.MD#dskfa-loops
 for loop construction and measurement arithmetic.
 The extracted groups-per-loop values are computed from these
 boundaries and group lengths. The 54 listed operand/literal

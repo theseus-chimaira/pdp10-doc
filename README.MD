@@ -38,8 +38,9 @@ HARDWARE/dectape.md covers controller and transport behavior.
 PDP-6 is the primary target. Scoped basic 64K KA10 ONESEG K17 is accepted;
 full KA10 is post-0.9. GCC is the default PDP-6 cross compiler; KCC is the
 independent and required native self-hosting compiler. Use source-matched
-builds and tests. Grouped D6CODEC and restricted MEMFS XIP are accepted
-within their defined scopes. RAW PURE/mode3 remain default-OFF.
+builds and tests. The canonical D6 block LZ/RLE codec and restricted MEMFS
+XIP are accepted within their defined scopes. RAW PURE remains default-OFF;
+mutable-memory compression (mode3) is retired.
 32K kernel-only regression remains required; full 32K userspace is a
 deferred size objective. No physical hardware test requirement.
 
@@ -50,11 +51,17 @@ Current open documentation maintenance is in [TODO.MD](TODO.MD).
 - [KCORE acceptance](STATUS/KCORE-ACCEPTANCE-V15.MD)
 - [DSH implementation results](USER/DSH-IMPLEMENTATION-RESULTS-V15.MD)
 - [KCC implementation results](TOOLCHAIN/KCC-IMPLEMENTATION-RESULTS-V15.MD)
-- [DAS implementation results](TOOLS/DAS-IMPLEMENTATION-RESULTS-V15.MD)
+- [DAS implementation results](TOOLS/DAS-IMPLEMENTATION.MD)
 
 Original removed historical reports are preserved in the local Git
 archive commit `b2aa438`, retained in the main branch ancestry.
 GCC integration documentation is excluded from consolidation.
 
-The current compiler and host-tool baseline is documented in
-[Toolchain consolidation V2213](TOOLCHAIN/PDP10-TOOLCHAIN-CONSOLIDATION-20261212-V2213.MD).
+The dated [Toolchain consolidation V2213](TOOLCHAIN/PDP10-TOOLCHAIN-CONSOLIDATION-20261212-V2213.MD)
+is a historical baseline, not the current installed compiler.
+For subsequent releases and current optimization policy see
+[GCC O2 results](TOOLCHAIN/GCC-PDP6-O2-OPTIMIZATION.MD),
+[GCC Os results](TOOLCHAIN/GCC-PDP6-OS-OPTIMIZATION.MD) and the
+[Phase H addressing policy](TOOLCHAIN/GCC-PDP6-PHASE-H-ADDRESSING.MD).
+Check the actual installed tool identity and source before qualifying
+a change; a dirty source checkout need not match an installed binary.

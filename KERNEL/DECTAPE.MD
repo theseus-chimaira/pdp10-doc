@@ -1,3 +1,128 @@
+## Mandatory one-word DTFS volume identity (2026-12-13)
+
+Native DTFS now has one supported media layout. The RBN 0144 directory
+magic is SIXBIT DTFS (0446446630000 octal). RBN 0 contains exactly five
+used words, followed by 123 zero words:
+
+| Offset | Value |
+|---|---|
+| 0 | SIXBIT DTVOL (0446466575400) |
+| 1 | Nonzero 36-bit volume ID |
+| 2 | complement of (magic XOR ID), masked to 36 bits |
+| 3 | CLEAN = 0 or WRITE_INTENT = 0552255225522 |
+| 4 | complement of (magic XOR ID XOR state XOR 0246134572610) |
+
+Old DTFS01 directories, DTID, six-word 72-bit DTVOL and all-zero RBN0
+are not accepted. No compatibility or implicit media migration. The
+operator-retention policy and existing raw read/write/readback, state,
+exclusive owner, cache and MM lease checks remain in force. Admission
+requires physical CLEAN; subsequent writes verify the exact DIRTY
+identity, and checked unmount restores CLEAN. One saved identity uses
+the existing per-slot shape word. The extent-media slab remains needed
+by TSFS and D6FS; no global per-slot slab saving is claimed. PURE and
+VFS require a valid admitted DTFS identity rather than a legacy pair.
+
+Host mkdtfs -s SITE -o FILE and native MKFS.DTFS -S SITE DEVICE use
+shared volume_id and volume_id_time functions; SITE is decimal 0..63,
+assigned by policy. See VOLUME-ID.MD for the four-second UTC uniqueness
+contract. No entropy, allocator files or persistent sequence. Host
+creation refuses an existing output. Native formatting invalidates RBN0,
+writes the directory, then publishes CLEAN using one block buffer.
+The device must be unmounted. In-place boot image construction requires
+DTFS_SITE when creating a fresh secondary DTFS image. No old --durable
+or native -O NATIVE formatter option. FSCK checks the native directory
+and CLEAN record. D6FS and TSFS IDs are not yet migrated.
+
+Qualification: new dtfs-format.sh passes independent host time/site
+oracle, immutable existing output, bad options, source-linked native
+formatter three-write order/failure cases and native probe rejection
+of former formats. dtfs-volume-record.sh passes on PDP-6 SIMH and AAP:
+actual assembler validator, 128 single-word corruptions, old formats,
+raw arm/verify/clean and controlled I/O failures. Initial full guest
+attempt exposed an unbalanced register save/restore after eliminating
+the second ID argument; corrected all six affected routines. Subsequent
+real simulated Type-551 tape-root RW/WRITE_INTENT/repeated DATA/CLEAN,
+RO remount and independent cold boot/readback PASS; independent media
+comparison confirms unchanged complete CLEAN header, 12 changed bytes
+only in expected directory and file data blocks. Final auto-root build
+includes the additional PURE one-ID guard and VFS missing-durable-bit
+refusal; live native MKFS/FSCK 4/4 PASS, raw header changed to fresh ID,
+all other words unchanged on the initially empty tape, D6FS CLEAN seq3.
+The tape-root RW/cold boot was run before those final two KCORE guard
+changes; full live PURE and fault/replacement replay on final image
+remain unqualified. Older source-linked 72-bit-specific test fixtures
+and historical fullguest options still need migration/retirement;
+not a claim of full testkit replay. No physical hardware or KA10 live
+qualification. MRES resident words 2838 -> 2699 (-139), serialized
+package words 2995 -> 2848 (-147), fixed KCORE end 022677 unchanged.
+Evidence HOME/tmp/dtfs-volume-id.AyiWGGxR,
+HOME/tmp/dtfs-volume-record.0xFZ36VK,
+HOME/tmp/dtfs-format.g0x9TX58 and
+HOME/tmp/daimos-dtfs-v2-operator-v1572.bGZOuS.
+The older native layout notes below are historical, not alternatives.
+
+## Native-only DTFS consolidation (2026-12-13)
+
+DTFS supports only the DAIMOS native media layout. TENEX/ITS format
+recognition, native MKFS foreign-format branches, foreign directory and
+allocation operations, chain-walker/resize alternatives, personality
+constants and feature gates are removed from production. Historical
+format descriptions below are retained only as history. The TSFS root
+provider and physical DECtape driver remain supported and unchanged.
+The existing native type flag and optional NATIVE command designation
+remain; other type bits and foreign command options are rejected.
+
+DTFSPROBE now has one 128-word reusable block workspace for sequential
+native directory and RBN0 validation; the obsolete DEEP argument and
+its parent RUN argument construction are removed. FSCK.DTFS still
+checks the native directory and volume record, with no claim of a
+full chain census. Native physical admission is independently checked
+in the kernel. Existing DTID/DTVOL/unstamped native media and 72-bit
+identity semantics remain until the coordinated one-word format cutover.
+
+PDP-6 GCC full disk/auto/tape image builds PASS. The original disk-root
+mount attempt was invalid: DTFS is not installed for disk-selected
+roots even in auto-root images. Real tape-root PID1 physical test
+(daimos-dtfs-v2-operator-physical-v1572.sh) now passes both boots:
+RW mount, first WRITE_INTENT, subsequent write, exact readback, CLEAN
+unmount, RO remount/refusal, cold boot/readback and unchanged replay
+media. Independent host physical oracle observes only 12 changed bytes
+and unchanged full CLEAN RBN0 identity. SIMH Type-551, not actual
+hardware. Fifteen source-linked regression drivers PASS, including
+native chain/census (with owner/transaction bits and boundary write),
+resize/create/rename/unlink, physical admission, cache loss, mounted
+identity, DIRTY/CLEAN and unsafe mutations. New command smoke
+(dtfs-native-probe.txt) 8/8 PASS, byte-identical DTC3, D6FS CLEAN seq3.
+
+DXR image/BSS in decimal words: DTFSPROBE 1711/301 before foreign
+removal, 1487/301 after initial removal, 1469/173 now. Total 2012->1642
+(-370). FSCK.DTFS, MOUNT.DTFS, MOUNT each reduce image by 32 words
+relative to initial removal; two U_PATH_WORDS arrays (36 words) no
+longer required in temporary RUN construction. KCORE end 022677
+unchanged. No installed prefix changes. KA10 full DTFS live matrix and
+historical suite not replayed. Evidence HOME/tmp/dtfs-native.ZGxx60fx,
+HOME/tmp/dtfs-native-qualification.gOKuodI3 and
+HOME/tmp/daimos-dtfs-v2-operator-v1572.c27S3p. Next distinct task:
+coordinated 36-bit identity formatter/record/transaction integration.
+
+## Canonical native DTFS identities (2026-12-13)
+
+DTID (SIXBIT 0446451440000 octal) is the four-word checked volume-ID
+record; DTVOL (0446466575400) is the six-word durable record with
+state and seal. These replace the old DTVOL1/DTVOL2 identities without
+changing record geometry, checksum equations, or the directory schema.
+The host formatter defaults to DTID and accepts --durable for DTVOL.
+Old identities and the versioned formatter option are not accepted.
+The operator-retention policy and exclusive durable mount admission
+remain as accepted in v1575: CLEAN permits RO/RW, DIRTY is refused on
+fresh admission, writes arm durable intent and unmount seals CLEAN.
+DTFS without a persistent ID remains supported because native MKFS
+has no trusted fresh-ID issuer; it clears RBN0 instead of retaining an
+old identity. Do not remove that path until a policy/issuance decision
+preserves native formatting and media identity semantics. The native
+directory magic DTFS01 remains unchanged. Historical notes below use
+names and constraints of their original revisions.
+
 ## 2026-11-14 v1575: DTVOL2 RW and operator-trust discard accepted
 
 The previously documented hardware-interlocked writable-DECtape
@@ -180,7 +305,7 @@ Earlier implementation and design evidence is preserved below as history.
   account for all compiled-in modules in their resident memory budget.
 - No old TSFS/DTFS media-format compatibility, no foreign TENEX/ITS read
   compatibility, and no second resident legacy-format decoder is required.
-- Use the new grouped **D6codec** for compressed immutable file payloads.
+- Use the canonical **D6 block LZ/RLE codec** for compressed immutable file payloads.
   Single-member mutable files should normally use raw stored extents;
   compress only when verified net elapsed time improves. The codec must be
   shared with other kernel users, not privately linked into TSFS.
@@ -288,10 +413,11 @@ The historical notes following this section do not supersede the target.
 
 ## Reading guide and authority
 
-The v1464 grouped D6CODEC production cutover supersedes every historical
-D6LZ36 payload/decoder description below. Current TSFS uses the grouped
-decoder (d6codec_decode_buffer_v1458); current producers/checkers share
-the v1452 block-codec sources. See KERNEL/D6CODEC-BLOCK-CUTOVER-V1464.MD.
+The v1464 single-block-format production cutover supersedes every
+historical D6LZ36 and grouped-codec payload/decoder description below.
+Current TSFS uses `d6codec_decode_buffer` in
+`system/kernel/core/d6block_vfs_fixed.s`; MKTSFS/TSFSCHECK share
+`tools/host/d6block-codec.c`. See D6CODEC-PRODUCTION.MD#block-format-production-cutover.
 The older V1/V1.1 descriptions are format history, not instructions to
 restore D6LZ36. The unified TSFS redesign remains separate.
 
@@ -299,8 +425,8 @@ restore D6LZ36. The unified TSFS redesign remains separate.
   subject to current DAIMOS source and `PROJECT-STATE.MD`.
 - **Historical proposal:** sharded metadata, offline placement and independent
   tape prepositioning; its backward-compatibility requirement is superseded.
-- **Deferred:** parity/striping, trace optimizer and optional TENEX/ITS DTFS
-  personalities; no claim of activation.
+- **Deferred:** parity/striping and trace optimizer. TENEX/ITS DTFS
+  personalities were removed, not deferred.
 - **Hardware:** `../HARDWARE/dectape.md` remains the hardware/emulator timing
   reference and is not folded into this filesystem specification.
 - **Boot integration:** `../BOOT/BOOTINFO.MD` and KINIT documentation own
@@ -1867,7 +1993,7 @@ in the current userland; historical test fixtures referring to it are stale.
 
 ## Accepted regressions
 
-- **v573**: `daimos-dtc-online-v1.sh`, two fresh disk-root boots with
+- **v573**: `daimos-dtc-online.sh` (then named with a v1 suffix), two fresh disk-root boots with
   preserved Type-551 media, formatting and native checking on boot one,
   independent `FSCK.DTFS NATIVE OK` on boot two. Both disk-root `MOUNT` and
   `MOUNT.DTFS` reject as specified by root-selected module policy. PASS.

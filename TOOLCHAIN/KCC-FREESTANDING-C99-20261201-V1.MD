@@ -469,7 +469,7 @@ claim. Continue with compiler/assembler correctness before size work.
 DAS 0be5de8 and testkit 1e4818d5 preserve 63-character names through DASIR3.
 44 GCC identifier assembly failures now pass; 22 KCC compilation
 failures remain. The 44 original/replay assembly files are byte-identical.
-See DAS-LONG-IDENTIFIERS-20261201-V1.MD for evidence, native budget
+See DAS-LONG-IDENTIFIERS.MD#symbol-length-repair-and-qualification for evidence, native budget
 failures and the staged installation boundary.
 
 ## v66n 63-character identifier identity

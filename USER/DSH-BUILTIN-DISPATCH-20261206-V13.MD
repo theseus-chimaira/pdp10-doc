@@ -60,7 +60,7 @@ capacity limits remain in force.
 
 Tests in daimos-testkit:
 
-    tests/host/daimos-dsh-builtin-dispatch-20261206-v13.sh
+    tests/host/daimos-dsh-builtin-dispatch.sh
     tests/validation/daimos-dsh-builtin-live-20261206-v13.sh
 
 Evidence under HOME/tmp:
@@ -71,3 +71,5 @@ Evidence under HOME/tmp:
 No production installation, kernel change or commit. Next measure
 other shared execution paths and compact resident payloads; resolve
 pipeline and toolchain acceptance blockers before release.
+
+2026-12-14 test consolidation: The current builtin classification fixture replaces the historical one; SET is now an external utility rather than a shell builtin.

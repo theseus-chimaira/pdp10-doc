@@ -21,9 +21,9 @@ not a new full-system qualification.
 - P1-D v1601: dynamic FSINFO/mount inventory, absent-controller handling,
   high mount slots and correct device capacity. Logical 26 mounts do not
   imply 26 attached drives.
-- Grouped D6CODEC v1464: one production block format; fixed decoder v1458,
+- D6 block codec v1464: one production block format; fixed decoder v1458,
   shared VFS/direct-buffer frontends, raw disk/drum swap. D6LZ36 retired.
-  See KERNEL/D6CODEC-BLOCK-CUTOVER-V1464.MD and KERNEL/DAIMOD-LAYOUT.MD.
+  See KERNEL/D6CODEC-PRODUCTION.MD#block-format-production-cutover and KERNEL/DAIMOD-LAYOUT.MD.
 - Restricted privileged MEMFS XIP v1469-v1485: strictly nonwriting source
   ownership/pins and failure cleanup in qualified full profiles.
 - K01-K04 closed v1718/v1730/v1803/v1801. K05-K09 closed through v1959

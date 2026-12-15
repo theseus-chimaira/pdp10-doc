@@ -10,6 +10,18 @@ absolute per-profile size, execution time, peak stack, semantics and
 applicable physical transactions remain independent acceptance checks.
 Relative ranks are diagnostics, not acceptance gates.
 
+## Policy clarification (2026-12-14)
+
+At equal linked resident word counts, Os and O2 must prefer the faster
+independently qualified alternative. A faster O2 form at equal size is
+therefore also an Os optimization target, and conversely. No relaxation
+of peak-stack, absolute regression, semantic, ABI or physical transaction
+constraints. Prefer lower peak stack at equal resident size; a faster
+form with a higher stack peak is not an admissible Os improvement.
+Prefer a smaller stack even at equal timing. The existing independent
+absolute timing gate remains in force. See
+GCC-PDP6-PHASE-H-ADDRESSING.MD for the full rule.
+
 ## Results
 
 | Measure | nofold | legacy |
@@ -89,3 +101,157 @@ largest positive O2 timing gaps are packed pair access, packed DI,
 mixed pair words and volatile pair. Re-examine qualified Os physical
 shift and address-coordinate mechanisms for O2 profit; keep Os and
 other levels unchanged. Remaining small Os size ranks are diagnostic.
+
+## Reopened size optimization results
+
+The subsequent private optimization campaign eliminates all remaining
+relative size deficits in both assembler modes. The comparison baseline
+is the installed compiler f2ce65ff documented above. This result is
+qualified within the measured optimization corpus; it is not installed.
+
+| Measure | nofold | legacy |
+| --- | ---: | ---: |
+| Resident image word delta | -326 | -324 |
+| Execution tick delta | -98815180 | -98918170 |
+| Peak stack word delta | 0 | 0 |
+| Improved Os objects | 84 | 84 |
+| Absolute measured per-profile losses | 0 | 0 |
+| Relative Os size deficits | 0/256 | 0/256 |
+
+Both H1024 matrices pass with verified exact or reused results and
+fresh execution of changed objects where required. O0, O1 and O2
+objects remain unchanged in H. G462 is unchanged relative to the
+qualified preceding candidate (including the eight previously changed
+split-argument entries). Relative ranks remain diagnostic, not policy
+gates.
+
+The additional mechanisms are direct native71 pair-load origins,
+constant-zero packed pair stores, shared constant error returns,
+paired immediate checks, selective sibling-call outgoing frame release,
+narrow volatile array symbolic origins, and coalescing a dead volatile
+physical-word load accumulator into the adjacent copy feeding a logical
+right shift. The last mechanism preserves the original memory reference
+and shift, removing only the redundant accumulator copy.
+
+The selective sibling-call path requires proof that the ordinary outgoing
+argument reservation is unused by the retained RTL. Separate directed
+measurements show savings of 114 words and 22575084 ticks in 36 paired
+freestanding profiles (20 improved), plus 34 words and 397140 ticks in
+four hosted split-argument profiles. Guard profiles are unchanged. These
+measurements are not included in the H totals.
+
+The independent constant-folder pointer-subtraction correction is also
+included. Its directed regression passes 48 cases across integer ABIs,
+optimization levels and PDP-6/KA10 emulator combinations. It leaves
+both H matrices and G462 unchanged when applied in isolation to the
+preceding optimization candidate. The final candidate repeats the
+48 cases successfully. The final sibling-call replay preserves all
+36 paired profiles. Canonical DAS reproduces the eight final changed
+objects; the existing physical observer passes 16 profiles, 256 marked
+intervals and 792 requests.
+
+The size-optimization objective is complete. Separate direct physical
+transaction evidence for changed scalar/array and pair access paths,
+caller-owned stack-slot writes and earlier outstanding paths is still
+required for production qualification. Independent KCC and cross-CPU
+qualification, clean source integration and the release decision remain
+open. No production qualification or installation is implied.
+
+## Further Os development installation (2026-12-14)
+
+The subsequent optimization campaign has been integrated and installed
+at the operator's direction. This is a local development installation,
+not a full production qualification. The comparison baseline is the
+previous installed compiler 431089a8.
+
+| Measure | nofold | legacy |
+| --- | ---: | ---: |
+| Resident image word delta | -826 | -826 |
+| Execution tick delta | -5115450010 | -5115451040 |
+| Summed peak stack word delta | -24 | -24 |
+| Changed Os objects | 168 | 168 |
+| Measured absolute per-profile losses | 0 | 0 |
+| Relative Os size deficits | 5/256 | 5/256 |
+| Positive Os size gap (words) | 6 | 7 |
+
+Deltas are sums across independent measured profiles. O0, O1 and O2
+objects are unchanged from the preceding installed baseline. Relative
+size and speed ranks remain diagnostic. The remaining nofold size gap
+is four Scalar Store profiles and one raw72 DI Roots profile (two
+words). The equal-size admissible Os speed gap affects 34 profiles;
+four additional profiles have stack/speed conflicts.
+
+The installed improvements reuse dead accumulators, direct word
+coordinates with proved even byte displacement, invariant BLT setup,
+conditional halfword constants, and existing CFG layout and liveness.
+They retain the independent absolute cost and transaction checks.
+The final six changed objects pass Canonical DAS, both Phase H matrices
+pass (2048 profiles), G462 is exact relative to its preceding candidate,
+and the existing physical observer passes 16 profiles with 256 marked
+intervals and 792 requests. All 36 paired sibling-call profiles are
+unchanged; directed regression results are 72 passes plus eight
+expected negative controls and eight corrected passes.
+
+Compiler master: `9ceef9a0c98cdc88eb4ca4f30194df0e946d7fad` (pushed,
+exact qualified source tree). Installed cc1 SHA256:
+`3d7610f1b4003a2481f9db5ea22f0ecab3cedae60c12f207456363d2a3c5de8e`.
+Previous compiler SHA256:
+`f9c50a0bbb874759c71bea47817942fd77f43b9c54a5ec2602cda2fe97aa0f55`.
+Evidence and previous compiler backup:
+`$HOME/tmp/gcc-os-even-pair-origin.vgigAedg`.
+Qualification manifest SHA256:
+`bf2baf06ce4536c90dad726d49f898a8628f390e3f0ba70954b36a0d1219eb97`.
+Postinstall smoke8/8 matches the candidate; directed tests repeat their
+expected results. All 8906 other regular prefix files remain unchanged.
+Outstanding physical-path coverage, independent KCC comparison and
+broader CPU qualification remain mandatory for production. No full
+clean-toolchain rebuild or waiver of Policy is claimed.
+
+## Relative resident size objective completed (2026-12-14)
+
+The subsequent qualified combined candidate closes all relative Os
+resident-size deficits in both assembler modes. It is consolidated
+on compiler master at `d685ea1f57ae0be694e87ef01151de108210d82c`
+(pushed 2026-12-15). It has not been installed; the preceding
+development installation remains 9ceef9a0.
+Use the existing absolute per-profile cost, semantic, ABI and physical
+transaction checks independently of the relative size objective.
+
+| Measure versus installed 9ceef9a0 | nofold | legacy |
+| --- | ---: | ---: |
+| Changed Os objects | 28 | 28 |
+| Resident word delta | -220 | -220 |
+| Execution tick delta | -13396174 | -13388644 |
+| Summed peak stack delta | 0 | 0 |
+| Absolute measured losses | 0 | 0 |
+| Relative Os size deficits | 0/256 | 0/256 |
+| Relative Os size gap (words) | 0 | 0 |
+
+The cumulative resident delta versus 431089a8 is -1046 words in both
+modes. These are sums across independent measured profiles, not savings
+in one loaded program. O0, O1 and O2 objects are unchanged. The final
+mechanisms use native byte advance for nonvolatile named fields in
+defined static word-origin objects, and a direct CAM for an adjacent
+volatile full-word equality test with a live comparison carrier and
+dead load temporary. Preserve the original physical MEM and data
+access count. Broader CAM variants were rejected for measured absolute
+timing losses. No fixture-dependent selection is permitted.
+
+Both H1024 matrices pass. The final G462 audit has 454 identical and
+eight changed composed assemblies. Complete paired replays in both
+assembler modes use existing independent link, AAP and SIMH oracles.
+The original composed stack-sentinel startup and equivalent explicit
+stack initialization for the V3 peak observer both pass, saving 24
+words and 8953108 ticks per mode in these supplemental profiles,
+separate from the H totals. Canonical DAS, existing V202/V203 physical
+observer, directed regression and sibling-call comparisons pass.
+
+Remaining optimization preferences: 17 relative Os stack deficits
+(22 words), 34 admissible equal-size timing deficits, and four
+stack/speed conflicts. The 64 relative O2 timing deficits reflect
+actual Os improvements; no absolute O2 regression has been measured.
+Evidence: `$HOME/tmp/gcc-os-combined-word-compare.fVdzbyHH`;
+manifest SHA256
+`928366212f0fbdc73a0fc80f42c94faa0b969a4aeded3523b42f6aac0d659875`.
+Outstanding direct physical access and local-Y boundary observation,
+independent KCC and cross-CPU production qualification are not waived.

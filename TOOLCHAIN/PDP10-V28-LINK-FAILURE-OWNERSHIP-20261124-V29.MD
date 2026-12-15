@@ -55,7 +55,7 @@ reachable and must not be removed to hide the missing dependency.
 GCC already installs the optional, separately linked
 `libp10stdio-daimos-v1.a` implementation backed by DAIMOS's real
 `dsys_writechar`; its guest validation is documented in
-`TOOLCHAIN/GCC-DAIMOS-CONSOLE-ARGV-GUEST-20261123-V1822.MD`.
+`TOOLCHAIN/GCC-DAIMOS-CONSOLE.MD#guest-and-abi`.
 That backend is *not* a freestanding console, and the ordinary
 testkit bare-machine runner must not silently link it. KCC's
 console ABI/provider must likewise be explicitly validated.

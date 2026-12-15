@@ -36,7 +36,7 @@ for this milestone.
 
 ## Archive qualification
 
-The existing pdp10-testkit test-gcc-raw72-optional-v46.py now separates
+The existing pdp10-testkit test-gcc-raw72-optional.py now separates
 the common optional-library directory from the architecture-specific
 libgcc query. It independently replays archive extraction, relocation,
 entry and final image; executes that same linked image on AAP and SIMH;

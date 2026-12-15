@@ -73,7 +73,7 @@ reader, and native assembly identifiers/directives are recognized
 in mixed case without changing quoted literals or symbol spelling.
 Malformed input with nonzero spare bits, embedded NULs or trailing
 words after a short final word is rejected.  See
-`TOOLS/DAS-NATIVE-ASCII7-V1402.MD`.
+`TOOLS/DAS-NATIVE-FORMATS.MD#packed-ascii7-source`.
 
 The full native PDP-6 grouped test root uses all five v1401 KCC
 phases and all three rebuilt native DAS phases.  The strict 17/17
@@ -655,7 +655,7 @@ symbol declarations through an object-only extension of DASIR2;
 DAS2 streams scratch-backed global and relocation records into
 the standard DOBJ1 format using the existing bounded output queue.
 The normal DXR path keeps its old phase layout.  See
-`TOOLS/DAS-NATIVE-DOBJ-V1405.MD` for the format and acceptance.
+`TOOLS/DAS-NATIVE-FORMATS.MD#relocatable-object-output` for the format and acceptance.
 
 An independent v1405 full D6FS PDP-6 run passed 29/29 strict
 tests: native KCC, host-identical native DOBJ objects, DLINK for

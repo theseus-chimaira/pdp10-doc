@@ -1,3 +1,202 @@
+## 2026-12-14 - Native MM registry and APR regression names
+
+The current native registry runners preserve the independent append and
+middle-insertion fixtures; both exercise 32 descriptors. The capacity
+runner also passes octal 030 and 0210 runtime descriptor capacities.
+The APR handoff and user-fetch tests initially failed because their
+older runqueue extraction lacked current constants and runtime context.
+They now share daimos-mm-apr-relocation.sh and link the actual return
+library. Both original cases pass, including the user-mode breakpoint
+at logical 0102 and mapped MOVEM result at physical 020200. The unused
+APR-only reclaim entries are fail-stop fixtures, not a pressure model.
+
+Native pinned grow/shrink/transfer, failure matrix, exhaustion class,
+compact dispatch, pin lifetime and three pinned PI mutation cases pass.
+The original two exhaustion and three PI negative controls pass. All
+11 canonical runners replayed; four Make targets syntax-checked and
+make check passes. No whole acceptance replay or production changes.
+
+## Current MM and process layout (source audit 2026-12-14)
+
+Current source owners: DAIMOS/system/kernel/mm/mm.h and mm_boot.c,
+proc/proc.h, proc_boot.c, proc_swap.h, proc_swap_boot.c,
+proc_storage_map.h and proc_packed.h. The following counts are target
+36-bit words, not host sizeof values or historical linked sizes.
+
+- Sorted two-word MM extents, implicit free gaps, up to three arenas;
+  18-bit physical base, size and owner, three-bit type and eight-bit
+  pin count. The bootstrap default capacity is 32; actual KINIT
+  descriptor capacity is twice the selected slot count plus eight.
+- The process table has three words per configured slot. Boot policy
+  selects 8 slots at 32K, two more per additional complete 8K bank,
+  capped at 64. Slot 0 and the two highest reserved root slots are
+  included. The 256-slot format capacity is not allocated at boot.
+- One swap/backing-record word per configured slot plus a packed
+  two-bit storage map (ceil(slots/18) words). The BACKSTORE bitmap
+  is separate and depends on configured backing blocks; a no-backing
+  boot still needs the records and map.
+- FREE=0, SIDL=1, SRUN=2, SLEEP=3, ZOMB=4, STOP=6; scheduler state
+  5 is not defined. Storage states are RESIDENT=0, DISK=1, PACKED=2;
+  no live mode3 and no separate SSWAP scheduler state.
+- A live u-area reserves 0510 octal (328 decimal) words including
+  its 0415 octal (269 decimal) private executive stack. Stack base
+  070, last push 0505, backing 0506, BRK 0507 (octal). Do not add
+  the stack reservation a second time in total RAM accounting.
+  The u-area stays resident across swap and user-image relocation.
+
+| Installed RAM | Configured slots | MM table words | Process table words | Backing records | Storage map words |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 32K | 8 | 48 | 24 | 8 | 1 |
+| 48K | 12 | 64 | 36 | 12 | 1 |
+| 64K | 16 | 80 | 48 | 16 | 1 |
+| 96K | 24 | 112 | 72 | 24 | 2 |
+| 128K | 32 | 144 | 96 | 32 | 2 |
+| 256K | 64 | 272 | 192 | 64 | 4 |
+
+These are source-derived reservations, not new boot measurements.
+They exclude fixed globals, arena words, backing bitmap, alignment,
+active u-areas, user VMs and other allocations. MM capacity is a
+metadata ceiling, not simultaneous process residency. Preserve
+ordinary word-granular allocation and 02000-octal APR granularity
+as distinct requirements. Use actual current link/boot evidence
+for whole-machine RAM and stack qualification.
+
+## 2026-12-14 - Native MM lifecycle suite replaces retired host model
+
+The original MM/swap regression cases have been migrated to source-linked
+native tests. `make mm-core` now runs nine targets: MM boot, compaction,
+relocation, process-slot policy, scheduler policy, BACKSTORE allocator,
+PURE/non-PURE swap, pressure chain and staged VM retirement. All pass.
+The original host test source remains byte-identical in
+`tests/system/mm-legacy-model`; its retired mm.c build is no longer used.
+The slot-policy check remains host-compiled against the production policy;
+the scheduler policy runs on PDP-6 and KA10, other native tests on PDP-6.
+
+The native swap fixture now links actual backstore.s allocation/free and
+bitmap verification, actual MM compaction, VM relocation/destruction,
+MRES reclaim/service/terminal leaves and current scheduler. The original
+multi-victim fragmented allocation frees both sleepers before the
+06000-word request succeeds; payload and independent backing ownership
+are checked. The original overlap-slide case satisfies its request with
+no disk write. Equal-priority nonresident selection restores the exact
+scheduler winner and consumes READY_ONCE. CONT uses the actual nonfatal
+event path, clears stale CPU/sleep age, and performs no read until the
+slot-zero service restores the image. VM destruction after resident
+allocation refusal or nonresident read refusal releases the correct
+owner, and repeated destruction does not free it twice. KINIT's actual
+proc_swap_boot_init allocates eight records plus bitmap and packed mode
+word, verifies zero initialization, and uses the real reserve/first-fit
+allocator. These cases pass on mounts 1 and 26; PURE verifier control
+halts at linked PC 002041, distinct from restore-lost 002050.
+
+The existing staged VM retirement regression now links actual storage
+mode lookup and VM XIP dispatch leaves, and retains its exact release and
+retry assertions plus the original negative control. The underlying MM
+and provider outcomes for that isolated retirement test remain controlled
+fixtures. Physical sector/provider callbacks, installed-entry aliases,
+and excluded fatal-event/exchange paths in the lifecycle fixture do not
+qualify guest MINIT, physical media, or the two-owner exchange service.
+
+Seven paths and 31 fixture-private labels normalized. No production
+source changes. Full guest scheduler/RT, physical media and historic
+matched-source runqueue interleave qualification remain open.
+
+## 2026-12-14 - Native disk-swap ownership and DEVICE gateway replay
+
+The current native PURE/non-PURE swap fixture now checks complete restored
+text and writable-tail contents for raw and compressed DXR, all whole-image
+non-PURE words, exact sector-derived transfer lengths, sleep/nice state,
+finite backing capacity, write refusal, read refusal and successful retry.
+The allocator, pin, owner proof, attach, swap-out/in and detach leaves
+are actual production sources. In-memory backing and executable providers
+model storage, not real media. Both mount 1 and mount 26 pass. The original
+PURE verifier control halts at its intended contract violation (linked
+PC 002064, object offset 000350); the restore-lost HALT is distinct.
+
+The legacy vm_space_can_swap declaration has no current implementation.
+The old victim ranking and physical pin exclusion assertions now execute
+against actual proc_swap_victim.s and proc_swap_out: long sleeper,
+positive nice, current-owner exclusion, held mapping and pin. The pinned
+swap-out leaves the resident owner, pin, mode and payload unchanged.
+Original legacy source retained; multi-victim reclaim, equal-priority
+nonresident winner/service, swapped CONT and nonresident destruction
+still require explicit coverage mapping or native migration.
+
+The older DEVICE-gateway test expected returned errors from a previously
+resident transfer implementation. It now reuses the actual SWAP MRES
+backstore_io.s body and fixed configuration/mapper leaves through
+shared tests/lib/backing_source.py (installed-entry aliases in the test,
+not a MINIT installation proof). Eight sectors transfer correctly. First
+and third-sector critical losses halt at the exact BACKSTORE leaf, retain
+the published backing counts, and do not return to the scheduler; no
+wrong buffer progression accepted. The independent real swap transaction
+continues to test returned-error rollback and its three existing negative
+controls. This follows the accepted critical-media fail-stop policy, not
+a new policy or a relaxation of the transaction checks.
+
+The native BACKSTORE fail-stop matrix passes all 17 cases and six original
+negative controls. Both gateway runners reuse its exact HALT check. The
+BLOCKSET real-map and shared ROOT/BACKSTORE native matrices also pass
+with their existing negative controls (shared-root runner now uses the
+canonical HALT symbols). Their simulated controller endpoints do not
+qualify physical multi-member VOLUME, overlapping PI or guest MINIT.
+Eleven canonical test/report/helper paths and 32 private pin/fail-stop
+symbols normalized. Historical generated transaction evidence names remain
+where the DEVICE runner consumes them. No production source edits.
+
+## 2026-12-14 - Native relocation state and PI6 regression consolidation
+
+The current native compaction suite uses the real MM allocation and
+relocation, VM movement, FS overlap-safe copy, runqueue and shared return
+leaves. Three previously independent runners share one extraction and link
+runner (test-daimos-mm-compaction); all three original assembly fixtures
+retain their assertion bodies. A fourth fixture migrates 46 original
+host-model relocation assertion sites: full image contents, runqueue
+membership, active-owner refusal, multi-move placement, pipe/WAIT sleep,
+job stop, duplicate file descriptors, mapping-held and pinned islands.
+All four native fixtures pass. The mapping-held island expects the current
+typed hard refusal MM_ERR_BUSY rather than the historical fragmentation
+result, consistent with the accepted hard-refusal policy below. The old
+vm_space_can_swap assertion is retained only in the legacy source and not
+claimed migrated. Disk swap and external reclaim are not qualified here.
+
+The native MM relocation descriptor rollback test passes, as do the
+capacity and no-fit rollback controls. The obsolete pin-race injector
+used mach_pi_disable; its current successor injects at the actual PI6
+closure. The old assertion instructions were verified as an ordered
+subsequence of the new ones, including the original pin-guard control.
+The canonical daimos-k01-relocate-pin-race.sh also verifies preservation
+of PI3/PI5 and four negative controls. The older duplicate runner was
+removed. Canonical capacity/rollback/pin-race paths replace the old names
+in native acceptance. No full guest acceptance replay. The remaining
+legacy MM host integration and disk-swap assertions are open; the
+26 deterministic scheduler assertion sites now pass natively (see
+SCHEDULER.MD).
+
+## 2026-12-14 - Native MM boot and no-partner regression consolidation
+
+Fifty original boot, arena, permanent-MRES reservation, descriptor
+exhaustion, allocation preference and pin/free assertion sites were
+ported verbatim from the old host MM suite to the source-linked PDP-6
+native test `make test-daimos-mm-boot`. It uses current mm_boot.c, the
+actual slot-count policy and native allocator/MM leaves. External
+pressure callbacks model the absence of reclaimable storage; unexpected
+relocation halts. The original host source and helper remain byte-identical
+in tests/system/mm-legacy-model. Its remaining scheduler, relocation,
+process and swap assertions still require native migration; the old
+mm-core target remains blocked on retired mm.c and older interfaces.
+The existing slot-policy test also passes.
+
+The native no-partner tests use the current packed storage-mode map
+and the shared scheduler retry leaf. The real-MM test retains its
+pressure and backing checks, 63 ticks holding the cooldown, expiry on
+64, actual free and restore, and six existing executable negative
+controls. Both canonical Make targets pass: test-daimos-swap-no-partner
+and test-daimos-swap-real-mm-no-partner. Mode publication and scheduler
+selection use actual production assembly, while disk transfer and
+external reclamation remain controlled fixtures. No physical guest
+qualification or new production implementation.
+
 ## V20261211.30 - Compact mandatory RUN/EXEC and VM startup
 
 RUN copies contiguous startup results and FILE descriptor pairs with
@@ -122,7 +321,7 @@ explains the observed invalid process descriptor and deferred
 cleanup stalls. Stack capacity was not exhausted in the captured
 failure: the watermark was 197 of 269 private words.
 
-`mach_stack_state_v1` is one resident packed word. Its low bit
+`mach_stack_state` (historically `mach_stack_state_v1`) is one resident packed word. Its low bit
 represents logical AC17 (or the empty-stack transition), and bits
 1 through 7 record the interrupted ownership of PI levels 1 through
 7. Ordinary PI entry selects `mach_kernel_sp` before clearing the
@@ -346,7 +545,7 @@ KCORE RAM or new MM metadata is added. This is one atomic advisory
 snapshot, not a pin lease: the later swap-out path still must pin and
 verify exact physical ownership before using the image.
 
-The native `daimos-k01-is-pinned-pi-v1711.sh` regression injects a
+The native `daimos-k01-is-pinned-pi.sh` regression injects a
 conflicting MM pin immediately after base lookup if PI is enabled.
 The protected leaf preserves the original descriptor; an unsafe mutant
 without PI exclusion fails. Pinned, unpinned, missing-base, and both
@@ -637,7 +836,7 @@ The previous PI state and original typed error are preserved on exit.
 No persistent RAM, additional owner table or automatic recovery state
 is introduced.
 
-`daimos-k01-pinned-mutate-pi-v1699` source-links all three real MM
+`daimos-k01-pinned-mutate-pi` source-links all three real MM
 leaves to native PDP-6 fixtures. It injects a conflicting pin before
 owner-transfer and shrink stores, and a neighbor intruding into grow's
 gap before the new length is published. Removing PI disable from each
@@ -747,7 +946,7 @@ sentinel is already the existing idempotent no-physical-owner marker.
 The MEMFS XIP detach-before-unpin v1471 path and DISK-mode teardown
 remain unchanged. No new permanent RAM or process fields are needed.
 
-`daimos-k01-vm-retire-v1695.sh` runs the actual VM destructor on the
+`daimos-k01-vm-retire.sh` runs the actual VM destructor on the
 native PDP-6 with MM refusal, accepted physical release, refused
 backing detach and successful retry. It verifies exact MM/free and
 backing call counts, unchanged resident VM on MM refusal, VM_NONE
@@ -776,7 +975,8 @@ then restores the previous PI state. Successful moves retain the same
 descriptor publication and fail-stop contract. No persistent words
 were added.
 
-`daimos-k01-relocate-pin-race-v1694.sh` executes the real MM relocation
+The historical v1694 pin-race driver (superseded by
+`daimos-k01-relocate-pin-race.sh`) executes the real MM relocation
 leaf on the native PDP-6 with an interrupt-side pin injected at the
 PI-disable boundary. The test checks exact pin ownership, balanced PI,
 no VM mutation and rejection of an unsafe pin-check removal, plus
@@ -2489,11 +2689,17 @@ No permanent kernel words were added (32K GCC lowmem disk-root KCORE 10742,
 KCORE+MRES 13605 words). The test does not replace long-duration swap
 stress and repeated eviction/recovery verification.
 
-# DAIMOS V0.9 MEMORY MANAGEMENT AND DEMAND MODULES
+# Historical V0.9 memory management and demand-module design
 
-STATUS: SELECTED V0.9 ARCHITECTURE, 2026-09-07.  THIS DOCUMENT DEFINES THE
-PDP-6 MEMORY-MANAGEMENT, COMPACTION, SWAPPING, AND DEMAND-MODULE MODEL FOR
-DAIMOS V0.9.
+STATUS: 2026-09-07 DESIGN WITH SUBSEQUENT DATED DEVELOPMENT RECORDS.
+The original requirements and intermediate implementation descriptions
+below are retained as history. Current source, newer accepted updates,
+DAIMOS PROJECT-STATE.MD, TODO.MD and STATUS/SCOPE.MD take precedence.
+Canonical three-word DXR and the D6 block LZ/RLE codec supersede old
+DXR2/TX2/D6LZ36 descriptions. Restricted privileged MEMFS XIP was later
+accepted within its scoped contract; mutable-memory compression was
+retired; runtime module loading remains post-1.0. No historical OPEN
+statement overrides an accepted closure or subsequent retirement.
 
 ## 1. GOALS
 

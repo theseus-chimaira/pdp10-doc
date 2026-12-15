@@ -8,7 +8,7 @@ DSH-INPLACE-AST-20261207-V21.MD. The original v11 measurements
 below describe the earlier separate argument arena.
 
 The subsequent sparse alias/job implementation is documented in
-DSH-SPARSE-STATE-20261206-V12.MD; the measurements below describe v11.
+DSH-EXECUTOR-STATE.MD#sparse-state; the measurements below describe v11.
 
 ## Token lifetime and allocation
 

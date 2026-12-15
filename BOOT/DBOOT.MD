@@ -39,46 +39,26 @@ it freshly builds INIT and uses disposable media for both cases. This
 qualifies boot through first-user execution, not login/DSH or the complete
 userspace inventory. Candidate and documentation remain unmerged.
 
-### AUXSTORE conversion of explicit-zero DBOOT (v1194)
+### AUXSTORE conversion of explicit-zero DBOOT
 
-The one-member disposable auxiliary-drum precursor uses a clean
-DBOOT D6FS descriptor with no bootstream, LOGSTORE or BADMAP blocks.
-When `mkdsk` produces the v1192 explicit flag `1` in octal word
-`020`, `mkauxstore --convert-dboot` now recognizes it alongside
-historical flag `0`, but retains its strict exact-header check.
-All other DBOOT metadata words must be zero before destructive
-conversion. Unknown or high-bit flags, unrecognized layout metadata
-and an incorrect D6FS base/size/superblock/tail are refused without
-modifying the image. The original D6FS partition data survives a
-successful AUXST1 conversion. Testkit v638/v636 cover positive,
-legacy, dry-run, negative and immutable-failure cases.
+The one-member disposable auxiliary-drum precursor uses a clean DBOOT
+D6ROOT descriptor with no bootstream, LOGSTORE or BADMAP blocks.
+`mkauxstore --convert-dboot` requires flag 1 at octal word 020 and
+an exact otherwise empty precursor header. All unknown or missing flags,
+incorrect base/size/superblock/tail and unexpected metadata are refused.
+The original D6FS partition data survives the conversion to AUXSTORE.
 
-## D6FSR2 explicit reserved-layout presence (v1192)
+## D6ROOT reserved layout
 
-The historical SIXBIT `D6FSR2` DBOOT extension is retained for
-existing disk images. Its reserved-region data uses octal words
-`006` (magic), `007` (base/usable blocks), `010`/`011` (superblocks),
-`012` (swap tail), `013` (bootstream blocks), `014`/`015`
-(LOGSTORE start/blocks), and `016`/`017` (BADMAP start/blocks).
-**Word `020` now carries the reserved-layout presence flag:**
-
-- `0`: historical descriptor. Nonzero range fields retain the old
-  explicit-layout interpretation; if all bootstream/LOGSTORE/BADMAP
-  fields are zero, host readers retain the legacy inferred ranges.
-- `1`: all ranges are explicitly encoded, including the valid case
-  where the bootstream, LOGSTORE and BADMAP reservations are zero.
-- All other 36-bit values are invalid; mixed flag values between
-  members of the same root set are rejected.
-
-`mkdsk --d6fs-layout` emits flag 1 for all newly created sets.
-`mkd6fs`, `d6fsck`, and the KINIT BLOCKSET DBOOT decoder accept the
-explicit-zero encoding without confusing it with a legacy image.
-The old zero-flag image remains readable and the legacy warning is
-retained for that historical case. This avoids unnecessary warnings
-when formatting the transient auxiliary-drum D6FS precursor prior
-to AUXSTORE conversion; AUXSTORE itself remains the filesystem-
-independent backing layout. The v1192 daimos-testkit regression
-checks explicit-zero, legacy, unknown/high-bit and mixed-member flags.
+The DBOOT extension uses SIXBIT D6ROOT (0442662575764 octal) at word
+006. Word 007 gives base/usable blocks; 010/011 are the superblocks,
+012 the swap tail, 013 the bootstream blocks, 014/015 LOGSTORE start
+and length, and 016/017 BADMAP start and length. Word 020 must be 1.
+Every member must agree on the reserved regions and superblock locations.
+All reservations are explicit, including the valid zero-length case.
+The old D6FSR2 identity and zero-marker inference are no longer accepted.
+The formatter, checker, maintenance library and KINIT use one layout
+contract. No in-place conversion of existing root media is performed.
 
 # PDP-6 STAGE1 COMPRESSED BOOT AND DSK/DRM DBOOT V1
 

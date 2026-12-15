@@ -80,10 +80,12 @@ kernel change or commit.
 
 Tests in daimos-testkit:
 
-    tests/host/daimos-dsh-packed-text-20261206-v18.sh
+    tests/host/daimos-dsh-packed-text.sh
     tests/validation/daimos-dsh-expand-live-20261206-v17.sh
 
 Evidence under HOME/tmp:
 
     dsh-packed-lib-v18.joVH5f
     edcore-dsh-live-v4-kcc-off.BJaUmG
+
+2026-12-14 test consolidation: The packed text fixture was renamed; both reader build profiles retain the same 2896 cases each.

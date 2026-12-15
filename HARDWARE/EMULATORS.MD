@@ -1,0 +1,145 @@
+# PDP-10 emulator installation and qualification
+
+2026-12-12. All seven maintained software emulator repositories have
+one primary branch, clean checkout and identical local/GitHub heads.
+The selected sources are:
+
+| Repository | Branch | Commit |
+| --- | --- | --- |
+| sims | master | 65e27fd |
+| pdp6 (AAP) | master | 20bb6a1 |
+| klh10 | master | 0525d33 |
+| kx10 | master | b675f2f |
+| pdp10-js | main | 779305f |
+| pcjs | master | 8a410a6 |
+| ts10 | master | cc145ca |
+
+SIMH master contains the DCS completion/readiness and CTY PIA-zero
+fixes. The superseded checkpoint branch is deleted locally and
+remotely; the detached DCS change was byte-identical to master and
+is no longer pending. PDP10-JS integrates the consolidated build
+script and completed TODO cleanup; PCjs fast-forwards to the new
+build script. Other primary branches already contain their latest
+committed source. No unrelated upstream merge or emulator redesign.
+
+## Installed artifacts
+
+All seven build/install scripts and six native batch/performance
+adapter outputs succeeded. Adapter source is daimos-tools 6689ef7.
+Install the staged/tested binaries atomically under PDP10_PREFIX/bin:
+39 executable artifacts verified (23 replaced, 16 byte-exact retained).
+The five SIMH PDP-family binaries are exact to the earlier same-day
+qualified installation. Native AAP rebuild is exact. The AAP batch
+rebuild has identical .text and .rodata after normalizing the one
+versioned assertion source path; retain the exact installed binary
+SHA256 842fd51234c2d5ef7bd606ef90f2b7acb74fa149e7be489e1c5562d3160a1e9c
+for historical GCC evidence. Its model identifiers are unchanged.
+DAIMOS-owned dta2dtr remains unchanged.
+
+PDP10-JS and PCjs installed snapshots use new versioned directories
+and atomic share-directory links. All files match staged contents.
+KLH10 KL/KS/KS-ITS interactive binaries, KS/KS-ITS batch and KL/KS
+performance observers, TS10 interactive/KS batch, KX10 and associated
+utilities are included. Prior binary and snapshot paths are retained.
+
+## Acceptance
+
+Existing cross-emulator p10run suite: 88 named checks pass, including
+actual console, long BLT, arithmetic/flags, shifts, floating point,
+ADJBP, counted execution, expected wrong-result/low-core/limit and
+protocol controls. Existing KI10 shift oracle: 92163 actual XCT cases
+pass. KLH10 direct ISA: local KL/KS, section positive/negative, 92
+extended ISA assertions and physical word checks pass. KL/KS observer
+regressions pass. CTY V352 and DCS V40 original controls and fixed
+results pass. Five SIMH launch/register/exit checks and AAP launch/quit
+pass. TS10 interactive quit passes; KX10 build/argument smoke only.
+This does not qualify every CPU/OS or physical machine timing.
+
+Evidence: pdp10-testkit manifest PDP10-EMULATOR-CONSOLIDATION-20261212-V2.json.
+Previous binaries, snapshot link targets and detached DCS patch are
+preserved at HOME/tmp/emulator-consolidation-20261212-v2.5WM8G3MZ/backup.
+The fpdpga-v1 FPGA hardware reference, DAIMOS and compiler sources are
+outside the consolidation scope.
+
+## KA10 SIMH arithmetic shift correction (2026-12-14)
+
+ASH left with count >=64 previously invoked undefined host shifts.
+The installed KA10 returned 162737261500 octal for input 123456765432
+shifted 69 decimal; the decoded instruction is 240040000105.
+ASHC of the all-ones pair by 64 decimal incorrectly set overflow.
+DEC KA10 Maintenance Manual DEC-10-HMAA-D section 4.4.1.2 describes
+the repeated SCT3 shift pulse; DEC-10-HMBB-D ARF glossary identifies
+AR0 XOR AR1 as the arithmetic-left-shift overflow condition.
+The local schematic-derived fpdpga-v1 revision
+1b5abfed2956bfe3989ffb25651e95f6d2350983, ka10/ka10.v ARF
+1533-1555, confirms SCT3 gates this comparison on every ASH/ASHC
+left iteration. Thus -1 shifted 36 places must set overflow
+(the first inserted zero is discarded); the 71-bit pair analogue
+is 71 places. This is source-derived, not physical hardware testing.
+
+Reuse the bounded PDP6 ASH/ASHC arithmetic path for KA10 in
+sims/PDP10/kx10_cpu.c; later CPUs are unchanged. Final private KA10
+binary SHA256 ae74c6ec9a70e85f776cf1fe58e797b94692d50d8d1eb91f3f2c49fb54197fd2.
+Independent iterative oracle: all 512 count encodings, eight
+single-word and seven pair patterns (including noncanonical low
+sign), clear and preset sticky overflow: 8192 ASH and 7168 ASHC
+executions per backend, 46080 total PASS across PDP6 SIMH, PDP6 AAP
+and private KA10 SIMH. Public DAS/runner objects byte-identical.
+Prior 438 shift/rotate value cases PASS on the private final build.
+New fixed regression pdp10-testkit/tests/semantic/p10-ash-boundaries.s
+13 cases PASS on each of the same three backends, using p10run
+--mode deposit --exec-mode step --expect fail_id=0.
+Original installed KA10 negative controls fail as expected.
+Production source byte-identical to tested candidate. No installed
+binary change; no new verification framework or commit/push.
+PCjs KA10 disagrees at -1 ASH +36 (overflow not set); its source
+checks only discarded original magnitude bits. PCjs and later
+SIMH CPU paths not changed. No claim for interrupt restart or
+physical hardware measurement. Evidence HOME/tmp/
+ka10-ash-qualification.CLWPZb, pdp10-asm-ka-shift.X8xdB7,
+pdp10-asm-shifts.xBVpaL.
+
+
+## PCjs and all SIMH arithmetic shift paths (2026-12-14)
+
+PCjs KA10 previously omitted overflow on negative ASH counts >35
+and negative ASHC counts >70 when the original magnitude was all
+ones. Original installed negative controls fail at -1 ASH +36
+and the all-ones pair ASHC +71. The two bounded condition changes
+in pcjs/machines/dec/pdp10/modules/v2/cpuops.js match the
+schematic-derived shift-loop evidence recorded above.
+Private snapshot passes 8192 ASH and 7168 ASHC operations, 438
+shift/rotate result cases, and the 13-case fixed regression.
+Public DAS/runner objects match. Source SHA256:
+0fce804455b2395b49ac37a7146869e90a3cd8c6ae90c72790070ae735161892.
+
+Installed KI10, KL10 and KS10 SIMH each fail left ASH of 1 by
+64 decimal and ASHC of the all-ones pair by 64; right-shift
+fixtures pass. DECsystem-10/DECSYSTEM-20 Processor Reference
+Manual, June 1982, AA-H391A-TK, pp. 2-11 and 2-41, specifies
+arithmetic overflow and Trap 1 (KA10 lacks trapping). Consolidate
+the already qualified bounded ASH/ASHC code across all SIMH
+CPU models, preserve TRP1 (zero on early CPUs) and early APR
+interrupt checks. Remove redundant unsafe host-shift paths.
+The exact final candidate is in sims/PDP10/kx10_cpu.c.
+Private KI10, KL10, KS10 builds and register sanity checks PASS;
+all 15360 arithmetic operations per model, 438 prior shift/rotate
+cases per model and 13 fixed boundary cases per model PASS.
+Public DAS/runner objects match. The existing p10run harness
+also verifies saved Trap 1 via JSP in three cases per later
+model, preserved as tests/semantic/p10-ash-trap.s in pdp10-testkit.
+Executive mode, paging disabled; interrupt/trap dispatch and
+restart are not qualified by this fixture.
+PDP6/KA10 CPU translation unit generated host assembly compares
+byte-identically before/after consolidation with original
+build flags; no fresh early full link required for this comparison.
+
+Evidence HOME/tmp/pcjs-ash.DYKkoy and
+simh-arithmetic-shifts.te6NrA. Private binaries SHA256:
+KI10 6e59ca03165dde22f9f383c7f2508463478cb1df5715c954865d9c3b776df58b
+KL10 85e16fefc703c169ce3b098d60b2c4e70e176605840114072059744a18bd36ed
+KS10 ddff76beaff21a8f4210ab000ae1ee4df1701f2493ccf9620df3963ca28a8e60.
+No new verification framework, installed binary/snapshot replacement,
+commit or push. No physical hardware test. Other emulator cores
+are outside this correction.
+

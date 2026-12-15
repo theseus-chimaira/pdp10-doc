@@ -1,6 +1,35 @@
-# Daimos Call Abi
+# DAIMOS calling ABI
 
 This document consolidates measured PDP-10 KCC/GCC interoperability findings originally maintained in pdp10-testkit. Each subsection preserves its source document and qualification; measurements are not generalized beyond their stated probes.
+
+## Current reading guide (2026-12-14)
+
+For the ordinary local native C calling convention, AC numbers are
+octal: named argument words use AC1..4 according to the signature,
+ordinary scalar results start at AC1, AC0..7 are call-clobbered,
+AC10..16 are callee-preserved, and AC17 is the pushdown pointer.
+The compiler may use AC16 as a hard frame pointer. Do not apply this
+ordinary call contract to monitor UUO, PI, special skip-return or
+private compiler entry points without checking their actual ABI.
+Source: pdp10-gcc/gcc/config/pdp10/pdp10.h, KCC register/call sources,
+and the existing native mixed-call regressions. For arguments beyond
+the register window and hidden-result arguments, follow the precise
+signature and emitted stack convention, not a guessed fixed offset.
+
+External GAS/DOBJ names through 63 ASCII characters are supported by
+the qualified KCC/GCC/DAS/DLINK paths; the original 31-character
+limit below is historical. See KCC-FREESTANDING-C99-20261201-V1.MD
+(v66n) and DAS-LONG-IDENTIFIERS.MD. Do not extrapolate to the legacy
+six-character assembler mapping or arbitrary names.
+
+The early fixed-wide-call unresolved list is historical: later sections
+qualify specific mixed variadic, pointer and aggregate signatures.
+See DAIMOS-DATA-ABI.MD for measured hidden-result and function-pointer
+cases, and GCC-PDP6-RUNTIME-ABI-20261203-V30.MD for the separately
+qualified compiler-helper calls. Raw72 and normalized71 are distinct.
+Neither external call compatibility nor a shared argument layout
+establishes identical compiler-private va_list or helper ABIs.
+All older test paths below are relative to pdp10-testkit.
 
 ---
 
@@ -22,7 +51,7 @@ word is in the lower-numbered accumulator and the low word is in the next
 accumulator.
 
 For the simple fixed-argument functions measured by
-`tests/compat/wide-call-abi.c`:
+`misc/compat/wide-call-abi.c`:
 
 - the first 71-bit argument is passed in AC1:AC2;
 - the second 71-bit argument is passed in AC3:AC4;
@@ -58,7 +87,7 @@ to be protected ABI inputs at that point and must become available to the
 normal temporary allocator.  The KCC regression suite checks this lifetime
 rule explicitly so later DImode operations do not exhaust `rrdfind`.
 
-## Compatibility status
+## Compatibility status at the original fixed-call milestone
 
 Direct native ABI compatibility is established only for the measured
 fixed-argument 71-bit cases.  The following remain unresolved and must not be
@@ -115,13 +144,13 @@ the boundary.
 
 ## Evidence
 
-`tests/compat/test-kcc-gcc-varargs-matrix.sh` compiles the same caller and
+`misc/compat/test-kcc-gcc-varargs-matrix.sh` compiles the same caller and
 callee interfaces with both compilers and executes both mixed directions.  It
 covers promoted narrow integers, a normalized 71-bit value, an ordinary word
 pointer, a packed byte pointer, a two-word aggregate, a promoted floating
 argument, and a trailing word argument.
 
-`tests/compat/test-wide-varargs-abi.sh` independently covers normalized 71-bit
+`misc/compat/test-wide-varargs-abi.sh` independently covers normalized 71-bit
 stack traversal with a KCC variadic callee and both KCC and GCC callers.
 
 These runtime tests establish external call compatibility only for the
@@ -152,24 +181,26 @@ Variadic interoperability is tested separately by `test-wide-varargs-abi.sh`.
 
 # DAIMOS external symbol and wide-runtime ABI v1
 
-## Measured common external-symbol subset
+## Historical 31-character external-symbol subset
 
-KCC and GCC emit the same assembler-visible spelling for external C identifiers
+At the original measurement, KCC and GCC emit the same assembler-visible spelling for external C identifiers
 that are no longer than 31 characters. The measured subset includes lowercase
 names, mixed-case names, and names beginning with an underscore.
 
-DAIMOS public C and assembler interfaces shall therefore use externally visible
-identifiers of at most 31 characters. This applies to functions, objects, and
-runtime entry points intended to cross compiler boundaries.
+The original common-interface rule limited names to 31 characters.
+It was superseded by the v66n 63-character GAS/DOBJ qualification.
+New public interfaces use functional names within the current
+supported limit; do not silently truncate names.
 
-## Longer identifiers
+## Historical longer-identifier limitation (before v66n)
 
 GCC preserves identifiers longer than 31 characters. KCC diagnoses truncation
 and emits only the first 31 characters. Two distinct source identifiers sharing
 those first 31 characters can therefore collide in a KCC object.
 
-Long external names are not part of the common ABI. Source-private identifiers
-may be longer only when they cannot become assembler or linker symbols.
+That restriction applied to the old compiler. The current qualified
+63-character subset above includes external names and separate-unit
+linkage. Longer names are not part of this common object ABI.
 
 ## Case and leading underscores
 
@@ -190,14 +221,15 @@ Consequences:
 - Runtime-helper names are not presently a shared KCC/GCC compiler ABI.
 - A mixed image containing GCC objects must provide the required GCC helpers.
 - DAIMOS public assembly interfaces must not call compiler-private helpers.
-- Shared helpers, if introduced, need explicit names no longer than 31
-  characters, documented arguments, results, clobbers, and edge behavior.
+- Shared helpers, if introduced, need explicit names within the current common object ABI limit
+  (63 characters for GAS/DOBJ), documented arguments, results, clobbers, and edge behavior.
 - Legacy compiler helper aliases may be added after their complete ABIs are
   measured; name similarity alone is insufficient.
 
-## Unresolved
+## Unresolved at the original symbol/runtime milestone
 
-The following remain to be measured:
+The following remained to be measured at that stage; later focused
+archive and object-tool results supersede the corresponding items:
 
 - case significance in DAS and the final object/linker tools;
 - maximum symbol significance in every object format and linker;

@@ -7,8 +7,8 @@ backend also loads p10perf-ka10-float-v1.cjs. Activation switches
 P10PERF_KA_V1=1 and P10PERF_KI_V1=1 remain unchanged. The KA10
 protocol is V2; the KI10 protocol remains V1.
 
-See P10PERF-KA10-DYNAMIC-20261202-V2.MD for division, byte and BLT
-timing, and P10PERF-KI10-DYNAMIC-20261202-V1.MD for KI10 timing
+See P10PERF-KA10-DYNAMIC.MD#division-byte-and-block-transfer-timing for division, byte and BLT
+timing, and P10PERF-KI10-DYNAMIC.MD#initial-nominal-timing-model for KI10 timing
 ranges and initial/residual instruction-fetch overlap.
 
 ## Floating-point timing

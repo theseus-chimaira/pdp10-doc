@@ -56,7 +56,7 @@ DTFS/TSFS integration remain open. No tape motion measurement required.
 
 Tests in daimos-testkit:
 
-    tests/host/daimos-dsh-minimal-start-20261206-v7.sh
+    tests/host/daimos-dsh-minimal-start.sh
     tests/host/daimos-dsh-compact-ast-20261206-v11.sh
     tests/validation/daimos-dsh-reader-live-20261207-v36.sh
     tests/validation/daimos-dsh-no-reload-20261207-v33.sh

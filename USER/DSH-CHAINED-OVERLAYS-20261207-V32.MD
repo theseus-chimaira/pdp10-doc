@@ -100,7 +100,7 @@ No install or commit.
 
 Tests in daimos-testkit:
 
-    tests/validation/das-chain-20261207-v32.sh
+    tests/validation/das-chain.sh
     tests/validation/daimos-dsh-io-observer-20261207-v32.py
     tests/validation/daimos-dsh-expand-live-20261206-v17.sh
 

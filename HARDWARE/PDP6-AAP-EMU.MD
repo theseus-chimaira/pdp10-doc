@@ -1,3 +1,26 @@
+# Current AAP source and installation names
+
+The headless executable is pdp6-aap in PDP10_PREFIX/bin.
+Its source is emu/main_headless.c. It uses defaultconfig(), not
+init.ini. The graphical panel executable is pdp6-aap-panel;
+it reads init.ini and the panel artwork. Do not substitute the
+headless binary for aapboot, whose device/media setup relies on
+the initialization file.
+
+The existing headless build remains the default. To build and
+install the optional panel and its data use build.sh --panel.
+This needs SDL2 and SDL2_image. The installed configuration and
+artwork directory is PDP10_PREFIX/share/pdp6-aap. The original
+four- and eight-transport configurations are init-full-4dt.ini
+and init-full-8dt.ini. DAIMOS aapboot defaults to the installed
+panel and eight-transport configuration. Source wrappers
+emu/run-full-4dt.sh and emu/run-full-8dt.sh use the same paths.
+An explicit PDP10_PREFIX selects the installation.
+
+The historical records below describe earlier installations.
+
+---
+
 # 2026-12-12 installed AAP version
 
 The current AAP master `20bb6a1` is built and installed in
@@ -227,5 +250,5 @@ original AAP division cells passed on the installed corrected compiler.
 See TOOLCHAIN/GCC-PDP6-SIGNED-DIVISION-20261202-V1.MD for the original
 drawing references, raw instruction evidence, and the original SIMH/AAP
 raw IDIV modeling distinction. The tested discrepancy was resolved in
-PDP6-IDIV-20261204-V49.MD. Physical MIN/-1 overflow behavior remains
+PDP6-IDIV.MD. Physical MIN/-1 overflow behavior remains
 unverified.

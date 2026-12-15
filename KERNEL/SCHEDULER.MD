@@ -1,3 +1,34 @@
+## 2026-12-14 - Native scheduler policy and state comparison correction
+
+Ported 26 original assertion sites from the legacy MM host model to
+`make test-daimos-scheduler-policy`: original runqueue integrity checks,
+cyclic selection, RT precedence and sleeping-owner retention, deferred
+quantum accounting, 63/64 tick sleep age and nice/share ordering over
+1200 selections per CPU. Native PDP-6 and KA10 both pass. Nice inputs
+are fixture fields, not syscall authorization tests.
+
+The original native replay failed the runnable RT preference assertion.
+Two actual proc_pdp6.s comparisons used LH-aligned state constants after
+shifting the scheduler word right by 33 bits. Compare the extracted
+SLEEP and RUN codes (3 and 2) instead of octal 300000 and 200000. Full
+PDP-6 and KA10 scheduler object disassembly before/after differs only
+in these two immediate compare words, at octal TEXT offsets 106 and 132.
+No code size, data, ABI or layout growth. Full KCORE build, guest RT
+preemption/revocation and matched historical runqueue interleave replay
+remain open; native qualification is not release acceptance.
+
+The resident-tie fixture and VM_NONE fixture (18 cases) pass with their
+two existing negative controls each. VM_NONE now links actual shared
+ret.s. Checked swap release, real swap-in transaction and slot-0 mode
+selection pass. Independent BACKSTORE retry passes its 64-tick and
+wraparound, RT deferral and three original negative controls after
+repairing the extraction boundary and shared restore leaf. Permanent
+refusal preserves the disk owner across six forced failures and one
+successful repair; current service and swap-in each perform a DISK mode
+check (14 decimal total). This is not a bound on physical permanent
+failure retries. All five canonical scheduler-related Make targets and
+the permanent-refusal target pass. No physical I/O or guest replay.
+
 ## V20261211.31 - Shared seven-register return tail
 
 Scheduler selection, finalization and WAIT, VM startup and two EXEC

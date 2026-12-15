@@ -1,6 +1,30 @@
-# Daimos Data Abi
+# DAIMOS data ABI
 
 This document consolidates measured PDP-10 KCC/GCC interoperability findings originally maintained in pdp10-testkit. Each subsection preserves its source document and qualification; measurements are not generalized beyond their stated probes.
+
+## Current reading guide (2026-12-14)
+
+A target word is 36 bits. Ordinary C char is 9 bits and sizeof(int)
+is four C address units. Exact-width values do not guarantee the same
+C object size or pointer stride across compilers. Both compilers
+support the exact 16- and 32-bit value types, but the testkit uses
+legacy KCC type spellings with different address-unit layout for
+16/18-bit objects. See DAIMOS-C-LANGUAGE.MD and the current
+support/common/pdp10-types.h in pdp10-testkit.
+
+The original aggregate/bit-field unresolved lists below are historical.
+Later sections qualify specific five-word hidden-result calls, function
+pointers, signed one-word bit fields and natural-byte/floating
+aggregates. Cross-word bit fields and unqualified packed layouts remain
+unsuitable for common public structures. Do not generalize a passing
+signature to arbitrary aggregates or compiler-private va_list.
+
+The old ADJBP code-generation observation is target-specific, not
+a PDP-6/KA10 instruction-selection rule. ADJBP is unavailable on those
+early CPUs; use their qualified byte-pointer code generation or helpers.
+Pointer representation compatibility does not imply identical instruction
+sequences. For concrete assembly use pdp10-asm and the selected CPU ABI.
+Test paths below are relative to pdp10-testkit.
 
 ---
 
@@ -69,8 +93,9 @@ compilers.
 - Loads use `LDB`.
 - Stores use `DPB`.
 - Pointer advancement preserves the byte size and position fields.
-- GCC currently emits `ADJBP` directly.
-- KCC currently implements equivalent advancement through `%ADJBPH`.
+- The original probes observed GCC `ADJBP` and KCC `%ADJBPH`.
+- Those are historical target-specific observations; they do not
+  authorize ADJBP on PDP-6 or KA10.
 
 The different instruction selection does not imply a representation mismatch.
 Byte-pointer values can cross fixed-argument KCC/GCC interfaces directly.
@@ -95,7 +120,7 @@ KCC may construct an aggregate in temporary stack storage internally, but the
 externally visible return registers agree with GCC.  Direct mixed-compiler
 calls are therefore supported for measured aggregates of at most four words.
 
-## Unresolved cases
+## Unresolved cases at the original pointer/aggregate milestone
 
 The following still require probes before direct interoperability is claimed:
 
@@ -113,7 +138,7 @@ The following still require probes before direct interoperability is claimed:
 # DAIMOS extended aggregate and function-pointer ABI v1
 
 This document records measured KCC/GCC behavior.  It does not generalize
-beyond the probes in `tests/compat/extended-aggregate-abi.c`.
+beyond the probes in `misc/compat/extended-aggregate-abi.c`.
 
 ## Structures larger than four words
 
@@ -146,7 +171,7 @@ not yet freeze signed fields, zero-width fields, fields crossing a word
 boundary, mixed base types, packing attributes, or implementation-specific
 alignment controls.
 
-## Remaining work
+## Remaining work at the extended-aggregate milestone
 
 The following remain unproven:
 
@@ -165,7 +190,7 @@ The following remain unproven:
 ## Scope
 
 This document records behavior measured by
-`tests/compat/test-layout-float-abi.sh` under KCC and GCC in normalized
+`misc/compat/test-layout-float-abi.sh` under KCC and GCC in normalized
 71-bit mode.
 
 ## Signed bit fields contained in one word
@@ -208,7 +233,7 @@ Public DAIMOS interfaces requiring nondefault layout must use explicit word
 or byte representations until both compilers implement the same named
 facility.
 
-## Still unresolved
+## Unresolved at the original signed-field/floating milestone
 
 - zero-width and unnamed bit fields;
 - signed fields crossing a word boundary;

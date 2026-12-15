@@ -1,6 +1,88 @@
 # PDP10 testkit inventory and ownership repair (2026-12-01, v1)
 
 Implemented in pdp10-testkit 6d3cb814 and daimos-testkit 4b263a0.
+This is the historical repair report, not a current clean-inventory
+claim. The 2026-12-14 audit found 52 unowned test sources, 428
+unowned/unconnected scripts, one raw-p10run review mismatch and 51
+cross-repository boundary issues. Subsequent targeted registration
+repairs reduced the counts to zero sources and 107 scripts; all 85
+raw p10run callers pass their static review check. The latest repair
+restored 21 existing companion mappings and eleven semantic matrix
+sources. The latter passed 176 PDP-6 GCC native/base SIMH/AAP cells;
+the original separate-unit alias driver passed another eight.
+Fourteen further companion mappings are now covered by the registered
+native-pointer-wrap and native-frame-address suites: 160 actual pointer
+executions (34272 checks) and 48 actual frame executions (40 source/profile
+cells, including 16 reused cells with equivalent assembly). Both integer
+ABIs passed with the rebuilt private p10run and AAP batch adapter. The
+initial raw72 failure exposed the stale installed archive-name lookup, not
+a guest result. This does not requalify the 19 other historical companion
+campaigns or replace physical-observation oracles with semantic-only tests.
+The four remaining sources now have the registered native-physical-access
+owner: 32/32 profiles PASS, 64 guest executions, 4800 marked intervals
+and 14464 physical AAP requests. Original fixtures and ordered oracles
+retained. Inventory PASS (2739 matrix sources, 142 companions and 1423
+special registrations); raw p10run and registered fixture integrity
+also PASS. The subsequent retirement of 31 historical revision-paired
+campaign drivers preserves all original SHA256 identities and manifest
+references in pdp10-testkit/manifests/retired-campaign-scripts.tsv.
+Nineteen frame/symbolic drivers have current registered fixture coverage;
+twelve G462 legacy/nofold comparisons retain historical evidence only.
+No fixture or current registry changed. Static inventory, raw caller and
+fixture checks passed (1942 scripts); no new guest execution is claimed.
+A further 127 historical Phase G/H drivers were retired (45 G462
+compiler comparisons, 18 H1024 production checks, ten requalification
+runners, 35 textual GCC/KCC inventories and 19 Short-EA comparisons).
+All original script hashes match Git and their historical manifest
+entries. Total retirement ledger: 158 recoverable scripts. Current
+matrix, registry, shared helpers and fixtures remain intact.
+Static inventory, raw caller and fixture checks pass (1815 scripts).
+These are inventory repairs, not new timing, codegen or guest
+qualification. A further 40 drivers were retired (23 physical observer comparisons,
+three selector replays, fourteen paired-division replays). Base
+observer roots and original fixtures retained. The newly registered
+native-paired-division suite retains the three original generated
+source forms and both unsigned vector tables, verified against
+historical report hashes; 96/96 actual guest executions PASS on the
+matched private compiler/runtime prefix. Total retirement ledger:
+198 recoverable scripts. Current inventory PASS, 145 companions,
+1424 special registrations; fixture integrity PASS 1776 scripts.
+Historical performance comparisons are not newly qualified.
+A further twelve multiplication/narrow-slot replay drivers were
+retired after qualifying native-modular-multiply (48 executions,
+24480 checks, both lowering patterns reached) and native-narrow-slot
+(32 executions, 23040 pointer checks). The existing matrix sources
+are reused and the distinct 612-check multiplication source is
+recovered byte-identically. Total retirement ledger: 210 scripts.
+Inventory PASS, 146 companions, 1426 special registrations;
+fixture integrity PASS 1766 scripts. Historical performance
+comparisons and negative controls are not newly qualified.
+A further thirteen historical truncation/bitstream drivers were retired;
+the original V680/V681 StoreHI helpers now have current owners.
+Native-truncation: 24/24 actual guest executions PASS, unchanged
+matrix fixture. StoreHI length harness corrected generated pattern
+number drift by using stable names, and now rejects incomplete
+case coverage. All 1440 O2/Os length cases passed without rejects or
+deviations. Native-storehi: 116/116 functional cells, 256 actual
+guest HALTs including 24 negative controls, 3136 positive checks,
+608 marked intervals and 9808 AAP requests. Existing result and
+physical-access oracles reused. Historical timing pairs remain
+historical evidence. Total retirement ledger: 223 byte-recoverable
+scripts. Inventory PASS, 146 companions, 1428 special registrations;
+fixture integrity PASS 1755 scripts.
+A further 95 frozen measurement drivers (91 GCC candidate comparisons
+and four GCC/KCC comparisons) were retired. Original hashes agree with
+all retained manifest bindings. Current registered measurement roots,
+matrix and ownership registries remain byte-identical. The independent
+current KCC comparison and existing absolute measurement gates are
+unchanged and not newly qualified. Total retirement ledger: 318
+byte-recoverable scripts. Fixture integrity PASS 1660 scripts.
+Script ownership remains open (107 scripts). The boundary
+issues remain unchanged. Fixture integrity and the OS native
+dispatcher passed their static checks. Active remediation
+belongs to the respective testkit TODOs. Retain the ownership rules
+and original assertion evidence; do not reclassify failures as
+passes merely because source names have changed.
 
 ## Ownership
 

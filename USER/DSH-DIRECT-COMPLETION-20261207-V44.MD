@@ -108,8 +108,24 @@ and system-minimal-v44, chained minimal/minimal/userland/dsh-overlay-v32
     DSHOVL02    9880a33a08d116f07a176e9bc8bc2b0785a30ad0ae27eb1f32004fd7e39eb604
     standard    ca4fdf184df5dbd61737e62e532006d8cf4d857e7d24e33752757cf7e2a9a8d3
 
-Testkit new host daimos-dsh-completion-20261207-v44.{c,sh} and
-probes/daimos-dsh-completion-20261207-v44.txt. Historical native KCC
+Testkit new host daimos-dsh-completion.{c,sh} and
+probes/daimos-dsh-completion.txt. Historical native KCC
 resume test accepts either old helper-bearing or new helper-free
 candidate; multitty/DPY smoke checks now reject stale DSHCOMP.
 Those larger smoke tests not rerun. No install or commit.
+
+2026-12-14: Canonical host runner requalified with the existing shared
+SIXBIT reference helpers: 21 cases, two close refusals and disabled
+completion symbol gate PASS. Native guest qualification not repeated.
+
+## Current semantic policy and retained probe (2026-12-14)
+
+The historical direct path completion probe predates the semantic
+completion policy. ECHO now has an explicit STRING operand descriptor
+and must not complete path-like strings. The canonical probe retains
+all six original path output checks using an unannotated shell
+function that echoes its first argument; the ordinary path fallback
+applies because the function has no descriptor. An explicit ECHO
+STRING negative control verifies the documented refusal. The existing
+dsh-redraw terminal mode is accepted by the probe format checker.
+No shell implementation or descriptor policy changes.

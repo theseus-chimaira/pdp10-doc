@@ -1,6 +1,12 @@
 # PDP-10 toolchain consolidation V2213
 
-2026-12-12. Baseline for continuing PDP-6 Phase H. The clean source
+2026-12-12. Historical baseline for continuing PDP-6 Phase H.
+The later O2/Os results in GCC-PDP6-O2-OPTIMIZATION.MD and
+GCC-PDP6-OS-OPTIMIZATION.MD supersede the compiler identity and
+relative ranks below. Read current source/installed identities and
+the equal-size speed, peak-stack and absolute-regression rules in
+GCC-PDP6-PHASE-H-ADDRESSING.MD; do not reopen old rank deficits as
+independent acceptance requirements. The clean source
 reconstruction uses the V2212 accepted candidate, not an experimental
 superset. All 18 named overlays match their recorded hashes and the
 entire tracked compiler tree is integrated. The normal regenerated

@@ -1,18 +1,19 @@
 # DAIMOS BUILT-IN AND RUNTIME MODULE LAYOUT
 
-STATUS: CURRENT IMPLEMENTATION SUMMARY PLUS THE OPEN RUNTIME-LOADER WORK.
+STATUS: CURRENT BOOT-MODULE IMPLEMENTATION; RUNTIME LOADING IS POST-1.0.
 
 SOURCE OF TRUTH:
 
 ```TEXT
-SYSTEM/KERNEL/MODULES/MODULE.H
-SYSTEM/KERNEL/MODULES/MODULE_TABLE.S
-SYSTEM/KERNEL/MODULES/MODULE_MINIT.C
-SYSTEM/KERNEL/MODULES/MODULE_RUNTIME.H
-SYSTEM/KERNEL/MODULES/MODULE_RUNTIME.C
-SYSTEM/KERNEL/BOOT/KINIT.C
-SYSTEM/KERNEL/MM/MRES.H
-SYSTEM/BOOT/PDP6-DISK/MAKEFILE
+system/kernel/modules/module.h
+system/kernel/modules/module_table.s
+system/kernel/modules/module_minit.c
+system/kernel/modules/module_runtime.h
+system/kernel/modules/module_runtime.c
+system/kernel/modules/module_runtime_pdp6.s
+system/kernel/boot/kinit.c
+system/kernel/mm/mres.h
+system/boot/pdp6/Makefile
 ```
 
 THE OLD DMANIF MANIFEST, SEPARATE KRES PAYLOAD AT 000040, AND OPAQUE INIT
@@ -33,7 +34,7 @@ On KA10 v1968 moves the APR shadow to 000147 and allocates an even
 DF10 command/completion pair at 000150/000151, with link-time checks.
 v1969 adds a second pair at 000152/000153. Remaining KCORE starts at
 000154. Net fixed cost is four words versus v1967; PDP-6 is unchanged.
-See KA10-LOWCORE-DEVICE-OWNERSHIP-V1968.MD.
+See KA10-V1974.MD and the current low-core source/link checks.
 KINIT INSTALLS PERMANENT MRES PACKAGES IMMEDIATELY
 ABOVE THE FIXED KCORE AREA so KCORE+MRES forms a packed low-memory resident
 block.  MINIT code and other KINIT-only material are transient and are
@@ -57,16 +58,18 @@ THEREFORE PAYS NO BADMAP MRES COST.
 
 BUILT-IN MODULE SERVICES ARE PUBLISHED THROUGH THE NUMERIC SERVICE TABLE IN
 `MODULE.H`.  MINIT patches the required call/jump sites and PI registrations.
-The runtime movement code can retarget fixed bindings, dynamic bindings, and
-PI handlers when a movable module changes address.
+The deferred runtime movement reference code supports retargeting fixed
+bindings, dynamic bindings and PI handlers. It is not an active runtime
+module lifecycle.
 
 ## RUNTIME MOVABLE MODULES
 
-THE MOVEMENT/RELOCATION PRIMITIVES EXIST.  `MODULE_RUNTIME_MOVE` CAN MOVE A
-MODULE IMAGE, APPLY ITS RELOCATION map, update registered bindings, and
-retarget PI handlers while MM compaction is in progress.
+The movement/relocation primitives exist as deferred reference code
+(`module_runtime_move`). Current production MM compacts process extents;
+the runtime module move primitive is not integrated into that path.
+General runtime module lifecycle work is deferred until after 1.0.
 
-THE GENERAL RUNTIME MODULE LIFECYCLE IS NOT YET COMPLETE.  A FUTURE LOADABLE
+A FUTURE LOADABLE
 MODULE MUST retain its relocation map and needs the full lifecycle:
 
 ```TEXT
@@ -79,7 +82,11 @@ MUST NOT introduce a second DMANIF-style boot manifest or depend on a full MMU.
 
 ## MEMORY RULES
 
-PERMANENT KCORE+BOOT-MRES MUST REMAIN BELOW 040000.  MOVABLE runtime modules
-live in managed core and may be compacted.  Module relocation must remain
-correct for overlapping physical moves and must not require a second full
-module image.  RAM consumption is the primary optimization constraint.
+The existing permanent-address gates and below-16K fixed resident plus
+irreducible-scratch architectural limit remain in force in their defined
+profiles. Distinguish fixed KCORE, packaged MRES, actual installed MRES
+and live allocations; a package total is not peak resident RAM. The
+current fixed KCORE production baseline is approximately 9.5 KW, not an
+8K/9K reduction target. Future movable runtime modules would live in
+managed core; overlapping relocation must not require a second full image.
+See STATUS/SCOPE.MD and DAIMOS TODO.MD for current requirements.

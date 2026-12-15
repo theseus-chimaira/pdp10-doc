@@ -606,7 +606,7 @@ DSH-BG-DEVICE-STOP-20261208-V92.MD.
 The job table has a fixed capacity and stable numbered slots.
 In v12 only occupied slots allocate job records; consumed completed jobs
 release their records. Exhaustion must produce a clear shell error rather
-than corrupting state. See DSH-SPARSE-STATE-20261206-V12.MD.
+than corrupting state. See DSH-EXECUTOR-STATE.MD#sparse-state.
 
 DSH uses the native DAIMOS kernel sessions and domains, without a
 second shell-specific session/domain abstraction.

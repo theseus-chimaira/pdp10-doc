@@ -82,7 +82,7 @@ remain open. No bytecode executor, kernel change, install or commit.
 Tests in daimos-testkit:
 
     tests/validation/daimos-dsh-heap-grow-20261207-v19.sh
-    tests/host/daimos-dsh-packed-output-20261207-v19.sh
+    tests/host/daimos-dsh-diagnostics.sh
     tests/host/daimos-dsh-compact-ast-20261206-v11.sh
     tests/validation/daimos-dsh-compact-ast-live-20261206-v11.sh
 
@@ -92,3 +92,5 @@ Evidence under HOME/tmp:
     dsh-heap-grow-native-v19.ZRlzfm
     edcore-dsh-live-v4-kcc-off.rQuEWN
     edcore-dsh-live-v4-kcc-off.eOMFdk
+
+2026-12-14 test consolidation: The current diagnostics fixture contains all 2145 historical packed-output checks plus its diagnostic comparisons.

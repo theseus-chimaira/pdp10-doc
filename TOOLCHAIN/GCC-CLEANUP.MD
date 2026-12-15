@@ -8,7 +8,58 @@ PRIMARY RULE: PRESERVE VERIFIED COMPILER BEHAVIOR DURING CLEANUP.
 
 SECONDARY RULE: DO NOT TRY TO MOVE LITERALLY EVERY PDP-10-RELATED LINE INTO 'GCC/CONFIG/PDP10'. SOME COMPILER-WIDE ABSTRACTIONS ARE GENUINELY NEEDED FOR PDP-10'S 9-BIT C BYTES, 36-BIT HARDWARE WORDS, BYTE POINTERS, PACKED FIELDS, AND UNUSUAL FLOATING FORMATS. THE GOAL IS TO MOVE PDP-10 POLICY INTO 'GCC/CONFIG/PDP10' AND LEAVE ONLY SMALL, DOCUMENTED, TARGET-GENERIC HOOK SITES IN THE GCC CORE.
 
+## Naming policy for the PDP-10 compiler
+
+Use functional names for development-owned C identifiers, RTL patterns,
+UNSPEC names, build scripts and runtime modules. Generated instruction
+numbers and numeric ABI values are independent of their symbolic names.
+Retain upstream component and architecture names, vector mode names,
+and actual format/ABI versions.
+
+The Type 166 cost headers in gcc/config/pdp10 use functional groups:
+base, register-arithmetic, memory-float, stack-branch, byte-memory,
+scalar-bounds, memory-update, literal-byte-halfword, block-transfer,
+rebuilt-byte, zero-both, byte-pointer-bounds, unary-boolean,
+shift-bounds, scale-float and compare-skip. The scalar header generators
+in pdp10-testkit reproduce these headers. pdp6-cost-model.h contains
+the host-only address/carry helpers. The native, portable and nonbare
+D-format cost domains remain distinct; the unoptimized measurements
+are retained separately as reference data. Inline narrow conversion
+prices and SF-to-DF widening prices remain distinct. Earlier defective
+narrow-conversion samples are not used by the current cost selector.
+These are sampled/nominal Type 166 costs, not universal timing bounds.
+
+See [P10PERF-GCC-PDP6-COST.MD](P10PERF-GCC-PDP6-COST.MD) for the
+consolidated technical basis and historical qualification of the cost
+model.
+
+pdp10-cpu-names.h supplies the CPU aliases and capabilities.
+pdp10-166-df-addneg.s, pdp10-166-df-muldiv.s and pdp10-raw72-*.s
+are the Libgcc assembly sources. Keep all four native/portable,
+71/72-bit integer multilib variants independently buildable.
+The installation directory gcc-lib/pdp10-dec-none/3.2 and the
+upstream libstdc++-v3 name identify actual component versions,
+not development revision tags.
+
 ---
+
+## Pointer and qualification references
+
+Phase H historical engineering records:
+
+- [Phase H baselines and qualification](GCC-PDP6-PHASE-H-QUALIFICATION.MD)
+- [Phase H physical and packed memory accesses](GCC-PDP6-PHASE-H-PHYSICAL-ACCESS.MD)
+- [Phase H addressing and selector optimization](GCC-PDP6-PHASE-H-ADDRESSING.MD)
+- [Phase H arithmetic optimization](GCC-PDP6-PHASE-H-ARITHMETIC.MD)
+- [Phase H control flow and allocation](GCC-PDP6-PHASE-H-CONTROL-AND-ALLOCATION.MD)
+- [Phase H GCC and KCC comparison](GCC-PDP6-PHASE-H-KCC-COMPARISON.MD)
+
+
+- [GCC PDP-10 pointer representation and correctness](GCC-POINTER-SEMANTICS.MD)
+- [GCC PDP-6 pointer optimization](GCC-PDP6-POINTER-OPTIMIZATION.MD)
+- [GCC PDP-6 compiler evidence requalification](GCC-PDP6-EVIDENCE-REBIND.MD)
+- [GCC PDP-6 runtime and observer qualification](GCC-PDP6-RUNTIME-AND-OBSERVER-QUALIFICATION.MD)
+- [GCC PDP-6 optimization phase requalification](GCC-PDP6-PHASE-REQUALIFICATION.MD)
 
 ## 0. CURRENT INSPECTION SUMMARY
 
@@ -932,7 +983,7 @@ PDP-6-specific G7 and finite V54 status (2026-12-09, V586):
 PASS; Phase G complete in the supported PDP6/base domain. Reused
 924 natural configurations and the G5/G6 focused matrices.
 Final cross-CPU matrix remains deferred; see
-GCC-PDP6-PHASE-G-FINAL-20261209-V586.MD.
+GCC-PDP6-PHASE-G-QUALIFICATION.MD#final.
 
 ## 9. PHASE H: OPTIMIZATION QUALITY
 
@@ -1024,13 +1075,13 @@ No forced general rank guarantee for arbitrary C programs outside
 the finite benchmark domain.
 
 Initial baseline V587: 924 cells/256 groups, 176 complete matrices.
-See GCC-PDP6-PHASE-H-BASELINE-20261209-V587.MD.
+See GCC-PDP6-PHASE-H-QUALIFICATION.MD#baseline.
 
 Current H measurement baseline (V591): all 256 GCC groups have
 complete O0/O1/O2/Os timing/size data; 1024 cells. O1/O0 256
 strictly faster; O2 140 strict wins, 12 ties, 104 violations; Os
 119 strict wins, 41 ties, 96 violations. Tie classification
-and optimization deficits remain open. See GCC-PDP6-PHASE-H-MATRIX-20261209-V591.MD.
+and optimization deficits remain open. See GCC-PDP6-PHASE-H-QUALIFICATION.MD#matrix.
 
 V592 supersedes the KCC performance comparison requirement in
 V587 and the corresponding open status in V591. Historical evidence

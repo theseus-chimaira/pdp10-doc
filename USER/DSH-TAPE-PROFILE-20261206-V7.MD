@@ -76,8 +76,8 @@ regressions; see the dated reports and DSH.MD.
 
 Tests reside in daimos-testkit:
 
-    tests/host/daimos-dsh-minimal-start-20261206-v7.sh
-    tests/validation/daimos-gcc-dsh-aggregate-20261206-v7.sh
+    tests/host/daimos-dsh-minimal-start.sh
+    tests/validation/daimos-gcc-aggregate.sh
     tests/validation/daimos-dsh-minimal-live-20261206-v7.sh
 
 Retained build and test evidence under HOME/tmp:

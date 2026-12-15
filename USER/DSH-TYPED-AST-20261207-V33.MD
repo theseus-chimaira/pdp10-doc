@@ -14,7 +14,7 @@ non-power-of-two stride and typed traversal grew code and the overlay
 window. It was rejected after comparison, not because of a compiler
 fault. A suspected wrong accumulator use in MULI output was resolved:
 MULI returns a pair. The isolated six-word indexing regression in
- daimos-testkit/tests/validation/daimos-gcc-even-node-stride-20261207-v33.sh
+ daimos-testkit/tests/validation/daimos-gcc-aggregate.sh
 passes GCC v248 and v258 on SIMH/AAP. DSH builds use v248 only.
 
 | Minimal chained overlay | Initial words |

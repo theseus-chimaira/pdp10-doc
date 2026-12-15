@@ -56,7 +56,7 @@ assignment, slash and PATH separators: executor4972->4951 TEXT, but
 22-word archive member would offset saving before folding. Not linked
 or functionally tested. Direct-dirent trial4947 TEXT, canonical unused
 payload padding equivalence not proven. Not selected. Trial patches
-and rationale in testkit daimos-dsh-unselected-20261208-v95/.
+and rationale were recorded in testkit daimos-dsh-unselected-20261208-v95/ (historical Git contents; no longer an active experiment).
 Other parser trials (shared closing-keyword helper, header-local alias
 removal) were larger than selected candidate.
 
