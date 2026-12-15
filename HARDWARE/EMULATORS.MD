@@ -185,6 +185,34 @@ No socket runtime fix or claim of full KS10/KL10/PDP11/VAX OS
 qualification is made here. No live prefix installation. Evidence:
 HOME/tmp/ts10-consolidation.cyZrxGFF.
 
+## PDP-6 shared production sources
+
+Current AAP source: `6152fcba26d6011ad5caa031532a7b0608873491`.
+The original emu and tools retain the canonical utility functions,
+argument parser, PDP-6 common declarations, character generator and
+panel element table. FE6, newemu and the standalone panel reference
+these directly instead of maintaining seven redundant files. The
+build dependencies follow the shared files. The CPU observer inputs
+(emu/apr.c, mem.c, threading.c, headers and tools/pdp6common.c) are
+byte-identical to the preceding source; existing GCC timing model
+identities are unaffected. Distinct frontend disassembly and thread
+cancellation code remain separate pending coordinated reconciliation.
+
+On Alpine x86-64, all four original emulator and five tool executables
+match the pre-change builds after stripping debug data and build ID.
+The existing DTBOOT REL, listing and RIM artifacts match exactly.
+Headless launch/quit, direct instruction reference, Type 166 memory
+service and DECtape motion probes pass; read-only tape images remain
+unchanged. The original SDL panel still reports the existing unused
+DRAWGRID warning. This is not a new four-host build qualification.
+The alternative FE6 (missing ZEROCORE/SERVE1), standalone panel (C
+BOOL declaration under the default compiler dialect) and NEWEMU
+(missing TTYTELNET.C) builds already fail before the consolidation.
+Their affected preprocessed translation units match exactly and the
+three changed NEWEMU units pass syntax checks. No alternative
+frontend link or hardware operation is claimed. No installed binaries
+changed. Evidence HOME/tmp/pdp6-source-consolidation.mUy4RgYR.
+
 ## TS10 host portability
 
 Current source: TS10 Git `899467fba2a7652516fb8c567f17302383e460bb`.
