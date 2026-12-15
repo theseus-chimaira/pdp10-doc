@@ -991,6 +991,15 @@ DSH-EXECUTOR-STATE.MD#conformance-job-control.
 
 ## Current test entry points
 
+The full-profile FIFO regressions select their compilers explicitly:
+make test-daimos-pipe-fifo uses KCC and
+make test-daimos-pipe-wordfifo uses GCC. The DSH image gate remains
+036000 octal in the boot Makefile. The native packed clear routines
+now share the BLT implementation in dsh_s6_pdp6.s.
+The three October 26 fixture and clear-loop reports in DAIMOS
+design/ are historical, recoverable from Git `92d8daac835652e0d6499d8580fe59ab66b488f9`;
+their old image measurements are not current admission results.
+
 The canonical host prompt, parameter and positional expansion
 fixtures are tests/host/daimos-dsh-prompt.sh,
 daimos-dsh-parameter.sh and daimos-dsh-positional-expansion.sh in
