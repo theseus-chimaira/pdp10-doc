@@ -65,9 +65,18 @@ canonical P10RUN HALT/word-readback smoke. No warnings or deprecation
 messages occurred. No system-prefix installation or original-media
 TOPS-10 boot was performed on Basilisk.
 Evidence: HOME/tmp/pdp10-js-host-qualification.CIPpLiE9/basilisk.log.
-Alpine remains qualified as described below. The current Termux replay
-is blocked by SSH connectivity/host-key verification; the historical
-Termux result does not qualify the current source.
+Termux AArch64, Node.js v24.18.0, passes the same committed-source
+private installation, source comparisons, host regression, 92163 XCT
+shift cases and P10RUN HALT/word-readback smoke with no warnings or
+deprecation messages. Both remote hosts used identical source and test
+inputs, verified by SHA256. Strict SSH host-key verification was restored
+using the previously trusted ED25519 key. Evidence:
+HOME/tmp/pdp10-js-host-qualification.CIPpLiE9/termux.log.
+Alpine remains qualified as described below. All three supported hosts
+have now passed the scoped build/install and host regression checks.
+OpenBSD MIPS64 remains not applicable. Neither remote host has received
+an updated production-prefix installation or a real-media TOPS-10 boot
+in this qualification.
 
 ## Reference media
 
