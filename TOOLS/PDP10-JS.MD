@@ -40,6 +40,21 @@ Disk words use the existing SIMH little-endian eight-byte container.
 The optional --printer FILE configures a host callback; guest LPT
 dispatch remains disabled. No guest printing acceptance is implied.
 
+## Host platform scope
+
+The Node host is in scope on Alpine Linux x86-64, Debian Linux x86-64
+and Android/Termux AArch64. OpenBSD octeon (MIPS64) is intentionally
+excluded from PDP10-JS build, installation and regression qualification:
+Node.js is not installed on Kerberos (OpenBSD 8.0 octeon), and the
+OpenBSD lang/node port restricts ONLY_FOR_ARCHS to amd64, aarch64,
+i386, powerpc64 and riscv64 (checked 2026-12-15).
+See https://github.com/openbsd/ports/blob/master/lang/node/Makefile.
+Record this platform as not applicable, not as a failed build.
+No alternate runtime or Node.js port is required. This exception is
+specific to PDP10-JS and does not change the four-host scope of other
+repositories. The remaining three-host qualification is not implied by
+this scope decision.
+
 ## Reference media
 
 ### Original disk media
