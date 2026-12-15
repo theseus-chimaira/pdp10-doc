@@ -405,7 +405,7 @@ the last file/SOURCE command status at EOF. Function calls also save/replace/res
 the positional-parameter frame. `$0` retains shell or
 script identity across function calls and SOURCE. `$#` and `$1`... refer
 to the current positional frame. V93 enforces this contract; see
-DSH-BUILTIN-POSITIONAL-CONTRACT-20261208-V93.MD.
+DSH-BUILTIN-POSITIONAL-CONTRACT.MD.
 
 ### READ (V136)
 
@@ -604,7 +604,7 @@ both minimal system builds and the standard-111 profile.
 V92 verifies default BG with distinct native stopped jobs and reused
 slots, and external STOP/CONT of a sleeping canonical DCS reader
 across V54, V90 and regular GCC/KCC minimal shells. See
-DSH-BG-DEVICE-STOP-20261208-V92.MD.
+DSH-BG-DEVICE-STOP.MD.
 
 The job table has a fixed capacity and stable numbered slots.
 In v12 only occupied slots allocate job records; consumed completed jobs
@@ -990,7 +990,7 @@ streamed transport remain unchanged.
 ### V205 structural size research
 
 The measured V204 breakdown and architectural alternatives are recorded
-in [DSH structural size analysis V205](DSH-STRUCTURAL-ARCHITECTURE-20261209-V205.MD).
+in [DSH structural size analysis V205](DSH-STRUCTURAL-ARCHITECTURE.MD).
 Investigate common state operations, common process/job execution,
 a common logical worker request and a compact resident internal
 operations interpreter. Seek at least3000 structural TEXT words as a

@@ -294,7 +294,7 @@ the overall size objective.
 
 V215: user explicitly advanced the FUZIX study before the plateau
 trigger. Completed source comparison in
-[DSH-FUZIX-COMPARISON-20261209-V215.MD](DSH-FUZIX-COMPARISON-20261209-V215.MD).
+[DSH-FUZIX-COMPARISON.MD](DSH-FUZIX-COMPARISON.MD).
 Prioritize pull lexer/direct postfix generation, tagged quoting
 without semantic loss, append-only final argv and mark/rewind
 temporary lifetimes. Shared environment split and reusable RUN
@@ -528,7 +528,7 @@ lifetime analysis rather than further generic dead-entry searches.
 No install or commit.
 
 V223 completed historical ITS and TENEX review:
-[DSH-ITS-TENEX-COMPARISON-20261209-V223.MD](DSH-ITS-TENEX-COMPARISON-20261209-V223.MD).
+[DSH-ITS-TENEX-COMPARISON.MD](DSH-ITS-TENEX-COMPARISON.MD).
 New bounded experiment: shared packed builtin name/property
 descriptor (snapshot masks, arity where equivalent), not a
 bytecode interpreter. Extend FUZIX append-only argv with

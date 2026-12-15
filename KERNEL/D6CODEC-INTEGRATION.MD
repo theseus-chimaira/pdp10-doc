@@ -2,6 +2,21 @@
 
 These qualification records describe the earlier grouped codec and its boot and runtime integration. The later single-format block production cutover is documented in D6CODEC-PRODUCTION.MD. Do not treat earlier grouped-format acceptance as current release qualification.
 
+The original DAIMOS-side design reports are retired from the live
+source tree. Their exact bytes remain in DAIMOS commit
+`bfab59f3e37b6a3d4224c11330bf194303763601`, under:
+
+- `design/d6codec-full-distribution-v1371.md`
+- `design/d6codec-fullboot-v1370.md`
+- `design/d6codec-functional-runtime-v1369.md`
+- `design/d6codec-kcore-link-v1368.md`
+- `design/d6codec-stage1-geometry-v1364.md`
+- `design/d6codec-stage1-inline-v1363.md`
+
+These include the full v1368 linked RAM audit and v1370 cold-boot
+report, beyond the summaries in this document. The current production
+codec contract remains D6CODEC-PRODUCTION.MD.
+
 ## Grouped Stage-1 inline decoder
 
 Original report: v1363: direct-linked grouped decoder for all five PDP-6 Stage-1 loaders
