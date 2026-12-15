@@ -59,7 +59,11 @@ Evidence HOME/tmp/dtfs-volume-id.AyiWGGxR,
 HOME/tmp/dtfs-volume-record.0xFZ36VK,
 HOME/tmp/dtfs-format.g0x9TX58 and
 HOME/tmp/daimos-dtfs-v2-operator-v1572.bGZOuS.
-The older native layout notes below are historical, not alternatives.
+The older native layout notes below are historical, not alternatives. The source contract is
+DAIMOS system/kernel/fs/dtfs_identity.h and dtfs_intent.h.
+The optional random 72-bit and transitional DTID/DTVOL records
+are not supported media formats. The exact four early design
+reports are cited by Git revision in the historical sections below.
 
 ## Native-only DTFS consolidation (2026-12-13)
 
@@ -105,7 +109,7 @@ HOME/tmp/dtfs-native-qualification.gOKuodI3 and
 HOME/tmp/daimos-dtfs-v2-operator-v1572.c27S3p. Next distinct task:
 coordinated 36-bit identity formatter/record/transaction integration.
 
-## Canonical native DTFS identities (2026-12-13)
+## Historical transitional DTFS identities (2026-12-13)
 
 DTID (SIXBIT 0446451440000 octal) is the four-word checked volume-ID
 record; DTVOL (0446466575400) is the six-word durable record with
@@ -161,7 +165,7 @@ P0-B remains OPEN; zero production code/RAM growth in v1571.
 See `archived historical report (V1571)` and
 `HARDWARE/dectape.md`.
 
-## 2026-11-12 v1520: optional native DTFS persistent 72-bit identity
+## Historical 2026-11-12 v1520: superseded 72-bit identity
 
 Host native `mkdtfs` now records two random 36-bit ID halves
 in previously reserved physical RBN0 with SIXBIT `DTVOL1`
@@ -186,9 +190,9 @@ slab growth. **Retaining the ID does NOT implement automatic
 live media replacement**: post-error ID comparison, dirty/open
 FILE/vnode handling and silent media change remain OPEN.
 Details: `archived historical report (V1520)` and DAIMOS
-`design/kcore-dtfs-volume-id-v1520.md`.
+`b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/kcore-dtfs-volume-id-v1520.md`.
 
-## 2026-11-12 v1519: native DTFS kernel mount-admission verification
+## Historical 2026-11-12 v1519: native DTFS mount-admission verification
 
 The direct DTFS MOUNT_UNIT kernel path previously trusted the
 userspace probe and did not independently validate physical media.
@@ -207,9 +211,9 @@ the native DTFS image has magic/owner markers but no unique volume
 identifier. Different-media replacement, old open FILE/dirty owners,
 and authoritative physical loss detection remain OPEN. See
 `archived historical report (V1519)` and DAIMOS
-`design/kcore-dtfs-native-mount-validation-v1519.md`.
+`b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/kcore-dtfs-native-mount-validation-v1519.md`.
 
-## 2026-11-12 v1518: DTFS failed read/write invalidates shared cache
+## Historical 2026-11-12 v1518: DTFS I/O error cache invalidation
 
 Source-linked optional DTFS DTC read/write wrappers now clear
 `dtfs_cache_mount` and both clean BCACHE identities on negative
@@ -225,9 +229,9 @@ tape-root KINIT/DTFS-TSFS MRES builds LINK; strict fixed-KCORE
 **+6 optional MRES code words, +0 data, +0 fixed KCORE**.
 This is NOT physical tape-removal sensing or safe automatic
 replacement-volume recovery. See `archived historical report (V1518)`
-and DAIMOS `design/kcore-dtfs-io-error-cache-v1518.md`.
+and DAIMOS `b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/kcore-dtfs-io-error-cache-v1518.md`.
 
-## 2026-11-12 v1516: exact physical TSFS root-set membership
+## Historical 2026-11-12 v1516: exact physical TSFS root-set membership
 
 The TSFS root may span 1..8 physical DECtapes. Its former eight
 3-bit logical-to-physical selectors had trailing zero padding,
@@ -250,16 +254,18 @@ ordinary Type-136 read failures and watchdogs do not prove the
 selected TSFS-root tape was removed. Non-root DTFS removal remains
 nonfatal with checked revalidation. See
 `archived historical report (V1516)` and DAIMOS
-`design/kcore-tsfs-root-member-v1516.md`.
+`b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/kcore-tsfs-root-member-v1516.md`.
 
 # DECtape filesystem: unified TSFS
 
 **2026-11-09 v1375 memory-policy note:** A swapless tape-root build may
 eventually support in-RAM process reclamation by dropping reconstructible
 PURE executable text and optionally compressing mutable process RAM.
-Neither mechanism is implemented yet. They are not process disk swap,
-BACKSTORE, AUXSTORE, LOGSTORE or a temporary RAM filesystem, and do not
-relax this document's minimal link/exclusion rules. Read the separate
+Neither mechanism was implemented at that historical checkpoint.
+RAW PURE is now opt-in and mutable-memory compression (mode3) is
+retired. RAW PURE is not process disk swap, BACKSTORE, AUXSTORE,
+LOGSTORE or a temporary RAM filesystem; the minimal tape-root
+link/exclusion rules remain separate. Read the separate
 `KERNEL/SWAPLESS-MEMORY.MD` specification; compare added code, stacks,
 scratch and restore headroom before enabling on a 32K machine.
 

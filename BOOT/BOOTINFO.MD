@@ -183,6 +183,11 @@ successful DTC/DSK270/DTFS discovery before userland execution.
 Native PDP-6 SIMH PASS: `MEM 32 K`, expected device markers, and
 breakpoint at `proc_boot_init` octal `061423`, without `INIT V1`.
 No unsupported `PROC_BOOT_USERS=0` configuration is introduced.
+The current boot source (system/kernel/boot/kinit_late.c) still
+requires at least one boot user. This historical test-only stop
+is distinct from normal boot and the later end-to-end minimal
+32K guest. Original report: DAIMOS Git
+`b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/kinit-kernel-only-v641.md`.
 
 When watermark instrumentation is enabled, the KINIT fatal HALT entry
 points now record the current high-water mark before stopping. The

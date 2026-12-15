@@ -53,6 +53,20 @@ proc_storage_map.h and proc_packed.h. The following counts are target
 | 128K | 32 | 144 | 96 | 32 | 2 |
 | 256K | 64 | 272 | 192 | 64 | 4 |
 
+Current executable backing identity is defined by proc/proc_swap.h.
+The one-word resident record packs 18 vnode-index bits, four low
+zero-based mount-slot bits and fourteen PURE-text-length bits. The
+owning stable credential word holds mount-slot bit 4 at bit 27 and
+original provider in bits 28..30. Before a SIDL child owns a u-area,
+scheduler RH bit 0 and bits 2..4 temporarily hold that identity; bit 1
+retains its rollback meaning. RUN transfers the staged identity to
+the new u-area rather than inheriting the parent's backing identity.
+Restore must use the owning u-area and verify the original provider
+against the live mount; this is not authority to reuse a mount slot.
+No additional per-process record word is required. The v20 historical
+mount extension predates retention of the original provider; see
+DAIMOS Git `b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/pure-backing-mount26-20261016-v20.md`.
+
 These are source-derived reservations, not new boot measurements.
 They exclude fixed globals, arena words, backing bitmap, alignment,
 active u-areas, user VMs and other allocations. MM capacity is a
@@ -227,6 +241,19 @@ pass both CPUs, including register preservation. proc_swap TEXT
 411 -> 397; total fixed KCORE -27 (9678/9694), MRES/KINIT unchanged.
 Minimal 32K guest passes. Historical MEMFS v1938 fixture lacks the
 current storage-mode leaf; full media contention/timing remain open.
+
+## MonitorFS residency
+
+The kernel and PDP-6 boot Makefiles select MONITORFS_MRES_ENABLED=1
+with override, not an optional production resident/MRES choice.
+Fixed MonitorFS dispatch entries refuse before the pinned package
+is installed. The historical extraction experiment's 1030-word
+package and initial INIT-without-LOGIN result are not current
+measurements or blockers. Its original design and experimental
+scope remain available in DAIMOS Git
+`b79ad83f91953f2fc0a04d717d8e397d6dcbd329:design/monitorfs-mres-extraction-v13.md`.
+Measure fixed KCORE, the installed MRES and total permanent RAM
+separately; relocating code is not necessarily a RAM reduction.
 
 ## V20261210.24 - MonitorFS-owned teardown diagnostics
 
