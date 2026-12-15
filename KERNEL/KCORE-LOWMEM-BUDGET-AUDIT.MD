@@ -108,7 +108,19 @@ stream and swapless RAW link pass. Stack-watermark, wider lifecycle
 and full userland qualification remain separate. This is a candidate
 measurement, not release acceptance.
 
-# KCORE low-memory and permanent-residency gates v1748
+# Historical low-memory and permanent-residency audit
+
+The following November 21 measurements and strict 8K size target are
+historical. The December 11 scope decision in STATUS/SCOPE.MD retires
+the 8K/9K size-only objectives, retains the approximately 9.5 KW fixed
+KCORE baseline and requires the independent 32K kernel-only regression.
+The strict 8K link-end checker remains available for explicit historical
+size comparisons; it is not the current production acceptance criterion.
+Keep architectural and live RAM limits separate from linked size.
+The October 27 strict-size and failed full-32K-login report is preserved
+in DAIMOS Git `ea8da78917f81e9aa40c7162b53a21688a06f00d`, path
+`design/p0-strict-32k-gates-20261027-v474.md`.
+It is not a current failure measurement or a full 32K acceptance claim.
 
 Date: 2026-11-21. DAIMOS source `ecfbe674` (includes the PI6-safe
 MM relocation and current-KCC DSH size recovery). Measurements use
@@ -117,8 +129,8 @@ fresh, isolated builds; unrelated working-tree edits were not staged.
 ## Three independent limits
 
 1. The `kcore-32k-gate` target (`system/boot/pdp6/image/
-   check-kcore-32k-v1.sh`) requires a GCC `BOOT_PROFILE=lowmem`
-   KCORE map with `__kcore_low_end` strictly below **`020000`
+   check-kcore-32k-v1.sh` at that historical revision) required a GCC
+   `BOOT_PROFILE=lowmem` KCORE map with `__kcore_low_end` strictly below **`020000`
    octal (8192 decimal words)**. This is the KCORE endpoint limit,
    not the amount of installed physical memory.
 2. `report-permanent.sh` separately requires the highest KCORE+MRES
@@ -165,10 +177,11 @@ SWAP 1796, and MONITORFS 1592. Removing any mandatory provider
 to make the gate pass would be a feature regression, not a valid
 optimization.
 
-## Next optimization direction
+## Historical optimization direction
 
-Keep the three limits distinct. Profile the low-memory GCC KCORE
-object and linked symbol ranges, then prioritize duplicate code
+The following was the November 21 plan, not an active backlog. Keep
+the three limits distinct. Profile the low-memory GCC KCORE object
+and linked symbol ranges, then prioritize duplicate code
 and real instruction reductions in large mandatory paths without
 removing functionality. Rebuild the exact `kcore-32k-gate` after
 each candidate; preserve the independent 256K KCC ROOT/DSH/CLEAN

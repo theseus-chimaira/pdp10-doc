@@ -128,7 +128,11 @@ assembly-stream comparison and executing a nested-call program.
 At the v1373 checkpoint, multi-function/global-symbol KIR1 still
 reported `gaddress: bad Sclass 0` and standalone KGEN `-N` faulted
 with exit 126.  These historical defects were corrected in v1395
-and v1401 above.  Details `TOOLS/KCC-NATIVE-ABI-V1373.MD`.
+and v1401 above. The original November 8 report, including the
+original reproducer and nine-probe fixture, is preserved in DAIMOS Git
+`ea8da78917f81e9aa40c7162b53a21688a06f00d`, path `design/kcc-native-abi-v1373.md`.
+It is historical evidence, not the current native compiler gate.
+See DAIMOS PROJECT-STATE.MD for the current self-hosting scope.
 
 # DAIMOS SELF-HOSTING USERLAND TOOL SET
 
