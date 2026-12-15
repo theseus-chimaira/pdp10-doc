@@ -116,15 +116,14 @@ and SCB schemas and their contents are unchanged. Standard-profile
 completion was built and its semantic host reader exercised; the full
 standard DSH boot size gate was not requalified.
 
-Canonical install ownership markers: host-tools-owner.txt and
-p10run-bootstrap-owner.txt, with unversioned ownership strings. No alias
-or compatibility branch. Existing installed prefix still has the old
-host-tools-owner-v1.txt marker and old sixmd-check binary. Before changing
-that prefix, stop overlapping installs/uninstalls and coordinate both
-source owners and marker migration (or use a clean prefix); do not run
-new standalone install/uninstall against an unmigrated active owner.
-Two old hash-bound GCC relocation audits retain their historical source
-expectations. No GCC or active toolchain installation changes.
+The former dual host-tool ownership markers and bootstrap
+installation are retired. daimos-tools must be installed before
+DAIMOS and owns all common host executables, format headers and
+shared SIXMD descriptor sources. See HOST-TOOL-SOURCE-OWNERSHIP.MD.
+The live prefix still requires the coordinated installation migration.
+Historical hash-bound GCC relocation audits retain their original
+source expectations. No GCC compiler or runtime code changed in this
+host-tool ownership migration.
 
 DASLIN (0444163545156) replaces DASIR1 for the expanded line scratch
 stream; DASCTX (0444163436470) replaces DASIR3 for the host phase-state
