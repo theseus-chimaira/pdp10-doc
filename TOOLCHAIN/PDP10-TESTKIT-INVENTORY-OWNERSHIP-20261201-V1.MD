@@ -77,9 +77,13 @@ matrix and ownership registries remain byte-identical. The independent
 current KCC comparison and existing absolute measurement gates are
 unchanged and not newly qualified. Total retirement ledger: 318
 byte-recoverable scripts. Fixture integrity PASS 1660 scripts.
-Script ownership remains open (107 scripts). The boundary
-issues remain unchanged. Fixture integrity and the OS native
-dispatcher passed their static checks. Active remediation
+Script ownership remains open (107 scripts). The current boundary
+audit reports 34 unregistered native KCC files, down from 55 on
+2026-12-15. Canonical destination paths, the transferred DAS RUN ABI
+spelling changes and four registered native DLINK inputs are resolved.
+Original transfer hashes remain intact. The corrected phase ownership
+harness passes all six rejection controls. Fixture integrity and the
+OS native dispatcher passed their static checks. Active remediation
 belongs to the respective testkit TODOs. Retain the ownership rules
 and original assertion evidence; do not reclassify failures as
 passes merely because source names have changed.
