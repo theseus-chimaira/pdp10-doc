@@ -1,3 +1,58 @@
+# FILE runtime: descriptor and ownership contract
+
+The current FILE table has sixteen process-local two-word descriptors.
+The first word contains the canonical vnode with the entire six-bit
+mount ID, restricted three-bit provider and local-kind fields, and
+FILE metadata in otherwise unused positions. The second word is the
+complete 36-bit offset for ordinary descriptors. The explicitly shared
+regular-file cursor uses the second word as a kernel cursor address;
+its lifetime and allocation rules are described in the shared-position
+section below. No descriptor mount-extension bitmap or duplication-family
+token is used by FILE.
+
+FLOCK is process-local, vnode-wide and advisory. The regular/lock state
+is updated for descriptors matching the full canonical vnode, including
+the complete mount identity; separate OPENs of the same vnode inherit
+that state. This is not a cross-process locking service. Ordinary DUP,
+DUP2 and RUN copy independent offsets unless the descriptor has been
+explicitly promoted to a shared cursor. A mount cannot be retired while
+a stable process u-area still owns a FILE or cwd reference to it.
+
+Source authority: DAIMOS system/kernel/fs/file.h and file_runtime.s.
+This contract supersedes the older FILE mount-extension-map design.
+Do not confuse the retired FILE bitmap with separate PURE backing state.
+
+## Historical implementation evidence
+
+The direct-mount cutover (v417, 2026-10-26) saved 110 linked permanent
+words in its matched PDP-6 lowmem configuration, without reducing the
+allocated u-area. Focused native FILE, path-walk, directmount (2/26/63),
+PIPE/TSFS identity, UMASK and source-contract checks passed. The v419
+process-lifecycle and sixteen-failure RUN rollback guests passed;
+v422 completed the disk, drum and tape root-login matrix. The v423
+mount-unlock change saved one further word, and v424's common FLOCK
+state table saved three more. Those measurements belong to the recorded
+historical source, not the current image.
+
+The earlier v18/v19 extension map and v400 design-only proposal are
+superseded. The v442 FILE/VFS opcode-wrapper experiment was rejected:
+it added three linked permanent words. It was reverted, and no runtime
+acceptance is claimed for that experiment.
+
+Original reports (exact DAIMOS Git snapshot `33720649fc7a7ffb65d085473c80cf5778c1d83c`):
+
+- `design/file-mount-packing-20261016-v18.md`
+- `design/file-descriptor-mount-redesign-20261026-v400.md`
+- `design/file-direct-mount-cutover-20261026-v417.md`
+- `design/file-direct-mount-lifecycle-validation-20261026-v419.md`
+- `design/file-direct-mount-root-login-validation-20261026-v422.md`
+- `design/file-unlock-mount-live-word-20261026-v423.md`
+- `design/file-flock-mode-table-20261026-v424.md`
+- `design/file-vfs-direct-op-cutover-20261026-v442.md`
+
+The remaining dated sections preserve scoped historical results and
+are not independent current worklists.
+
 ## V20261211.33 - Shared mapped word I/O and blocking read frame
 
 Ordinary mapped READ/WRITE and bounded record append share the
@@ -272,11 +327,12 @@ and normal HALT. This validates transient provider rollback, not a
 right to force-close or reclaim a permanently pinned/invalid owner.
 No production code or ABI changed.
 
-# File-runtime lock mount identity (v321)
+## Historical pre-cutover FILE lock mount identity (v321)
 
-The resident DAIMOS file runtime checks FLOCK conflicts using the
-canonical vnode identity, descriptor owner, regular-file lock state,
-and the two high mount-identity bits stored in the u-area extension.
+Before the direct-mount cutover, the FILE runtime checked FLOCK conflicts
+using canonical vnode identity, descriptor owner, regular-file lock state
+and two high mount-identity bits stored in the u-area extension. That
+encoding is historical and no longer used by FILE.
 The high mount bits must participate in both the conflict scan and
 state-update scan. Otherwise distinct mounts with matching low vnode
 fields could interfere with one another.
@@ -298,9 +354,9 @@ six permanent words. MRES component sizes are unchanged.
 The daimos-testkit GCC fixtures `target-file-pdp6`,
 `target-file-walk-pdp6`, `test-daimos-vfs-stat-frame`, and
 `test-daimos-pre-dsh-fs-closure` passed. Lock fixture coverage includes
-shared/exclusive conflicts and unlock operations. A dedicated test
-for two distinct mounts whose low vnode fields collide is a further
-regression opportunity. Strict 32K acceptance remains deferred.
+shared/exclusive conflicts and unlock operations. At that stage, a dedicated colliding-low-vnode test remained
+open. The later v417/v424 directmount acceptance covered mount
+isolation, including IDs 2, 26 and 63. Strict 32K acceptance remains deferred.
 
 ## VFS CREATE request-mode staging (v322, 2026-10-25)
 

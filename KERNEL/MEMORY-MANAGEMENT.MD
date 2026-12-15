@@ -390,12 +390,13 @@ concurrent RUN owners, permanent D6FS/session HUP with fatal EXEC,
 and named FIFO pinned close). No production kernel source changes
 or persistent/per-process RAM additions occurred after v1720.
 
-The strict 32K permanent-address gate remains over budget and
-is not accepted by this cleanup sign-off. K03 automatic OOM killing
-stays disabled; K04 permanently refused owner recovery remains OPEN.
-Full accepted behavior, counter evidence and source baselines:
-STATUS/KCORE-K02-PROCESS-CLEANUP-V1730.MD. The K01 v1718
-sign-off below remains valid and independent.
+This historical sign-off did not qualify the strict 32K
+permanent-address gate. K03/K04 were then open; their later bounded
+closure and requester-only BRK OOM policy are recorded in
+[KCORE-K01-K04-CLOSURE.MD](KCORE-K01-K04-CLOSURE.MD).
+Full K02 behavior, counters and source baselines remain in DAIMOS Git
+`33720649fc7a7ffb65d085473c80cf5778c1d83c:design/kcore-k02-closure-v1730.md`.
+The K01 v1718 sign-off below remains valid and independent.
 
 ## 2026-11-20 v1718: K01 permanent-MM failure handling CLOSED
 

@@ -39,6 +39,22 @@ The v1803 work changes documentation and backlog status only.
 Production KCORE text, DATA, BSS, ABI and permanent RAM have
 **zero delta**. Earlier dated K03/K04 OPEN statements are
 historical evidence and are superseded by this closure.
-DAIMOS `design/kcore-k01-k04-closure-v1803.md` is the primary
-cross-item closure record. The remaining KCORE feature backlog
-starts with K05; the strict 32K size target is separate.
+The original cross-item closure and detailed K02 acceptance records
+remain in DAIMOS Git snapshot `33720649fc7a7ffb65d085473c80cf5778c1d83c`:
+
+- `design/kcore-k01-k04-closure-v1803.md`
+- `design/kcore-k02-closure-v1730.md`
+- `design/kcore-k02-exec-lowmem-owner-v1720.md`
+- `design/kcore-k02-exec-rollback-v1719.md`
+
+The v1730 sign-off binds DAIMOS 38e6b4d1 and testkit 6be1309:
+nine distinct source-linked native tests and four fresh 256K PDP-6
+guest runs passed. The v1721 post-MM-free backing-detach refusal,
+v1729 session-HUP/fatal EXEC, v1726 concurrent RUN owners and v900
+pinned named-FIFO close were independently exercised. Exact original
+counter/log hashes and limitations are retained in the v1730 report.
+The partial v1719/v1720 OPEN verdicts are superseded by v1730.
+No new execution is claimed here.
+
+Current open kernel work is tracked in DAIMOS TODO.MD and
+kcore-todo.md; the dated closure is not a second feature backlog.
