@@ -252,3 +252,15 @@ PDP10_PREFIX). Installed files match the qualified build artifacts,
 and bare quit checks passed. The consolidation above is historical;
 this section records host build and installation acceptance.
 Evidence HOME/tmp/ts10-port.V8hNjdry.
+
+## TS10 installation refresh (2026-12-16)
+
+The same TS10 source commit 899467f was rebuilt natively with
+-Werror and installed on Charybdis (HOME/cross), Basilisk
+(/usr/local) and Android (HOME/cross). Both installed executables
+match the fresh staged artifacts. Bare quit and the existing
+testkit debug-stream shutdown regression pass on each host.
+The existing 46-byte SIMH tape fixture yields byte-identical
+dump10 output to the prior qualified reference on all three.
+Kerberos was not modified. No TS10 source or build changes.
+Evidence HOME/tmp/emulator-update.9vnph3iB on Charybdis.
