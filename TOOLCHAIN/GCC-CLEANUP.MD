@@ -43,6 +43,42 @@ not development revision tags.
 
 ---
 
+## Consolidated build and backend architecture
+
+The isolated pdp10-gcc consolidation branch retains the historical
+configured GCC Makefiles beneath a root GNU Make driver. Build and
+staged publication are separate; only publication can request elevated
+privileges. The canonical KCC common freestanding implementation
+remains the owner of the common runtime. One optional-archive builder
+handles native and raw72 profiles without merging independent archives
+or changing the ABI. All four libgcc multilibs remain required.
+
+String constant storage flags, element counts and decoding are shared
+through tree.h and tree.c. Floating constant word extraction is shared
+between literal output and split pair moves. Signed 36-bit integer
+interpretation is shared by the ADJBP and global pointer folding paths.
+
+Symbolic RTL decomposition uses one traversal with two explicit offset
+domains. The host domain accepts CONST_INT addends without truncation
+to a target word; the physical domain accepts the existing word36
+decoder and reduces the accumulated offset modulo 2**36. A successful
+expression has at most one SYMBOL_REF or LABEL_REF. Results are
+published only after successful traversal. The right branch of PLUS
+is visited iteratively, so no additional recursive frame is needed
+for it. Do not substitute physical-word offsets for host displacements.
+
+Qualification of the completed structural changes on Charybdis
+includes 81 identical target object, image and map files, 124 string
+matrix cells, 496 floating/pair/ADJBP matrix cells, 400 symbolic
+address matrix cells, and the separate extended-address object/link
+oracles. The optional KLH10 guest checks were skipped because the
+executable was absent. The native/raw72 archive builder preserves
+24 direct output files and 58 installed archive/assembly files.
+The original Makefile qualification passed on four hosts; subsequent
+consolidation excludes Kerberos and requires native qualification on
+Charybdis, Basilisk and Android before production integration.
+These results do not constitute a full compiler release qualification.
+
 ## Pointer and qualification references
 
 Phase H historical engineering records:
