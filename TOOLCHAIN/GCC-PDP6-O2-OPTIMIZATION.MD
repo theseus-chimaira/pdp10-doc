@@ -685,10 +685,11 @@ existing machine-description/legacy documentation warnings; the
 GCC host build suppresses host-C warnings and is not warning-free
 qualified. Earlier files were backed up before publication.
 
-OpenBSD 8.0 octeon is not yet installed or qualified. The native
-private prerequisite build is slow on the two-CPU, 512 MiB host
-with other concurrent builds. No OpenBSD production files changed.
-The ongoing uncommitted common-libc optimization is excluded.
+This earlier snapshot was not installed on OpenBSD 8.0 octeon.
+The subsequent fa78b6c1 compiler and common-libc release completed
+installation on Kerberos on 2026-12-16; see
+PDP10-COMMON-FREESTANDING-LIBC.MD for the current four-host
+qualification. The earlier three-host hashes above are historical.
 
 Evidence: HOME/tmp/gcc-four-host-install.rcjfBscf (coordinator),
 with host-specific paths and publication logs. This is a scoped

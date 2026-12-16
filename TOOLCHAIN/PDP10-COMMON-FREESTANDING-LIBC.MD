@@ -148,21 +148,21 @@ The historical performance matrix requires an exact older installed
 prefix; its hash-bound replay is not claimed. Full platform deployment
 and broader release qualification remain separate.
 
-## Three-host installation of the consolidated toolchain
+## Four-host installation of the consolidated toolchain
 
 GCC fa78b6c1 and KCC 6a5aede, including the compact common
 native71/raw72 archive and the local byte/word alias correction,
-are installed on Alpine, Basilisk (Devuan) and Android (Termux).
-The latter two reused their configured host build trees; their
-81 target comparison files match the qualified Alpine compiler,
-both before and after production publication. The 14-file native
-KCC bootstrap is installed on all three, built from committed
-DAIMOS 712a02ac sources, and all five DXRs pass validation.
-Target archives match the native71/raw72 hashes above on all hosts.
-The previous libgcc, stdio and math runtime sets are retained.
-The old DXR readers on Basilisk and Termux were replaced with
-native builds from DAS a2658ee; archive extraction and PDP-6
-libc ABI tests pass for both compilers on each host. Alpine
+are installed on Alpine, Basilisk (Devuan), Android (Termux) and
+Kerberos (OpenBSD 8.0 octeon). The three secondary hosts reused
+configured host build trees; their 81 target comparison files
+match the qualified Alpine compiler before and after production
+publication. The 14-file native KCC bootstrap is installed on all
+four, built from committed DAIMOS 712a02ac sources, and all five
+DXRs pass validation. Target archives match the native71/raw72
+hashes above on all hosts. The previous qualified libgcc, stdio and
+math runtime set is retained. The DXR readers on Basilisk, Termux
+and Kerberos were built from DAS a2658ee; archive extraction and
+PDP-6 libc ABI tests pass for both compilers on each host. Alpine
 also passes the original O2 store-order fixture and the three
 ADJBP guest cells. Previous installed files are backed up.
 
@@ -170,16 +170,33 @@ Host cc1 SHA256:
 - Alpine: 5484171745dfb1cc36eb5b6ea714ec0436e85c0bc87abe49c6f6daa3752ffa89
 - Basilisk: f4c9348c9fc515f7c1f63845fc7ec2aab4916b4cb14cee550922e86f166cdde6
 - Termux: 923d51950a183c44571994b254979e03ea9bfcb94104c8dfad99269c5f575f55
+- Kerberos: 40e7ca6a803955cdab3887724abf8a443f72e924c16e9d2026a5f733dad60e4e
+
+Kerberos installation completed 2026-12-16. The existing GCC
+build tree was reused with the current source deltas, whose hashes
+match the committed Git differences. Use GNU make (gmake) and the
+installed Autotools selectors AUTOCONF_VERSION=2.72 and
+AUTOMAKE_VERSION=1.18 (Automake 1.18.1). Only GCC-required tools
+were built; the unrelated img2dpic ImageMagick dependency was not
+needed. The native common archive build matched both reference
+hashes. The missing KCC common installation and stale headers
+were corrected using install-core.sh and install-host-built.
+The 99-file common target manifest matched in staging and in the
+installed prefix. All 81 comparison files match the current
+reference (49 DOBJ, 16 DXR, 16 maps); 232 installed files/links
+match the release tree. Both installed archive ABI guest tests and
+all five bootstrap DXR checks pass. The retired separate PDP-6 and
+KA10 ADJBP sources were moved into the backup. The unrelated SIMS
+build remains paused. No emulator installation is changed.
 
 Evidence HOME/tmp/toolchain-deployment.R4SLel0p and
-HOME/tmp/gcc-store-order.q6gVG0vz on the coordinator;
-remote evidence is in the existing gcc-four-host-install
-directories. Kerberos/OpenBSD is deferred at the user's request;
-its older GCC process group was stopped, current source deltas
-applied and an incremental build started in the same configured
-tree with 112 existing objects recorded. No completed installation
-on Kerberos, full native self-host qualification or historical
-performance replay is claimed.
+HOME/tmp/gcc-store-order.q6gVG0vz on the coordinator; remote
+evidence is in the existing gcc-four-host-install directories.
+Kerberos: HOME/tmp/gcc-four-host-install.hHMHDnm8, including
+publish.log, current-objects.sha256, installed.sha256,
+installed-archive.log and previous/. This is scoped four-host
+development installation acceptance, not full native self-host,
+historical performance replay or system qualification.
 
 ## Native userspace reuse of common string and SIXBIT primitives
 
