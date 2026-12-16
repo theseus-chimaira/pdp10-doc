@@ -120,6 +120,22 @@ inventory counts, not counts of eligible GCC 16 tests or passes.
 The matrix has 48 GCC profile columns; respect each active cell,
 rather than treating a source file as universally supported.
 
+### Upstream DejaGnu is the primary compiler harness
+
+Use the original GCC 16.2 testsuite directly. Attach the emulator at
+the DejaGnu target-board level, not in pdp10.exp or in individual test
+sources. This must work for eligible gcc.dg, gcc.c-torture and other
+upstream tests as well as future gcc.target/pdp10 regressions.
+The existing pdp10-testkit integration is supplemental, not a
+prerequisite for running the original GCC suite. See the upstream
+GCC simulator testing guide: https://gcc.gnu.org/simtest-howto.html.
+
+Provide separate board descriptions for CPU/emulator combinations
+where the architectural capabilities differ. Start with SIMH and
+the conservative PDP-6 target; reuse the same execution interface
+for AAP and other already supported P10RUN backends. Board names
+are functional names, not implementation revisions.
+
 ### Shared DejaGnu integration
 
 Use standard DejaGnu directives and a small target driver. Keep
@@ -176,12 +192,23 @@ driver -c and link behavior and the startup/runtime selection first.
 The target loader must execute the exact executable built by the
 testsuite, or explicitly use a target-specific test path which
 preserves the exact compiler-produced assembly/object and all inputs.
-Do not silently recompile with another compiler. Current P10RUN
-accepts source inputs and constructs its own linked image; its
-ability to execute a prelinked image directly has not been
-established. Reuse the appropriate library/loader interface or
-extend it properly if necessary rather than inventing a second
-emulator driver.
+Do not silently recompile with another compiler. Current P10RUN main resolves compiler, assembler and linker,
+compiles source inputs and links them before its common execution
+phase. There is no direct prelinked-image option in the inspected
+CLI. Separate the existing build and execution phases, and expose
+a prelinked DXR execution entry point that also consumes the matching
+link map. The execution path must not require or invoke a compiler,
+assembler or linker. Reuse dxr_entry, DXR conversion, batch request
+generation, simulator execution, result evaluation and reporting.
+Retain existing source-based invocation and regression behavior.
+Preserve the actual link/load address; post-link relocation is not
+a substitute for linking at the correct address.
+
+Connect this entry point to standard DejaGnu target execution using
+the simulator/board hooks and translate verified guest termination
+and output into the expected target result. No changes to the
+portable upstream test sources are necessary just to attach the
+emulator.
 
 For freestanding runtime tests, reuse the testkit CRT and support
 libraries selected by its existing policy. Existing testkit
@@ -196,9 +223,15 @@ Keep separate work directories under TMPDIR for parallel execution.
 
 The intended standard entry point after implementation is:
 
-    make check-gcc RUNTESTFLAGS="pdp10.exp --target_board=pdp10-simh"
+    make check-gcc RUNTESTFLAGS="--target_board=pdp10-simh"
 
-Board names and options in this example are proposed, not installed.
+For focused upstream execution tests, for example:
+
+    make check-gcc RUNTESTFLAGS="execute.exp --target_board=pdp10-simh"
+
+Board names and options in these examples are proposed, not installed.
+Use the pdp10.exp selector only when intentionally restricting a run
+to PDP-10-specific tests.
 Use SIMH for the initial board; add independent AAP and other
 qualified backends without duplicating C tests or assertions.
 Keep the ordinary upstream tests available independently of this
