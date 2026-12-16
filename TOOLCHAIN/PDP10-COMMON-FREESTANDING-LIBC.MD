@@ -148,6 +148,39 @@ The historical performance matrix requires an exact older installed
 prefix; its hash-bound replay is not claimed. Full platform deployment
 and broader release qualification remain separate.
 
+## Three-host installation of the consolidated toolchain
+
+GCC fa78b6c1 and KCC 6a5aede, including the compact common
+native71/raw72 archive and the local byte/word alias correction,
+are installed on Alpine, Basilisk (Devuan) and Android (Termux).
+The latter two reused their configured host build trees; their
+81 target comparison files match the qualified Alpine compiler,
+both before and after production publication. The 14-file native
+KCC bootstrap is installed on all three, built from committed
+DAIMOS 712a02ac sources, and all five DXRs pass validation.
+Target archives match the native71/raw72 hashes above on all hosts.
+The previous libgcc, stdio and math runtime sets are retained.
+The old DXR readers on Basilisk and Termux were replaced with
+native builds from DAS a2658ee; archive extraction and PDP-6
+libc ABI tests pass for both compilers on each host. Alpine
+also passes the original O2 store-order fixture and the three
+ADJBP guest cells. Previous installed files are backed up.
+
+Host cc1 SHA256:
+- Alpine: 5484171745dfb1cc36eb5b6ea714ec0436e85c0bc87abe49c6f6daa3752ffa89
+- Basilisk: f4c9348c9fc515f7c1f63845fc7ec2aab4916b4cb14cee550922e86f166cdde6
+- Termux: 923d51950a183c44571994b254979e03ea9bfcb94104c8dfad99269c5f575f55
+
+Evidence HOME/tmp/toolchain-deployment.R4SLel0p and
+HOME/tmp/gcc-store-order.q6gVG0vz on the coordinator;
+remote evidence is in the existing gcc-four-host-install
+directories. Kerberos/OpenBSD is deferred at the user's request;
+its older GCC process group was stopped, current source deltas
+applied and an incremental build started in the same configured
+tree with 112 existing objects recorded. No completed installation
+on Kerberos, full native self-host qualification or historical
+performance replay is claimed.
+
 ## Shared KCC software ADJBP helper
 
 KCC source `07a922c30f3616149f0d7ccc54807dff96a1e370` consolidates
