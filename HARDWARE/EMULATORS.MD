@@ -264,3 +264,29 @@ The existing 46-byte SIMH tape fixture yields byte-identical
 dump10 output to the prior qualified reference on all three.
 Kerberos was not modified. No TS10 source or build changes.
 Evidence HOME/tmp/emulator-update.9vnph3iB on Charybdis.
+
+## SIMS build and branch consolidation (2026-12-16)
+
+Canonical GitHub master is bbfa0e9 (build consolidation 11e4515).
+The 16 commits unique to the former Kerberos/Codeberg branch e83ba6c
+all have patch-equivalent commits in master. The ancestry merge
+preserves the consolidated source tree exactly. Kerberos' checkout
+was fast-forwarded; its original remote and untracked files remain.
+
+Native dynamic builds of all eleven default targets on Charybdis,
+Basilisk and Android completed with no compiler or linker warnings
+and all installed register checks passed. The source export matches
+the merged tree except for substituted Git archive metadata in
+sim_rev.h. Kerberos' earlier dynamic installation also passes eleven
+register checks and matches its build artifacts. The earlier dynamic
+link emitted SCP and system libX11 warnings; do not describe that
+installation as warning-free. Five static Kerberos PDP-family builds
+and register checks passed in a separate prefix, without those
+warnings; this tested source precedes the final static library-search
+path adjustment in makefile. Neither the static test binaries nor
+newly rebuilt dynamic binaries were published on Kerberos.
+
+The IBM 7090 guest diagnostics are not fully qualified. Register
+sanity does not establish a full CPU or guest-OS qualification.
+Evidence: HOME/tmp/emulator-update.9vnph3iB on Charybdis and
+HOME/tmp/sims-build.PTbOQrpy on Kerberos.
