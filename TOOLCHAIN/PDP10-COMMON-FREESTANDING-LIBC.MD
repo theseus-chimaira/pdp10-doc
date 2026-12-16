@@ -46,6 +46,50 @@ The following section records the earlier implementation and
 qualification under its historical names and fingerprints. Those
 archive hashes do not identify the renamed candidate archives.
 
+## Unified memory and string implementation
+
+KCC runtime/libc is the source owner for all 15 formerly duplicated
+DAIMOS memory and string routines. DAIMOS assembles the installed
+common sources using its existing member names; native KCC bootstrap
+builds select the matching KCC source checkout. GCC raw72 excludes
+the native double-integer conversion member as before. Eight separate
+assembly members replace the former combined C string member, reducing
+its 290 words to 109. The exported symbol set is unchanged and the
+eight native/raw72 member objects match. The installer retires the
+combined source name. Compiler-specific stdio/math and OS-specific
+syscalls remain separate.
+
+Final memory member sizes (36-bit words), former DAIMOS to common:
+memcpy 37 to 35, memset 47 to 36, memmove 79 to 61, memcmp 42 to 36.
+The compact memcpy BLT end address is indexed, and memset uses a
+replicated 18-bit half and shorter BLT setup. Memmove shares its reverse
+byte loop; this saves six words at a 1.1 percent modeled aggregate
+time cost relative to the preceding 67-word candidate. All selected
+variants passed the existing direct benchmark: 744 paired scenarios,
+256 additional copy/move cases, 296 indexed BLT cases, 96 reverse-loop
+cases. No new oracle or emulator implementation was introduced.
+Some individual cases are slower. Memory is the primary objective.
+
+The current common libp10c.a has 20 members, 663 words versus 13
+members and 866 words before. SHA256:
+d51c9d3b61bd6aae8921c7f8eab0ee9ad8e12ec73b10c61f1f04485f7c6a851e.
+Raw72 libp10c.a has 19 members, 546 words, SHA256:
+69bca6fe89609143e9025ac26edc5217eab5ff31aca3acd7069bb920a9351e31.
+
+The private matched prefix passes the existing common install/split
+build test, freestanding selection controls, 12 compiled memory guest
+configurations (GCC O2/Os native71/raw72 and KCC opt/noopt on AAP/SIMH),
+four native string guest configurations, eight exact selective string
+member links and both installed archive extraction/ABI tests.
+Fresh native KCC bootstrap and GCC/KCC MAKE, DLINK and DSH builds
+pass DXR validation. MAKE saves 19 and DLINK 13 words for each compiler;
+DSH is unchanged with GCC and saves 11 words with KCC. GCC standard-101
+DSH initial VM remains 16301 words. These are scoped library and build
+results, not native self-host or complete system acceptance.
+Evidence: HOME/tmp/libc-source-consolidation.ojUENMuG.
+The private candidate is qualified for the coordinated installation;
+the live prefixes have not yet been migrated.
+
 ## Shared KCC software ADJBP helper
 
 KCC source `07a922c30f3616149f0d7ccc54807dff96a1e370` consolidates
