@@ -271,7 +271,8 @@ Canonical GitHub master is bbfa0e9 (build consolidation 11e4515).
 The 16 commits unique to the former Kerberos/Codeberg branch e83ba6c
 all have patch-equivalent commits in master. The ancestry merge
 preserves the consolidated source tree exactly. Kerberos' checkout
-was fast-forwarded; its original remote and untracked files remain.
+was fast-forwarded; its untracked files were preserved. All active
+DAIMOS-project checkout remotes now point exclusively to GitHub.
 
 Native dynamic builds of all eleven default targets on Charybdis,
 Basilisk and Android completed with no compiler or linker warnings
