@@ -213,6 +213,41 @@ three changed NEWEMU units pass syntax checks. No alternative
 frontend link or hardware operation is claimed. No installed binaries
 changed. Evidence HOME/tmp/pdp6-source-consolidation.mUy4RgYR.
 
+### Native deployment and SDL panel (2026-12-16)
+
+The original consolidated source 6152fcb was installed and tested on
+Charybdis and Basilisk. Android exposed a duplicate C99 typedef and
+assembler diagnostics. Commits f389632, c628544 and 86235db correct
+the declarations, fatal-error annotation, EOF handling, character
+table indices and obsolete SDL1 grid code, and respect the SDL-provided
+GNU feature macro. DTBOOT REL and listing output remain byte-identical
+to the preceding build. No CPU execution rule changed; the batch
+adapter source-bound model hash changes with its header/thread inputs.
+
+The corrected source 86235db was built without compiler or linker
+warnings and installed on Basilisk and Android. The native headless,
+serial and network executables, batch adapter, as6, ld6, ptdump and
+dtr2dta were published after staged tests. Both hosts pass the direct
+instruction reference, memory service and DECtape motion probes,
+DTBOOT assembly/link and five actual batch guest readback cases before
+and after installation. The existing SIMS pdp6 and DAIMOS dta2dtr
+remain unchanged. Prior binaries were backed up.
+
+Basilisk additionally installs pdp6-aap-panel and its configuration
+and artwork under /usr/local/share/pdp6-aap. The staged and installed
+SDL panel start and quit successfully under Xvfb; physical display and
+interactive switch operation are not qualified. The default headless
+build remains independent of SDL.
+
+Charybdis still uses the previously qualified 6152fcb installation.
+Kerberos was not published: its OpenBSD pthread naming API differs
+from Linux, and the original build reports word-format and linker
+diagnostics. The four-host deployment is therefore not yet closed.
+Evidence: HOME/tmp/pdp6-deploy.QXAlrALw on the coordinator;
+HOME/tmp/pdp6-corrected.55pOdTIF on Basilisk and
+the Termux TMPDIR/pdp6-corrected.y7djYR5E on Android.
+
+
 ## TS10 host portability
 
 Current source: TS10 Git `899467fba2a7652516fb8c567f17302383e460bb`.
