@@ -37,6 +37,34 @@ described in P10PERF-KS10-RTL-BATCH.MD. The timing source inventory
 uses functional names; see P10PERF.MD. Earlier coverage and timing
 domains remain available as distinct regression/reference variants.
 
+## JavaScript build and installation consolidation
+
+On 2026-12-16 the PCjs and PDP10-JS build scripts were consolidated
+with identical installation helpers, explicit PDP10_PREFIX, TMPDIR
+(default HOME/tmp), source provenance and unversioned launcher names.
+Both launchers use the daimos-tools-owned p10run-js adapter. Syntax
+checks run on the staged JavaScript files before publication. PCjs
+retains its sparse KA10 and common v2 module subset.
+
+Production installations on Basilisk (Devuan, /usr/local, Node
+26.13.1) and Android (Termux, HOME/cross, Node 24.18.0) use PCjs
+117322e with the existing uncommitted HRRES correction (marked
+modified in SOURCE-COMMIT.txt), PDP10-JS 0607d04 and the canonical
+adapter from daimos-tools. Both installed launchers halt and return
+the expected readback word. The existing KI10 host/CTY/RP03 test
+and all 92163 shift oracle XCT cases pass on each host. Successful
+installation and test commands produced no stderr. The earlier
+Android real-directory installation was preserved before migrating
+to the snapshot symlink layout; existing files were not discarded.
+This does not qualify full guest OS or all PCjs CPU operations.
+Charybdis production installation was not changed in this step.
+Kerberos is excluded from JavaScript emulator deployment.
+
+Evidence: HOME/tmp/js-host-install.8blnQAqU on Charybdis
+(basilisk.log, android.log, android-migration.log).
+Remote previous files are retained in the deployment work
+directories printed in those logs.
+
 The remainder of this document records earlier qualification and
 deployment with historical names and fingerprints.
 
