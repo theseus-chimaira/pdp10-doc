@@ -187,7 +187,7 @@ HOME/tmp/ts10-consolidation.cyZrxGFF.
 
 ## PDP-6 shared production sources
 
-Current AAP source: `6152fcba26d6011ad5caa031532a7b0608873491`.
+Initial consolidated AAP source: `6152fcba26d6011ad5caa031532a7b0608873491`.
 The original emu and tools retain the canonical utility functions,
 argument parser, PDP-6 common declarations, character generator and
 panel element table. FE6, newemu and the standalone panel reference
@@ -239,10 +239,30 @@ SDL panel start and quit successfully under Xvfb; physical display and
 interactive switch operation are not qualified. The default headless
 build remains independent of SDL.
 
-Charybdis still uses the previously qualified 6152fcb installation.
-Kerberos was not published: its OpenBSD pthread naming API differs
-from Linux, and the original build reports word-format and linker
-diagnostics. The four-host deployment is therefore not yet closed.
+The initial Kerberos build exposed the different OpenBSD pthread
+naming API, 64-bit word-format mismatches and linker diagnostics.
+Commit 5efbfda corrects these, bounds assembler input records and
+disassembly output, and selects compatible debug information.
+The DTBOOT REL and listing match the earlier build byte-for-byte;
+1,048,576 disassembly comparisons agree. The new AS6 input-boundary
+regression (pdp10-testkit af0b8a85) passes all four cases on each host.
+
+### Four-host deployment completed (2026-12-16)
+
+Source 5efbfda1e79000ca7f51f6ebd4a87ddfefa1f35b is published and
+installed on Charybdis, Basilisk, Kerberos and Android. All native
+builds complete without compiler or linker warnings. Kerberos uses
+GCC 15.2, GNU make and DWARF 2 with the native OpenBSD pthread API.
+All four hosts pass the instruction reference, Type 166 memory service,
+DECtape motion, headless launch/quit, DTBOOT assembly/link and five
+batch readback cases before and after installation. Basilisk retains
+the tested SDL panel. Kerberos additionally installs dta2dtr where
+no existing DAIMOS implementation was installed; existing SIMS pdp6
+and DAIMOS dta2dtr binaries on the other hosts remain unchanged.
+The production PDP-6/AAP consolidation and deployment are closed.
+Alternative frontends and physical panel operation are outside
+this qualification. Historical timing model IDs are not rewritten.
+Final evidence: HOME/tmp/pdp6-portable.ijzh3oab on the coordinator.
 Evidence: HOME/tmp/pdp6-deploy.QXAlrALw on the coordinator;
 HOME/tmp/pdp6-corrected.55pOdTIF on Basilisk and
 the Termux TMPDIR/pdp6-corrected.y7djYR5E on Android.
