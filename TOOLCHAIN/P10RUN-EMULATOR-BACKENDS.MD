@@ -57,7 +57,10 @@ installation and test commands produced no stderr. The earlier
 Android real-directory installation was preserved before migrating
 to the snapshot symlink layout; existing files were not discarded.
 This does not qualify full guest OS or all PCjs CPU operations.
-Charybdis production installation was not changed in this step.
+Charybdis production installation (Alpine, HOME/cross, Node
+26.13.1) subsequently passed the same installed batch, host and
+92163-case shift tests with empty stderr. All three supported
+JavaScript hosts use the same source export and canonical adapter.
 Kerberos is excluded from JavaScript emulator deployment.
 
 Evidence: HOME/tmp/js-host-install.8blnQAqU on Charybdis
