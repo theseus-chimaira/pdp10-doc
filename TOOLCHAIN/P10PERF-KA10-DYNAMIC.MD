@@ -8,6 +8,172 @@ comparison requirements. The records below are historical qualification
 records; their installation commands and model hashes are not current
 installation instructions.
 
+## MA10 reference configuration and integration policy
+
+The GCC-KA10 qualification uses one non-interleaved MA10 core memory
+module and enabled KM10 fast accumulators. DEC-10-HGAA-D (May 1968),
+pp. C4/C5, Chart 1, specifies the following nominal times (including
+the stated cable delay for access times):
+
+| Memory | Cycle (ns) | Read access (ns) | Write access (ns) |
+| --- | ---: | ---: | ---: |
+| MA10 | 1000 | 550 | 200 |
+| KM10 | independent | 210 | 210 |
+
+The published tolerances are +/-5 percent. Keep access latency separate
+from module occupation, and represent read/pause/write as a held cycle,
+not two independent memory requests. Index and accumulator operations
+use their distinct fast-register paths in C4/C5. Do not multiply total
+instruction times by a memory-speed ratio or subtract a fixed amount per
+access: module contention and overlap affect the result.
+
+Complete the nominal P10PERF model first. Then integrate the AAP KA10
+Verilog CPU in fpdpga (ka10/ka10.v) and qualify the memory interface
+against MA10 timing. Its original tb/tb_ka10.v uses a Type 161C memory
+controller, not MA10. Reuse the backing RAM and compatible interface
+logic, but use an MA10-specific cycle implementation if the controller
+cannot represent MA10 by parameterization. Keep the existing PDP-6
+controller and qualification unchanged. The FPGA's 50 MHz delay
+quantization is a separate timing domain; check handshake ordering and
+record model identity before comparing nominal and RTL times. SIMH is
+the independent functional reference; PCjs is the third emulator.
+Only after P10PERF and the emulator references are qualified should the
+KA10-specific GCC cost model and optimization work begin. Physical
+hardware is not an acceptance requirement.
+
+### Qualified MA10 scalar timing stages (2026-12-15)
+
+The canonical p10perf-ka10.cjs now shares a memoryAccess helper between
+instruction/indirect fetch and scalar operand fetch/store. It keeps
+separate access completion and MA10 bank-ready times; KM10 accesses do
+not occupy the core bank. The C4/C5 stages replace the whole-instruction
+tables for the ordinary, immediate and memory-store MOVE/MOVS/MOVN/MOVM
+forms and ordinary/immediate ADD/SUB (16 opcodes). They retain the actual
+observed address-chain state. For a core MOVEM the CPU store path ends
+at 2000 ns; the next core fetch incurs 470 ns of residual bank occupancy,
+giving the published 2470 ns interval. Fast-register operand access
+uses Chart 1; internal AC source and destination stages remain distinct.
+No new guest RAM, per-instruction log, report format or Policy is needed.
+
+All six existing KA10 suites and the additional 28-instruction scalar
+guest fixture pass against the source backend (24 guest runs total).
+The fixture checks every migrated opcode's exact aggregate cost and
+the stored word results. A bounded replay against the preceding model
+agrees on all 10880 combinations of migrated opcode, fast/core E and
+one- to four-stage indexed/indirect address chains. The reference CLI
+and PDP-6 AAP aggregate suites also pass. Evidence:
+HOME/tmp/ka10-ma10-stage.Z3xX6W. This is source qualification, not an
+installation or a new full compiler matrix. The source-derived KA10
+model hash changes even though these tested costs are unchanged.
+
+At this checkpoint read/pause forms still used the published
+whole-instruction costs. No general cross-instruction scheduler,
+new MA10 RTL controller or validated peak-stack observer was claimed.
+
+### Qualified nominal MA10 read/pause stages (2026-12-15)
+
+DEC-10-HIAA-D, MA10 Core Memory Maintenance Manual, sections 4.4-4.5
+(pp. 4-6 through 4-8), describes the destructive read, held memory
+connection and processor write restart. PSE SYNC and PROC RS enable
+the write phase and completion at T7. Reference:
+https://bitsavers.computerhistory.org/www.computer.museum.uq.edu.au/pdf/DEC-10-HIAA-D%20MA10%20Core%20Memory%20Maintenance%20Manual.pdf
+
+The nominal readPause/writeRestart helpers keep the core bank held
+until the CPU returns the modified word. C4 specifies 260 ns setup,
+550 ns MA10 read access and 160 ns post-read delay. C5 specifies a
+260 ns read/pause store path. KM10 has no destructive core restore.
+For core MOVES, the execution stage ends at 2270 ns; the published
+2760 ns interval and 170 ns next-fetch setup imply an effective bank
+release at 2930 ns, or 660 ns after execution. This is an inferred
+CPU-visible nominal release delay, not a measured MA10 internal pulse
+delay. Keep it separate from the 50 MHz RTL implementation. The MA10
+manual text was accessible, but retrieval of its rendered figures
+failed; independent signal-level qualification remains open.
+
+The shared scalar stages now cover 41 opcodes: the previous 16 plus
+MOVES/MOVSS/MOVNS/MOVMS, ADDM/ADDB/SUBM/SUBB, EXCH and all AOS/SOS
+conditions. The new guest fixture checks 25 opcodes with both core
+and fast E, including AC result, E result and skip outcome (150 word
+assertions). Its initial run reached the shared default 100-step
+budget; the complete fixture passes with an explicit 600-step bound.
+All six KA10 suites (25 guest runs), the reference CLI and PDP-6
+aggregate regression pass. All 27880 bounded scalar/address replay
+combinations agree with the pre-stage model. Evidence:
+HOME/tmp/ka10-ma10-pause.y5NndM. Source qualification only; no installation.
+Remaining read/pause families, complete memory-access observation,
+cross-instruction timing, peak stack and MA10 RTL remain open.
+
+### Halfword and Boolean timing stages (2026-12-15)
+
+The shared scalar path now covers 169 opcodes: 41 previous paths,
+64 halfword transfers (500-577 octal), and 64 Boolean operations
+(400-477 octal). DEC-10-HGAA-D pp. 2-3--2-9, 2-17--2-23 and C4/C5
+distinguish operand fetch, AC input, full-word store and read/pause.
+Halfword preserve modes need the old destination half; Z/O/E modes
+do not. Boolean constant, AC-only, E-only and two-operand groups
+select different fetch/store paths. The chapter 2 whole-instruction
+tables remain test expectations rather than the primary cost code.
+
+ANDCA/ANDCB/ORCA/ORCB M/B (eight opcodes) retain a 270 ns nominal
+interval residual: C5's 620 ns execution class plus the common stages
+gives 3250 ns, while chapter 2 specifies 3520 ns for core E. The
+residual is not assigned to a specific internal CPU pulse or bank
+release. Both this residual and the earlier inferred 660 ns pause
+release need independent RTL qualification. No physical timing claim.
+
+The testkit core suite exercises every opcode with core and fast E
+(immediate forms use two different literal values), including both
+sign-extension outcomes. Four identical DXR guest images run on SIMH
+and PCjs: 256 opcode cases and 512 result assertions per emulator.
+The PCjs HRRES failure exposed an incorrect full-word source argument
+to SETHL; the corrected CPU passes without changing the oracle.
+The SIMH runner's report lacks termination=HALT, so the existing
+console HALT marker is checked together with its successful result.
+
+All six KA10 suites pass using the corrected PCjs source (29 PCjs
+guest runs, plus four SIMH runs). The reference CLI and PDP-6 AAP
+aggregate regression also pass. All 114920 bounded scalar/address
+replay combinations match the previous nominal costs. Evidence:
+HOME/tmp/ka10-ma10-logic.0oJ9Jh. Source qualification only; installed
+PCjs and P10PERF have not been replaced. Remaining instruction
+families, full access accounting, cross-instruction timing, peak
+stack and the MA10 RTL controller are open.
+
+### Arithmetic comparison, jump and bit-test timing stages (2026-12-16)
+
+The shared scalar path covers another 114 opcodes (283 total):
+AOBJP/AOBJN, CAI/CAM, JUMP/SKIP, AOJ/SOJ, and the 64 bit-test
+forms at 600-677 octal. AOS/SOS already use the read/pause path.
+DEC-10-HGAA-D pp. 2-41--2-52 and C4/C5 give the arithmetic
+execution class as 450 ns and the bit-test class as 620 ns.
+CAM and SKIP fetch E, but SKIP does not require the old AC.
+Direct/swapped bit tests fetch the mask from E; right/left tests
+use the immediate address. All these forms avoid memory stores.
+The shared stage engine accounts for MA10 occupancy rather than
+adding separate instruction-specific fast-memory discounts.
+Taken and untaken conditions retain the published equal intervals.
+
+The existing core regression now checks three signed comparison
+outcomes, AOBJ carry from the right half, all eight arithmetic
+conditions and the four bit-test conditions with zero/nonzero mask
+intersection. Each bit-test modification mode is checked. Six
+comparison and four bit-test DXRs cover core and fast operands:
+556 opcode cases and 1112 result/branch assertions per emulator.
+SIMH and PCjs execute identical guest images. The independent
+Chapter 2 nominal interval expectations pass in PCjs. No additional
+Policy or observer schema was introduced.
+
+All six KA10 suites pass (39 PCjs runs and 14 SIMH runs, including
+20 new guest runs). The bounded 77520-case replay of the 114 new
+paths against the preceding model agrees, including one- through
+four-stage indexed/indirect chains and boundary E addresses.
+The reference CLI and PDP-6 aggregate regression also pass.
+Evidence: HOME/tmp/ka10-ma10-tests.Hpaii1hf. Source qualification
+only; no installation or physical timing claim. The next stages
+are stack/subroutine control, followed by remaining variable-time
+families, complete memory-access and peak-stack observation and
+MA10 RTL qualification.
+
 ## Initial nominal timing model
 
 Historical record: 2026-12-02; original checkpoint V1.
