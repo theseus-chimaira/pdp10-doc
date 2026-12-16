@@ -68,6 +68,24 @@ Evidence: HOME/tmp/js-host-install.8blnQAqU on Charybdis
 Remote previous files are retained in the deployment work
 directories printed in those logs.
 
+### Root Makefile deployment (2026-12-16)
+
+PCjs 2a48d86 and PDP10-JS 1f4878a replace build.sh and
+install-priv.sh with root Makefiles. The default target and make check
+validate the staged source; make install validates and publishes the
+snapshot and launcher. Explicit PDP10_PREFIX, TMPDIR, source provenance,
+installation-only privilege selection and atomic snapshot alias
+replacement remain supported. No npm dependencies are introduced.
+
+Both repositories are synchronized and installed from their clean
+Git checkouts on Charybdis, Basilisk and Android. All three hosts pass
+isolated check/install/reinstall tests and the production HALT/readback,
+KI10 host/CTY/RP03 and 92163 actual XCT shift cases without stderr.
+The existing p10run-js adapter is unchanged. Earlier source snapshots
+and launcher backups remain available. Android's initial SSH connection
+failure was resolved on retry; Kerberos remains excluded.
+Evidence: HOME/tmp/js-make-deploy.0hIqpaG6 on Charybdis.
+
 The remainder of this document records earlier qualification and
 deployment with historical names and fingerprints.
 
