@@ -90,6 +90,42 @@ Evidence: HOME/tmp/libc-source-consolidation.ojUENMuG.
 The private candidate is qualified for the coordinated installation;
 the live prefixes have not yet been migrated.
 
+## Compact string comparisons and GCC size policy
+
+The common strcmp implementation uses AC2/AC3 as the advancing
+pointers and AC1/AC4 for unsigned 9-bit comparison. No stack frame.
+The member shrinks from 12 to 10 words. Existing AAP benchmark
+48 paired alignment/content cases pass with the exact difference,
+7959770 to 7227230 modeled ticks, no slower case. Native common
+archive now 20 members, 661 words; raw72 19 members, 544 words.
+SHA256 native:
+e4eeeeedde14fb68016c351e2992e2cd9c83ed7f7c12fcaf015f52da8e9a5c61.
+SHA256 raw72:
+00684272a7df68fa684532701bee8c81db142cd1d2b508be28bbf9c48941ac09.
+
+PDP-10 has no enabled cmpstrsi pattern. GCC -Os retains strcmp
+and strncmp calls rather than replacing them with memcmp and
+additional length setup. Constant, empty, zero-count and one-byte
+folds are retained. The O2 policy is unchanged. Existing declared
+codegen Policy verifies the two references and rejects memcmp in
+all eleven applicable GCC Os profiles. The old PDP-6 native Os
+compiler fails the same policy. 12 compiled memory configurations
+pass. Of 32 existing O2/Os string-constant guest cells, 31 pass;
+the PDP-6 native O2 strcpy volatile readback failure (fail_id 17)
+also reproduces with byte-identical assembly on the old compiler.
+It is an independent compiler defect and remains open in GCC TODO.
+
+DAIMOS MAN/HELP use the actual common strcmp. GCC MAN 1866 to
+1856 and HELP 1956 to 1946 words; KCC 2486 to 2484 and 2611
+to 2609. Four existing Libhelp guest configurations pass on
+SIMH/AAP. All 100 regular DXRs build with each compiler in the
+current userspace working tree. Other ongoing userspace changes
+are not part of this individual MAN/HELP acceptance.
+Evidence HOME/tmp/strcmp-consolidation.BfPnrfyC.
+Private matched prefix only; no live installation or full release
+qualification. Resolve the pre-existing compiler store defect
+before promoting the complete new compiler/runtime set.
+
 ## Shared KCC software ADJBP helper
 
 KCC source `07a922c30f3616149f0d7ccc54807dff96a1e370` consolidates
