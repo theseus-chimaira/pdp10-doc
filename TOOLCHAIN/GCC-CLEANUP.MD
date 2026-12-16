@@ -79,56 +79,28 @@ consolidation excludes Kerberos and requires native qualification on
 Charybdis, Basilisk and Android before production integration.
 These results do not constitute a full compiler release qualification.
 
-### Preparation for GCC 4.7
+### Direct port to modern GCC
 
-The proposed upstream port baseline is GCC 4.7.4, commit
-4d1f511d7f2f312d25d8a343e5d23976fba5d03e, already available in the
-local upstream GCC mirror. The current backend identifies its original
-compiler as 3.2 20020416 (experimental); a final GCC 3.2 release is not
-an exact historical baseline. The consolidation branch remains the
-working GCC 3.2 implementation and the behavioral reference, not a
-partially upgraded compiler.
+GCC 4.7 is no longer an intermediate porting target. The selected
+upstream baseline is GCC 16.2, commit
+78d4ac73dd391005b895a6148cd9831e28e1208b
+(tag releases/gcc-16.2.0 in the local upstream mirror).
 
-The upstream 4.7.4 source accepts pdp10-dec-none in config.sub but
-does not contain a PDP-10 target in gcc/config.gcc. The following
-interfaces were identified directly in its source:
+Keep master as the production GCC 3.2 compiler and consolidation as
+a tested architectural reference. The experimental modern-port branch
+is to originate from the upstream GCC release, not from a merge of
+the GCC 3.2 tree. Further legacy consolidation is driven by concrete
+porting needs; completion of this historical cleanup TODO is not a
+prerequisite. See [GCC-MODERN-PORT.MD](GCC-MODERN-PORT.MD) for the
+port architecture and shared testsuite strategy.
 
-| Responsibility | GCC 4.7 interface |
-| --- | --- |
-| Target options | target .opt files |
-| Modes and physical sizes | target -modes.def and genmodes.c |
-| Floating representation | struct real_format, encode/decode, RESET_FLOAT_FORMAT |
-| Valid and normalized addresses | TARGET_LEGITIMATE_ADDRESS_P, TARGET_LEGITIMIZE_ADDRESS |
-| Pointer/address spaces | TARGET_ADDR_SPACE_POINTER_MODE, ADDRESS_MODE, CONVERT and related hooks |
-| Calls and return values | TARGET_FUNCTION_ARG, FUNCTION_ARG_ADVANCE, FUNCTION_VALUE, RETURN_IN_MEMORY |
-| Builtins | TARGET_INIT_BUILTINS, TARGET_EXPAND_BUILTIN |
-| Output | TARGET_ASM_INTEGER, TARGET_PRINT_OPERAND, TARGET_PRINT_OPERAND_ADDRESS |
-| Optimization cost | TARGET_RTX_COSTS, TARGET_ADDRESS_COST |
-
-The existing PDP-11 backend illustrates separated constraints,
-predicates, options, mode definitions and target-owned floating
-encode/decode functions. Its data formats are not a PDP-10 substitute.
-
-Preserve BITS_PER_UNIT=9, BITS_PER_WORD=36, UNITS_PER_WORD=4 and the
-word-addressed REAL_UNITS_PER_WORD=1 semantics of the current port.
-Preserve the 36-bit pointer representation, typed native and packed
-byte pointers, local and extended addressing, exact-width fields,
-71-bit integer arithmetic in 72-bit storage and the raw72 ABI.
-Named address-space hooks are candidates, not a proven replacement
-for pointee-type-dependent pointer encodings. Preserve the DEC
-36/72-bit floating representation, including native Type 166
-rounding and boundary behavior. A newer optimization pipeline must
-not silently assume IEEE semantics or byte-addressed hardware.
-Use existing target interfaces before proposing new generic hooks.
-Do not transplant GCC 3.2 generic patches wholesale.
-
-The physical-word RTL interface in pdp10-protos.h now provides the
-three shared operations used by both expr.c and the backend:
+The physical-word RTL interface in pdp10-protos.h supplies
 pdp10_gen_word36_constant, pdp10_plus_constant_word36 and
-pdp10_decompose_symbolic_word36. The word container is shared;
-the actual CONST_INT/CONST_DOUBLE encoding remains backend-owned.
-Four duplicate helper implementations were removed from expr.c.
-This isolates one representation-dependent boundary for the port.
+pdp10_decompose_symbolic_word36. The word container is shared; the
+actual RTL representation remains backend-owned. Exact-width integer
+recognition and normalization likewise live behind backend interfaces.
+These are reusable semantic references, not promises that GCC 16
+can use GCC 3.2 RTL signatures unchanged.
 
 The DI/DF move consolidation retains distinct machine constraints
 and instruction lengths while sharing DF output templates between
@@ -136,21 +108,18 @@ CPU classes. genrecog accepts SCRATCH in CLOBBER without treating it
 as a valid ordinary SET destination. Generated recognizer source
 is byte-identical across this diagnostic correction.
 
-The efd444a0 consolidation state passes native build, isolated
-installation and 81 exact target file comparisons on Charybdis,
-Basilisk and Android; all 58 installed archive/assembly hashes
-agree across those hosts. The move matrix passes 684 cells on
-Charybdis. The subsequent physical-word interface change passes
-81 target file comparisons, 400 address matrix cells and four
-extended symbolic object/link tests on Charybdis. Optional KLH10
-guest execution remains unqualified. The later interface change
-still requires the native builds on Basilisk and Android. Kerberos
-is excluded from further GCC qualification; production is unchanged.
-
-GCC 4.7 requires GMP, MPFR and MPC at host build time. The native
-Charybdis header probe failed at mpfr.h; check and provision the
-development dependencies before starting the new compiler build.
-No GCC 4.7 target compiler has been built yet.
+The efd444a0 state passed native build, isolated installation and
+81 exact target file comparisons on Charybdis, Basilisk and Android;
+all 58 installed archive/assembly hashes agreed. The move matrix
+passed 684 cells on Charybdis. The physical-word interface change
+361ea9c8 passed 81 target comparisons, 400 address matrix cells and
+four extended symbolic object/link tests on Charybdis, and native
+build/install plus 81 target comparisons and 58 archive hashes on
+Basilisk. Android was unreachable on both retry attempts.
+The subsequent exact-width normalization change c118d416 passed
+81 target comparisons and 396 matrix cells on Charybdis. Optional
+KLH10 guest execution remains unqualified. Kerberos is excluded.
+No consolidation build has replaced the production compiler.
 
 ## Pointer and qualification references
 

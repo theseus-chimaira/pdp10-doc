@@ -1,3 +1,13 @@
+## Modern GCC port: native testsuite integration
+
+The historical removal of bundled DejaGnu tests below applies to the
+production GCC 3.2 tree. The direct GCC 16.2 port retains upstream
+DejaGnu support. pdp10-testkit remains the canonical source and
+policy owner for PDP-10-specific tests; a generated target testsuite
+view and a P10RUN-backed execution adapter are planned.
+See [GCC-MODERN-PORT.MD](GCC-MODERN-PORT.MD) for the design and
+qualification requirements. The adapter has not been implemented.
+
 ## 2026-11-16 V3: NO BUNDLED GCC DEJAGNU TESTS
 
 THE GCC SOURCE TEST SUITES AND DEJAGNU MAKE/CHECK SUPPORT WERE REMOVED.
