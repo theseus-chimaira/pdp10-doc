@@ -113,7 +113,7 @@ compiler fails the same policy. 12 compiled memory configurations
 pass. Of 32 existing O2/Os string-constant guest cells, 31 pass;
 the PDP-6 native O2 strcpy volatile readback failure (fail_id 17)
 also reproduces with byte-identical assembly on the old compiler.
-It is an independent compiler defect and remains open in GCC TODO.
+The subsequent alias correction resolves this defect (see below).
 
 DAIMOS MAN/HELP use the actual common strcmp. GCC MAN 1866 to
 1856 and HELP 1956 to 1946 words; KCC 2486 to 2484 and 2611
@@ -123,8 +123,30 @@ current userspace working tree. Other ongoing userspace changes
 are not part of this individual MAN/HELP acceptance.
 Evidence HOME/tmp/strcmp-consolidation.BfPnrfyC.
 Private matched prefix only; no live installation or full release
-qualification. Resolve the pre-existing compiler store defect
-before promoting the complete new compiler/runtime set.
+qualification.
+
+### Local symbolic byte/word alias coordinates
+
+The first constant strcpy word store was moved behind its volatile
+byte readback in GCSE store motion, because generic PLUS displacement
+analysis interpreted the encoded P/S selector as an address offset.
+For same-base local symbolic addresses with a byte selector, alias.c
+now calls the PDP-10 physical interval helper before generic recursive
+offset subtraction. The helper reuses the symbolic 36-bit and P/S
+decoders, checks valid widths and selectors and compares intervals
+modulo the local address space. Unknown encoded accesses conservatively
+retain dependence. Ordinary word-only and extended-address cases
+retain their existing behavior.
+
+The original fail_id 17 regression passes. All 36 focused string and
+halfword cells, eight existing storage-unit alias cells on AAP/SIMH,
+150 registered alias/volatile/string cells on PDP-6/KA10/KI10/KS10 and
+12 compiled memory cells pass. All 100 regular GCC userspace DXRs are
+byte-identical to the preceding comparison build. Store motion and
+inline strcpy remain enabled. Evidence HOME/tmp/gcc-store-order.q6gVG0vz.
+The historical performance matrix requires an exact older installed
+prefix; its hash-bound replay is not claimed. Full platform deployment
+and broader release qualification remain separate.
 
 ## Shared KCC software ADJBP helper
 
