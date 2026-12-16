@@ -33,6 +33,19 @@ offsets is processed in original order per bounded output window.
 DOBJ3 retains its required strict order. No whole-image buffer or
 object-format change is introduced.
 
+## Adjacent heap growth correction
+
+The GCC native DLINK integration failure was traced to the common
+DAIMOS realloc split (one-word advance into a free neighbor), not
+a compiler defect or an undersized stack. The new tail size
+overwrote the old next field before it was read. The correction
+in DAIMOS 6b35ff89 preserves next first.
+Both host fragmentation modes and the real-BRK GCC Os guest pass;
+the full native-tools guest passes 7/7 including link and execution.
+The earlier KCC native outputs with both parsers matched the host
+unrelaxed output byte for byte with identical base/stack options.
+See PDP10-COMMON-FREESTANDING-LIBC.MD for evidence and size effects.
+
 ## Unreferenced external declarations
 
 A DOBJ undefined declaration without a symbol relocation does not

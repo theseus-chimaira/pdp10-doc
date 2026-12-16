@@ -199,12 +199,40 @@ LOGDRAIN 15/32, MAN 10/2 and HELP 10/2 words. Aggregate 356/396,
 100-DXR builds pass. Extended LOGIN (31/63 limits, overlong refusal,
 empty root password, DATE), MAKE lazy depth/cycle, SORT exact
 ordered duplicate output, LOGDRAIN sink/resume/follow and invalid
-numeric arguments pass. Full native-tools guest reports 6/7;
-native-linked-exec fails because the output file is absent in
-both original committed and candidate guests. Native DARC,
-DLINK, OBJDUMP and CHMOD are byte-identical across those builds.
-This is not full system or native linker acceptance.
+numeric arguments pass. The original full native-tools guest
+reported 6/7; its independent allocator defect is resolved below.
 Evidence HOME/tmp/toolchain-deployment.R4SLel0p/userspace.
+
+### Overlapping realloc split
+
+DAIMOS 6b35ff8916ddb7eec5a5c4793966b27300663464 fixes the adjacent-free growth
+case. The old size/next header overlaps the new header when the
+growth is exactly one word. Read and store next before writing
+the remaining size, preserving the existing two-word layout.
+The original GCC DLINK trace shows old next replaced by 4, then
+a later malloc returning byte pointer 331100,,6 and memcpy writing
+into the AC area. APR status 202116 includes pushdown overflow.
+No compiler miscompilation or insufficient stack is established.
+KCC happened to avoid the faulty sequence; its success is not a
+correctness guarantee for the old source.
+
+Existing host fragmentation test now reproduces the old next-link
+assertion failure at O0. Both O0/O2 pass after correction. Extended
+real-BRK guest uses a GCC Os allocator and O0 client, checks one-word
+growth, unchanged break, both free blocks and preserved contents.
+It passes using the source-built canonical integer/console archives
+and header via P10_STDIO_LIBDIR/P10_STDIO_INCLUDEDIR. These stdio
+archives are not installed as part of this test.
+The native-tools guest passes 7/7 including successful DARC/DLINK
+exit statuses and execution of the linked program. Two full
+100-DXR builds pass. GCC MAKE/DLINK are size-neutral, KCC gains
+two words in each, all other regular 98 DXRs per compiler are
+byte-identical. No additional allocator metadata or stack reservation.
+
+Evidence HOME/tmp/toolchain-deployment.R4SLel0p/userspace/
+link-full-history and realloc-overlap; complete native-tools
+guest HOME/tmp/daimos-native-tools-v1-30099.
+This is scoped allocator/native-link qualification, not full release.
 
 The per-function diagnostic and full word-count data are in
 GCC-KCC-USERSPACE-COMPARISON.MD and its two TSVs.
