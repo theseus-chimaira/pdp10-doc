@@ -286,7 +286,11 @@ warnings; this tested source precedes the final static library-search
 path adjustment in makefile. Neither the static test binaries nor
 newly rebuilt dynamic binaries were published on Kerberos.
 
-The IBM 7090 guest diagnostics are not fully qualified. Register
-sanity does not establish a full CPU or guest-OS qualification.
+Acceptance scope: the SIMS consolidation is closed. Further IBM
+7090 guest diagnostic qualification and elimination of the known
+Kerberos linker warnings are explicitly excluded from the backlog.
+Recorded diagnostic limitations and build warnings are historical
+evidence, not pending work. Register sanity does not establish a
+full CPU or guest-OS qualification.
 Evidence: HOME/tmp/emulator-update.9vnph3iB on Charybdis and
 HOME/tmp/sims-build.PTbOQrpy on Kerberos.
