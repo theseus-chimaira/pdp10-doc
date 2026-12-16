@@ -181,6 +181,34 @@ tree with 112 existing objects recorded. No completed installation
 on Kerberos, full native self-host qualification or historical
 performance replay is claimed.
 
+## Native userspace reuse of common string and SIXBIT primitives
+
+DAIMOS source 3cbe0a8830b7ad608ce5d19b075922323b142da7 reuses
+the common strlen/strcmp in MAKE (retaining NULL contracts), LOGIN,
+MOUNTALL and SORT; LOGDRAIN calls the existing bounded u_s6_uint
+member. LOGIN additionally rejects complete overlong lines rather
+than authenticating a truncated credential; the old LOGDRAIN
+unsigned bound subtraction is replaced by a checked parser result.
+The guest fixture uses the current three-argument word-write ABI.
+
+Compared to the original pre-migration userspace builds, including
+the already committed MAN/HELP change, GCC/KCC resident savings
+are MAKE 98/111, LOGIN 74/82, MOUNTALL 82/94, SORT 67/73,
+LOGDRAIN 15/32, MAN 10/2 and HELP 10/2 words. Aggregate 356/396,
+93 other DXRs byte-identical per compiler. Both complete regular
+100-DXR builds pass. Extended LOGIN (31/63 limits, overlong refusal,
+empty root password, DATE), MAKE lazy depth/cycle, SORT exact
+ordered duplicate output, LOGDRAIN sink/resume/follow and invalid
+numeric arguments pass. Full native-tools guest reports 6/7;
+native-linked-exec fails because the output file is absent in
+both original committed and candidate guests. Native DARC,
+DLINK, OBJDUMP and CHMOD are byte-identical across those builds.
+This is not full system or native linker acceptance.
+Evidence HOME/tmp/toolchain-deployment.R4SLel0p/userspace.
+
+The per-function diagnostic and full word-count data are in
+GCC-KCC-USERSPACE-COMPARISON.MD and its two TSVs.
+
 ## Shared KCC software ADJBP helper
 
 KCC source `07a922c30f3616149f0d7ccc54807dff96a1e370` consolidates

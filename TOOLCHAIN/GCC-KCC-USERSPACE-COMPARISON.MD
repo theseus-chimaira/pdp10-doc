@@ -13,8 +13,7 @@ DSH (editor/completion enabled, history disabled).
 DAIMOS base 332e8539 plus the measured pending MAKE, LOGIN, MOUNTALL,
 SORT and LOGDRAIN source changes. The userland diff SHA256 is
 165223540df444f310b60a97feb0121ca697763d01c0e56dc30b39ed124eb226.
-The source snapshot is the one subsequently committed for those changes;
-see PROJECT-STATE.MD for the commit.
+The measured source snapshot is DAIMOS 3cbe0a8830b7ad608ce5d19b075922323b142da7.
 
 Exact host compiler identities:
 - cc1 5484171745dfb1cc36eb5b6ea714ec0436e85c0bc87abe49c6f6daa3752ffa89
