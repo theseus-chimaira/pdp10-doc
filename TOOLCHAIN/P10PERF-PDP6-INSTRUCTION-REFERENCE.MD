@@ -1526,5 +1526,8 @@ was changed. Strict broad timing coverage remains closed
 (18/19 criteria); the rejection regression passes. No new
 physical timing, universal ISA, or FPGA guest qualification.
 No live emulator or tool installation yet. OpenBSD deferred.
+The fpdpga commit 17611c0 is local; its only configured upstream
+remote denies writes. Other consolidated source repositories and
+this documentation are published.
 
 Evidence HOME/tmp/pdp6-consolidation.ciWVYVFF.
