@@ -1312,3 +1312,33 @@ DXR reader rejection are retained in the evidence directory; the
 final comparisons use the existing testkit support include paths
 and current dxrcheck. See testkit GCC-KA10-HALFWORD.json and
 HOME/tmp/gcc-ka10-halfword.u4iDo3Iq. No master merge or live install.
+
+### Adjacent halfword extension elision (2026-12-17)
+
+Reuse the existing pre-shortening same-AC proof for KA10: a
+following unsigned halfword conversion overwrites all bits changed
+by UNSPEC_SIGN_EXTEND 18. Retain all original liveness, frame,
+width and adjacent-instruction guards. The existing backward
+proof can then remove the surviving zero extension if the original
+definition (e.g. HLRZ) already proves it redundant. Only one
+predicate is changed; no new timing prices. Candidate d130ba8e
+on ka10-integration. The 114-source 456-profile KA10 comparison
+is unchanged from 7a964101. Eight historical packed/record/scalar
+fixtures at O0/O1/O2/Os and both integer ABIs: 52 unchanged, 12
+smaller; all 24 changed baseline/candidate SIMH guests pass.
+Six words saved per packed-named optimized profile and four per
+packed-union-width optimized profile: 60 summed resident words,
+unchanged data and BSS. Existing detached RTL runner extended
+with explicit compiler hash, current generated instruction enum
+and KA10 before/after mode; 336/336 context/length checks per
+compiler, preserving live seed output. No timing or peak-stack
+acceptance, no live install.
+
+Other CPU controls: 318 byte-exact of 320; two pre-existing
+KL10 O0 ICEs in packed-union-width put_3, both integer ABIs.
+Confirmed on c118d416, 7a964101 and this candidate at
+pdp10_print_operand_address:6744 (PLUS(MEM(PLUS(REG14,1)),1)).
+This compiler defect takes priority before further optimization.
+No claim of a complete cross-CPU pass. Evidence
+HOME/tmp/gcc-ka10-extension.rQRxwDem, appended manifest entry
+adjacent_extension_elision in GCC-KA10-HALFWORD.json.
