@@ -1480,3 +1480,39 @@ compiler build failures. Timing and peak-stack acceptance remain
 deferred to the independent KA10 emulator work. Evidence
 HOME/tmp/gcc-kl10-native.wD5l6Yzj; manifests
 GCC-KL10-PACKED-ACCESS.json and GCC-KA10-HALFWORD.json.
+
+### KA10 optimization campaign: typed pointer half merge (2026-12-17)
+
+Treat KA10 as a full independent optimization campaign comparable
+to PDP6 (order of 100 or more individually justified commits, not
+a commit-count quota). Reuse prior fixtures, policy, size and timing
+acceptance practices. Correctness first, RAM then speed. Keep
+model-specific timing changes separate until the independent KA10
+emulator adaptation is qualified. Do not copy Type166 prices.
+
+Candidate daf89dd2 reuses the whole-SET HLL representation after
+pre-KI10 typed IBP carry correction, only for KA10 Os. The broad
+O1/O2/Os enablement was rejected: six observed O1/O2 profiles grow
+by two text words. Of 1506 profiles (251 sources, two integer ABIs,
+O1/O2/Os), 1488 compile; 18 profiles are three unsupported KCC
+inputs on both sides. Narrowed replay matches the broad Os output
+and original O1/O2 output exactly. 14 Os profiles shrink, two
+change without size change; sum -80 object text words, unchanged
+data/BSS, no observed size growth. Eight affected profiles are
+compile-only fixtures; 16 before/after SIMH guest runs of the
+eight executable profiles pass. Reuse existing typed-wrap oracle:
+4869 raw pointer cases per profile, 12 broad/baseline profiles
+(58428 checks). The final Os probe assembly is exact to the two
+executed broad Os profiles (9738 checks). No timing or peak-stack
+acceptance.
+
+Other CPU and KA10 O0 controls: 164 byte-identical of 176; 12
+pre-existing base/PDP6 Os ICEs, decrement-pointer, increment-pointer
+and runtime-byte-pointer-diff, both integer ABIs. Exact diagnostic
+reproduced on master 42ed0acc, 15532948 and new candidate:
+extract_insn rejects symbolic byte-pointer CONST AND 0777777.
+Fix this compiler defect before further optimization. No claim
+of a complete control pass. Candidate separate on ka10-integration.
+Evidence HOME/tmp/gcc-ka10-typed-size.4igkzczk and
+HOME/tmp/gcc-ka10-typed-pointer.MRi3K1QY; manifest
+GCC-KA10-HALFWORD.json.
