@@ -1830,3 +1830,40 @@ semantic pass. Rebuild extended modules exchanging continuous
 record pointers before using the repaired ABI together. No live
 installation, runtime migration, emulator or timing modification.
 Evidence HOME/tmp/gcc-kl10-continuous.dlAl03G5, manifest GCC-KA10-HALFWORD.json.
+
+### Extended partial wide packed fields (2026-12-17)
+
+Resolve the wide-grid fixture's normal memcpy dependency with the
+ABI-selected existing freestanding libp10c archive (driver lookup
+freestanding/libp10c.a); do not introduce a replacement routine.
+The eight baseline KL10 profiles now execute but all fail the
+independent physical word check at fail_id 103 (37-bit field).
+The generic bitfield fallback lacks the physical byte coordinate.
+Admit packed DI fields 37..71 bits to the existing physical slice
+recognizer, including aligned-relative partial fields, dynamic
+word/byte coordinates, volatile accesses and constructor stores.
+Dispatch wide dynamic positions to the existing wide helper. Keep
+full 72-bit integer pairs and SCmode outside this extension.
+
+All eight wide-grid profiles pass both models, including six field
+widths (37,45,52,53,70,71), signed and unsigned, raw storage guards,
+assignment results, constructor and by-value parameter tests.
+Register the existing grid in the record runner with its ordinary
+library dependency. Wide-field and wide-transactions also pass all
+eight profiles each; these 24 changed profiles all pass both models.
+Static bitfield initializer test passes eight profiles; bitfield
+words and watch each pass six, but four O0 profiles are still wrong
+with identical baseline/candidate assembly and fail_id (194 native71,
+162 raw72). Generic unaligned insertion for unpacked 52-bit fields
+emits HRRZ/TLO/DPB with a local pointer and loses the section. These
+are separate open compiler defects, not passes or regressions.
+
+Master d3eca481 and KA10 e9db5a90 published. 1104 controls:
+1080 exact (920 non-KL10), 24 changed and semantically passed.
+514 KA10 outputs and six unsupported diagnostics exact; 81 canonical
+files exact. Both branches pass 240 registered guest runs, 336 prior
+artifacts unchanged, all 360 exact between branches. Source identity
+checked across 1904 paths each, only expr.c differs. The archive use
+is a bounded guest link test, not general extended libc qualification.
+No runtime, emulator, timing or live installation change. Evidence
+HOME/tmp/gcc-kl10-wide-grid.evCZUsuB, manifest GCC-KA10-HALFWORD.json.
