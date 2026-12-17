@@ -1389,3 +1389,33 @@ No merge, runtime migration, host installation or emulator
 modification. See GCC-KL10-PACKED-ACCESS.json, evidence
 HOME/tmp/gcc-kl10-indirect.ZSnGDcFg and
 HOME/tmp/pdp10-global-record-v56p-9d84xx94.
+
+### Extended byte-counted BLKmode copies (2026-12-17)
+
+The remaining packed-named failure at by-value argument copying
+is resolved by candidate 42ed0acc on kl10-packed-access. The
+existing pdp10_block_copy_byte_pointer helper materialized frame
+word addresses but only installed local byte selectors. Extended
+word addresses now receive global selector 070 using the existing
+convert_global_pointer implementation; native 9-bit selectors and
+the full 30-bit address are preserved. The independent physical
+copy test also identified native 18-bit selectors 075/076 as
+requiring the existing 18-to-9 conversion: the loop count is in
+9-bit storage units, not halfwords. A word-only correction failed
+the halfword copy guard test. The final candidate passes all
+three pointer cases, preserving source and unaffected destination
+words over real section boundaries. No new copy loop or ABI.
+
+The existing global record runner includes packed-named, packed-
+convert and a physical block-copy fixture in addition to its
+previous cases. All 48 guest profiles pass on SIMH and KLH10
+(96 executions), including eight formerly failing named profiles
+and eight physical block profiles (both integer ABIs, O0/O1/O2/Os).
+376/384 comparison profiles are byte-identical assembly versus
+5cf51fb3; only the eight affected KL10 named-record profiles change.
+This closes the observed by-value failure, not complete extended
+ABI qualification. The three historical DAS/DOBJ test-interface
+blockers remain. No master merge or live install; no timing model
+or emulator changes. See GCC-KL10-PACKED-ACCESS.json and
+HOME/tmp/gcc-kl10-block.H1VxBDZV,
+HOME/tmp/pdp10-global-record-v56p-pwitejav.
