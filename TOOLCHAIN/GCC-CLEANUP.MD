@@ -1450,3 +1450,33 @@ branch d130ba8e is not merged. Evidence
 HOME/tmp/gcc-kl10-consolidation.ilm1UveV; see master_consolidation
 in GCC-KL10-PACKED-ACCESS.json. No host publication, runtime
 migration or timing qualification. OpenBSD remains deferred.
+
+### Native KL10 correctness publication and KA10 branch refresh (2026-12-17)
+
+Publish only cc1 from master 42ed0acc on Alpine, Basilisk and Android.
+Use the prior atomic install helper with saved previous binaries and
+rollback on failed comparison (doas privilege path on Basilisk if
+needed). The exact previously qualified Alpine candidate is reused;
+Basilisk and Android reproduce all 1904 source paths, 81 private
+canonical target files and 58 private runtime/assembly files.
+The full existing global record suite passes 48 profiles on both
+SIMH and KLH10 on each host (96 guest runs per host); both remote
+workers reproduce all 144 DOBJ/P10X1/map files from Alpine.
+The first remote test package omitted the existing KLH10 helper;
+add the exact committed helper and repeat successfully before
+publication. Post-install 81 canonical target file hashes match
+on each host, and all 81 live runtime/assembly files per host are
+unchanged. No runtime replacement or OpenBSD contact.
+
+Merge master 42ed0acc into ka10-integration (15532948), not the
+reverse. Private combined build matches all 1904 tracked source
+paths. All 520 KA10 profiles (456 broad and 64 packed) reproduce
+the previous candidate's assembly byte-for-byte; 336 existing RTL
+context checks pass. The 48 KL10 record profiles pass both models,
+all 144 target artifacts identical to master. Publish the separate
+branch; no KA10 optimization installed or merged to master. The
+existing decimal-constant warnings in C corpus fixtures are not
+compiler build failures. Timing and peak-stack acceptance remain
+deferred to the independent KA10 emulator work. Evidence
+HOME/tmp/gcc-kl10-native.wD5l6Yzj; manifests
+GCC-KL10-PACKED-ACCESS.json and GCC-KA10-HALFWORD.json.
