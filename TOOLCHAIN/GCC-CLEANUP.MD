@@ -1516,3 +1516,29 @@ of a complete control pass. Candidate separate on ka10-integration.
 Evidence HOME/tmp/gcc-ka10-typed-size.4igkzczk and
 HOME/tmp/gcc-ka10-typed-pointer.MRi3K1QY; manifest
 GCC-KA10-HALFWORD.json.
+
+### Local symbolic narrow pointer coordinate repair (2026-12-17)
+
+The typed pointer campaign exposed an existing invalid RTL AND of
+a symbolic byte pointer CONST and the Y mask. Reuse the word36
+symbolic decomposition to recover the relocatable word coordinate
+without P/S; fold numeric constants and materialize other operands
+before generating the register-input AND. The existing proved
+selector and local addressing guards remain unchanged.
+
+The original twelve Os ICEs extend to O1/O2: 36 of 72 focused
+profiles failed on master 42ed0acc (three existing fixtures, base/
+PDP6, both integer ABIs and three optimized modes). All 36 now
+compile and assemble; the other 36 have identical assembly,
+including all 24 KA10 controls. Increment/decrement remain codegen
+fixtures; runtime-byte-pointer-diff passes all 24 SIMH and 16 AAP
+guest runs. The first detached replay used SIMH HALT wording for
+AAP; final replay checks the correct backend-specific HALT.
+The existing strict testkit sweep passes 24 selected cells; all
+81 canonical target file hashes match. Source identity checked
+across 1904 paths. Publish master 805cbb5a. Merge into the separate
+KA10 candidate 796fe80a; all 1488 prior supported KA10 profiles
+reproduce assembly exactly, 18 KCC-only inputs still rejected,
+336 RTL context checks pass. No new test gate, live installation,
+stack or timing qualification. Evidence HOME/tmp/gcc-narrow-coordinate.ooAto8Dq,
+manifest GCC-KA10-HALFWORD.json.
