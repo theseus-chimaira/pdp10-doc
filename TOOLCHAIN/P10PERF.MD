@@ -31,7 +31,37 @@ p10perf-ka10-float.cjs. These are the latest previously active
 coverage models, not new timing rules.
 
 The reference tables are in p10perf-reference/*.tsv and install
-into share/daimos-tools/p10perf-reference. The current source
+into share/daimos-tools/p10perf-reference. The PDP-6 detailed sample
+reference is pdp6-instructions.tsv (`reference --machine pdp6
+--dataset instructions`); it preserves explicit operand/configuration
+and model identity, separate from the historical class table and the
+runtime timing model. The separate pdp6-traps.tsv dataset (`reference
+--machine pdp6 --dataset traps`) records bounded UUO dispatch samples,
+including the vector instruction, not handler body time.
+The pdp6-faults.tsv dataset (`reference --machine pdp6 --dataset faults`)
+records bounded protection/NXM intervals through fixed PI6 entry.
+The pdp6-pi.tsv dataset (`reference --machine pdp6 --dataset pi`)
+records fixed software-request and JEN hold-release intervals.
+The pdp6-pi-sequences.tsv dataset (`reference --machine pdp6 --dataset pi-sequences`)
+records fixed nested and deferred interrupt sequences for all channel pairs.
+The pdp6-pi-user.tsv dataset (`reference --machine pdp6 --dataset pi-user`)
+records pending user PI, JENF return and resumed instruction intervals.
+The pdp6-pi-devices.tsv dataset (`reference --machine pdp6 --dataset pi-devices`)
+records fixed PTR/PTP ready-request and acknowledgment sequences.
+The pdp6-pi-transfers.tsv dataset (`reference --machine pdp6 --dataset pi-transfers`)
+records fixed single-byte PTR/PTP completion and interrupt sequences.
+The pdp6-pi-block.tsv dataset (`reference --machine pdp6 --dataset pi-block`)
+records fixed BLKI/BLKO PI vector sequences with and without count overflow.
+The pdp6-io.tsv dataset (`reference --machine pdp6 --dataset io`)
+records fixed ordinary executive I/O intervals for all eight functions and six EA forms.
+The pdp6-io-traps.tsv dataset (`reference --machine pdp6 --dataset io-traps`)
+records fixed unpermitted user I/O dispatch through the physical UUO vector.
+The pdp6-io-user.tsv and pdp6-io-attached-traps.tsv datasets record
+permitted user I/O and unpermitted I/O with actual attached devices.
+The pdp6-pi-contention.tsv dataset records fixed competing PTR/PTP
+request sequences for all 49 channel pairs.
+See P10PERF-PDP6-INSTRUCTION-REFERENCE.MD for
+scope and reproducibility. The current source
 extractor p10perf-source.py installs as p10perf-source, including
 the corrected cache-loop layout and byte-pointer listing decode.
 p10perf-dskfa.py implements DSKFA loop construction and integer

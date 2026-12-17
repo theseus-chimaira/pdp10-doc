@@ -355,3 +355,135 @@ KPCODE2 FOUR-PHASE, AND INVENTORY TESTS ALSO PASS. THE ORIGINAL
 NOT A HARDWARE ACCEPTANCE ORACLE. FULL HARDWARE CHARACTERIZATION OF
 THE OTHER 23 CASES IS STILL OPEN. LATER PDP-10 PROCESSORS MUST BE
 VERIFIED INDEPENDENTLY.
+
+## PDP-6 UUO relocation inhibit (2026-12-16)
+
+The Type 166 EX ILL OP latch inhibits relocation for the UUO save
+and vector fetch, without clearing the original USER flag before
+the linkage instruction. SIMH previously relocated 040/041 for
+001-037 in user mode with nonzero RLR. The PDP6-only page_lookup
+now honors ill_op, and CPU reset clears both illegal-operation and
+UUO synchronization latches. The write-only experiment was insufficient
+because the vector fetch also needs relocation inhibition.
+
+The corrected source build passes register sanity and 576/576 UUO
+reference cases against AAP (93 failures before the fix), with a
+preserved relocated-cell guard, plus 552/552 ordinary reference cases.
+This is scoped qualification of the fixed JSR vector, not arbitrary
+trap/PI semantics or full DAIMOS boot. Candidate not installed.
+See TOOLCHAIN/P10PERF-PDP6-INSTRUCTION-REFERENCE.MD for evidence.
+
+## Direct protection and NXM completion (2026-12-16)
+
+The PDP6-specific memory implementation now preserves the faulting
+PC after a protected operand read and completes NXM reads with zero
+and NXM writes without a memory store, matching the Type 166 AAP
+pulse path with memory disable off. Protected MOVEM retains the
+already incremented PC. A transient read-protection abort is consumed
+at instruction end and cleared for new instructions/reset. The
+candidate passes 24 direct MOVE/MOVEM fault cases, 552 ordinary and
+3456 UUO semantic replays plus register sanity. Instruction fetch,
+indirection and compound fault cases still require targeted coverage.
+The source candidate is not installed or fully system-qualified.
+
+## Protected indirect address abort (2026-12-16)
+
+A protected indirect pointer read previously returned to the old PC
+without sampling the pending APR PI request. With the protected-read
+PC inhibit this retried indefinitely. The PDP6 indirect failure path
+now checks PI at the aborted EA boundary, using the existing interrupt
+entry, as for a failed instruction fetch. Six isolated protected
+indirect cases timed out before the correction; the corrected build
+passes all 56 APR fault references plus 552 ordinary and 3456 UUO
+replays and register sanity. The qualification includes core fetch,
+single-indirect MOVE and AOS faults with memory disable off and PI6
+fixed JSR, not arbitrary nested address chains or disabled PI.
+Candidate not installed. See the P10PERF PDP6 instruction reference.
+
+## Software PI posting while held (2026-12-16)
+
+Type 166 suppresses requests for already held channels in PIR. SIMH
+previously retained these bits on CONO PI (24/105 mismatches against
+AAP). The PDP6-only CONO posting masks PIH. Candidate register sanity,
+165 PI reference replays and 4064 earlier ordinary/UUO/fault replays
+pass. The PI fixtures cover all channels, selected competition and
+hold masks, disabled PI and JEN hold release with seeded state.
+External requests, complete nested interrupt histories and full
+system behavior remain open. Candidate not installed.
+
+## Paper tape reader completion and EOF (2026-12-16)
+
+PDP6 PTR previously set ready and requested PI before reading any
+input. At EOF this produced a false completion and repeatedly
+executed BLKI, corrupting the block pointer. The PDP6 service now
+requires busy, attached input and a complete item before setting
+ready; EOF does not generate an interrupt. CONO cancels any old
+scheduled reader service before applying new bits. Other processor
+models retain their prior path. Corrected candidate register sanity
+and all 4565 current reference cases pass, including 42 BLKI PI
+cases and previous byte DATAI/transfer cases. No installation.
+Partial binary input resume and arbitrary transport phases are
+not qualified by these tests.
+
+## Binary reader continuation (2026-12-17)
+
+The previous EOF fix prevented a false completion but discarded
+partial input held in local variables. PDP6 PTR now retains the
+shift register in CHL/CHR and accepted-character count in u6
+until the input item is complete. A new CONO/reset or a DATAI
+starting a fresh item clears the count. Detach cancels service;
+a successful attach while busy schedules continuation without
+resetting the partial item. Other processor paths are unchanged.
+The old candidate failed the split-word transfer; the corrected
+candidate passes 252 resumed binary PI BLKI cases and all 6753
+prior semantic regressions, as well as register sanity. No install.
+Partial-word cancellation, early DATAI and arbitrary physical
+transport/error behavior are not qualified by these tests.
+
+## Nonexistent-memory restart disable (2026-12-17)
+
+PDP6 now exposes NXMSTOP, previously available only for KA/KI.
+A new NXM access with restart disabled terminates the current
+SIMH instruction path with Invalid access, without supplying a
+fabricated zero read result or accepting PI. Read PC stays at
+its instruction; failed MOVEM has the Type 166 advanced PC.
+This models the architectural stop snapshot, not the live memory
+request or the manual memory-continue pulse. All 28 fixed
+PI-inactive NXM snapshots agree with AAP and register sanity
+passes. Prior reference regressions all pass. The 56 normal
+PI-inactive fault cases still differ in PIR; that separate
+request-latch issue remains unresolved. No installation.
+
+## PI request storage independent of PI enable (2026-12-17)
+
+The preceding 56 PI-inactive APR PIR differences are resolved.
+PDP6 APR requests are generated independently of PI enable;
+PIR samples enabled external requests outside PI cycles and
+excludes held levels. Global PI enable gates acceptance only.
+A latched request persists after device signal withdrawal or
+channel masking; successful even-vector data I/O acknowledges
+it without a lasting hold. All 84 APR no-PI cases and 126 new
+withdrawal/masking cases match AAP, as do the prior interrupt
+regressions. Register sanity passes. This is architectural
+boundary qualification, not arbitrary transport-phase timing.
+No install or full system regression.
+
+## Active-PI NXMSTOP qualification (2026-12-17)
+
+80 additional stop snapshots match AAP with PI enabled, including
+an existing higher-priority hold and lower pending software request,
+and failures at the second/third indirect read. No new emulator
+change was necessary. The saved PI state, PC, data and guard words
+agree. These are architectural snapshots, not manual memory
+continuation or arbitrary asynchronous arrival qualification.
+
+## Consolidated candidate (2026-12-17)
+
+Source b617d10 consolidates the preceding PDP6-specific UUO,
+protection, NXM, PI and reader changes. Private Alpine build,
+register sanity, all existing reference replay and focused
+backend probes pass. The prior 96KW full DAIMOS media boot
+privately and pass nine runtime probes including ROOT LOGIN
+and orderly HALT; D6FS reports CLEAN (179196 blocks, 808 FCBs).
+No manual memory-continue or physical timing qualification,
+no live deployment. Evidence HOME/tmp/pdp6-consolidation.ciWVYVFF.

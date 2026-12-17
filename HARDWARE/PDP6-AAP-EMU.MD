@@ -252,3 +252,45 @@ drawing references, raw instruction evidence, and the original SIMH/AAP
 raw IDIV modeling distinction. The tested discrepancy was resolved in
 PDP6-IDIV.MD. Physical MIN/-1 overflow behavior remains
 unverified.
+
+## NXM write-data bus release (2026-12-16)
+
+A WR RS pulse for an absent memory module previously left the outgoing
+word in the shared bus data field. The next read could OR that word
+into MB and corrupt the interrupt vector. The APR releases its drive
+when WR RS ends even when no receiver consumed the word. This is a
+processor-bus correction, not a guest workaround. The 24 direct
+APR fault cases (including 12 NXM), all 552 ordinary reference rows
+and all 3456 UUO rows pass on the corrected source. Candidate not
+installed. See TOOLCHAIN/P10PERF-PDP6-INSTRUCTION-REFERENCE.MD.
+
+## CPA IOT USER CONO assignment (2026-12-17)
+
+DEC F-67 (166), September 1965, Vol.2 figures 4-13 and 8-5
+explicitly assign IOB20 (100000 octal) to set and IOB21
+(040000) to clear the CPA IOT USER flip-flop. The AAP C candidate
+restores that assignment without undoing the original part3
+JRSTF/I/O-reset diagnostic fixes. All 24 permission snapshots now
+match SIMH; 18 no-bit/single-bit cases are qualified for the
+documented reference. Six simultaneous-mask cases retain the
+set-last model convention, not verified hardware priority. Full
+reference replay and original part3 fragment pass; all other 19
+exports unchanged. Candidate not installed. Stanford 1973 and
+DEC 1964 documentation differ; FPGA PDP6 reversal not changed.
+See TOOLCHAIN/P10PERF-PDP6-INSTRUCTION-REFERENCE.MD.
+
+The subsequent FPGA candidate correction in fpdpga/pdp6/apr.v
+restores the same drawing assignment. Actual Verilator CPA
+signal test 12/16 before (four expected failures), 16/16 after
+and on repeat using the existing reference runner. Reset and
+executive-only restore preserved. No new guest or hardware
+qualification; see the reference document for evidence and command.
+
+## Consolidated candidate (2026-12-17)
+
+Source 893b866 includes the NXM write-bus release and corrected
+IOT USER assignment. Private Alpine headless/serial/network
+builds and batch adapter build pass. Direct AAP probes reproduce
+all 20 exports; focused PDP-6 backend tests pass using the
+private binaries. No live installation or panel qualification.
+See TOOLCHAIN/P10PERF-PDP6-INSTRUCTION-REFERENCE.MD.
