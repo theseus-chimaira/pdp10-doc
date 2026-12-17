@@ -174,6 +174,41 @@ are stack/subroutine control, followed by remaining variable-time
 families, complete memory-access and peak-stack observation and
 MA10 RTL qualification.
 
+### Independent nominal MA10 memory-bus regression (2026-12-17)
+
+The actual single-bank `ka10_ma10` controller is tested in isolation
+with its existing `memory_16k` and `onchip_ram` backing store. The
+fixture drives the processor-side bus without executing CPU RTL.
+The contract is the declared 50 MHz nominal model, not an independent
+measurement of historical hardware. All 16 cases pass: three reads,
+five writes, seven read/modify/write cycles and an unselected bank
+followed by a valid request. Each cycle pair queues the next request
+before the bank becomes available, checking address retention, ACK,
+read restart and data release on every edge, write-data capture and
+actual backing RAM contents. The nominal ACK is consumed at tick 10
+(200 ns), read restart at tick 28 (560 ns, quantized from 550 ns).
+Normal bank grant is at tick 50 (1000 ns); delayed write restart at
+edge R > 29 shifts the grant to R + 21. T6 write and backing RAM
+commit are checked separately. Delays up to 200 ticks tested.
+
+The exact same source passes on Alpine with Icarus and Verilator
+5.054, and Basilisk with Verilator 5.048; all 16 result records
+match byte-for-byte. Three private negative controls (one extra
+read-data tick, early grant and wrong write capture) fail at the
+expected assertions. No controller correction was required.
+
+Registered manual test: `p10perf-ka10-ma10-bus`.
+From pdp10-testkit run `sh misc/compat/test-ka10-ma10-bus.sh`;
+optional MA10_TEST_SIMULATOR=iverilog selects Icarus. The current
+MA10 source remains part of the uncommitted KA10 integration.
+Evidence HOME/tmp/ka10-ma10-bus.vPYPIgz0 on Alpine and
+HOME/tmp/ka10-ma10-bus.siIVqpKa on Basilisk; inventory entry
+ma10_bus_signal_regression binds source and result hashes.
+
+CPU-side pulse calibration, reset during held cycles, backing RAM
+stall controls and broader timing coverage remain open. No new CPU
+or nominal timing prices, installed artifacts or GCC changes.
+
 ## Initial nominal timing model
 
 Historical record: 2026-12-02; original checkpoint V1.
