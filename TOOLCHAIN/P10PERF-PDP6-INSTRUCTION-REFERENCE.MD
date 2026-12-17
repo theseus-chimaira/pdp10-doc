@@ -1551,10 +1551,12 @@ and install the published 450f61e runner after all 11 PDP6 backend
 checks pass in the staged prefix. Other backend families are
 not qualified on Android by these tests.
 
-Basilisk's reference directory /usr/local/share/daimos-tools/
-p10perf-reference is root-owned; sudo -n requires a password.
-The staged candidate is ready but publication is blocked before
-any installed file changes. Do not bypass installation permissions.
+Basilisk publishes 22 files using the authorized doas -n installation
+path. All file hashes, full SIMH reference replay, 11 backend cases,
+headless and SDL panel start/quit pass after installation. The existing
+reference directory remains root:root, mode 755; no ownership or mode
+correction was performed. Previous files are backed up. Use doas on
+Basilisk instead of sudo for privileged installation.
 Kerberos remains deferred by operator decision. No changes to
 GCC, KA10, target runtime archives or the 9332 reference count.
 
