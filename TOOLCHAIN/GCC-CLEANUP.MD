@@ -41,20 +41,40 @@ The same 81-file comparison with each host's retained live runtime
 also passes. On Alpine the candidate with the retained runtime passes
 32 ABI links / 64 guest runs (45 rows per guest). The private canonical
 runtime passes four math extraction checks, both stdio formatter
-extraction checks and twelve negative controls. Private cc1 hashes:
+extraction checks and twelve negative controls. The following cc1
+binaries were then atomically published with the existing installer,
+retaining the previous driver, runtime and all other tools. Each live
+post-install 81-file replay passes. Installed cc1 hashes:
 
 - Alpine: `a7d98f1233d79fd06234608b84151d92173a357eb799014a0923459c59d9ee76`
 - Basilisk: `3d9fb7ddb36afecda000cd6e882eed0f299c1f84dc12e370fce3af3096d7c5c4`
 - Termux: `b08478d16e27ee9e355f1f45f8302710e6095156f940d3bf47548c8fadc0fec4`
 
 Evidence: `$HOME/tmp/gcc-host-replay.dD7BElas`; local ABI guest logs
-in `$HOME/tmp/gcc-pdp6-library-abi-v103.ylq3thmu`. The final native
-OpenBSD build is not yet qualified. Retain the live runtime: the
-private canonical archive set includes renamed and changed files,
-including four different libgcc archives; equality to the private
-reference is not production runtime migration acceptance. The live
-compiler remains fa78b6c1. Historical performance replay and production
-installation remain separate. No KA10 cost model change.
+in `$HOME/tmp/gcc-pdp6-library-abi-v103.ylq3thmu`. Previous cc1 backups
+are in the host-specific cc1-publication directories:
+
+- Alpine: `gcc-host-replay.dD7BElas/cc1-publication.FQmNu7bc`.
+- Basilisk: `gcc-make-qualification.R8cZ2Yd2/final-replay/cc1-publication.nCkvOjKs`.
+- Termux: `$TMPDIR/gcc-make-qualification.0jgwGYjs/final-replay/cc1-publication.7VlKREuO`.
+
+The existing H1024 historical runner and hash-bound workload inputs
+reproduce all 1024 nofold and 1024 legacy profiles: each mode has
+516 EXACT and 508 REUSED cases, with zero changes in object hashes,
+resident words, ticks or peak stack against the previous integrated
+report. This reuses identity-bound timing and execution results, not
+2048 new guest runs. G462 reproduces 454 assembly hashes; the other
+eight (BLT crossover) differ only in MD source-line comments, also
+relative to fa78b6c1. All eight reassembled canonical DAS objects match.
+Reports: `gcc-host-replay.dD7BElas/historical-replay`.
+
+The final native OpenBSD build is not yet qualified; Kerberos remains
+on fa78b6c1. Retain the live runtime: the private canonical archive
+set includes renamed and changed files, including four different
+libgcc archives; equality to the private reference is not production
+runtime migration acceptance. No KA10 cost model change or new
+verification policy. Full production system qualification remains
+separate.
 
 ## Naming policy for the PDP-10 compiler
 
