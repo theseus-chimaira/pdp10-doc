@@ -1419,3 +1419,34 @@ blockers remain. No master merge or live install; no timing model
 or emulator changes. See GCC-KL10-PACKED-ACCESS.json and
 HOME/tmp/gcc-kl10-block.H1VxBDZV,
 HOME/tmp/pdp10-global-record-v56p-pwitejav.
+
+### KL10 correctness consolidation (2026-12-17)
+
+The three previously blocked regression runners now pass. The
+observed object magic is DOBJ2A (not DOBJ3), the existing DOBJ2
+record layout with integer ABI metadata. The shared test oracle
+accepts DOBJ1A and DOBJ2A, checks the ABI field against its magic,
+and checks the original relocation tuples and linked words.
+Untagged DOBJ1/2 remain supported. DOBJ3 is a distinct format.
+Use the current DAS -K strict mode, requiring the actual diagnostic
+rather than treating a rejected obsolete option as success.
+The reader regression passes 36 tool calls and invalid ABI header
+controls. No assembler or linker change. Testkit b0c153aa.
+
+P10X1: five dual-model profiles, all pass; packed symbolic 17280
+data relocations and linked words; wide packed 14472 data words,
+64 code relocation checks, 16 extreme displacement cases and 16
+impossible-displacement rejection cases, four dual-model profiles.
+All nine related global/extended suites pass, including the 48
+record profiles (96 guest runs) qualified previously.
+
+Private compiler source matches all 1904 tracked paths of 42ed0acc.
+Retain the existing runtime archives: 81 canonical target file
+hashes identical to the earlier live-runtime replay, 32 library
+ABI links and 64 AAP/SIMH runs (45 rows per guest) pass.
+Fast-forward master c118d416 to 42ed0acc and publish. Both
+KL10 correctness commits are included; the KA10 optimization
+branch d130ba8e is not merged. Evidence
+HOME/tmp/gcc-kl10-consolidation.ilm1UveV; see master_consolidation
+in GCC-KL10-PACKED-ACCESS.json. No host publication, runtime
+migration or timing qualification. OpenBSD remains deferred.
