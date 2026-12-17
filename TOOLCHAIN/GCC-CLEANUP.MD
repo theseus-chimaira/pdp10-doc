@@ -123,6 +123,84 @@ not development revision tags.
 
 ---
 
+## Consolidated build and backend architecture
+
+The isolated pdp10-gcc consolidation branch retains the historical
+configured GCC Makefiles beneath a root GNU Make driver. Build and
+staged publication are separate; only publication can request elevated
+privileges. The canonical KCC common freestanding implementation
+remains the owner of the common runtime. One optional-archive builder
+handles native and raw72 profiles without merging independent archives
+or changing the ABI. All four libgcc multilibs remain required.
+
+String constant storage flags, element counts and decoding are shared
+through tree.h and tree.c. Floating constant word extraction is shared
+between literal output and split pair moves. Signed 36-bit integer
+interpretation is shared by the ADJBP and global pointer folding paths.
+
+Symbolic RTL decomposition uses one traversal with two explicit offset
+domains. The host domain accepts CONST_INT addends without truncation
+to a target word; the physical domain accepts the existing word36
+decoder and reduces the accumulated offset modulo 2**36. A successful
+expression has at most one SYMBOL_REF or LABEL_REF. Results are
+published only after successful traversal. The right branch of PLUS
+is visited iteratively, so no additional recursive frame is needed
+for it. Do not substitute physical-word offsets for host displacements.
+
+Qualification of the completed structural changes on Charybdis
+includes 81 identical target object, image and map files, 124 string
+matrix cells, 496 floating/pair/ADJBP matrix cells, 400 symbolic
+address matrix cells, and the separate extended-address object/link
+oracles. The optional KLH10 guest checks were skipped because the
+executable was absent. The native/raw72 archive builder preserves
+24 direct output files and 58 installed archive/assembly files.
+The original Makefile qualification passed on four hosts; subsequent
+consolidation excludes Kerberos and requires native qualification on
+Charybdis, Basilisk and Android before production integration.
+These results do not constitute a full compiler release qualification.
+
+### Direct port to modern GCC
+
+GCC 4.7 is no longer an intermediate porting target. The selected
+upstream baseline is GCC 16.2, commit
+78d4ac73dd391005b895a6148cd9831e28e1208b
+(tag releases/gcc-16.2.0 in the local upstream mirror).
+
+Keep master as the production GCC 3.2 compiler and consolidation as
+a tested architectural reference. The experimental modern-port branch
+is to originate from the upstream GCC release, not from a merge of
+the GCC 3.2 tree. Further legacy consolidation is driven by concrete
+porting needs; completion of this historical cleanup TODO is not a
+prerequisite. See [GCC-MODERN-PORT.MD](GCC-MODERN-PORT.MD) for the
+port architecture and shared testsuite strategy.
+
+The physical-word RTL interface in pdp10-protos.h supplies
+pdp10_gen_word36_constant, pdp10_plus_constant_word36 and
+pdp10_decompose_symbolic_word36. The word container is shared; the
+actual RTL representation remains backend-owned. Exact-width integer
+recognition and normalization likewise live behind backend interfaces.
+These are reusable semantic references, not promises that GCC 16
+can use GCC 3.2 RTL signatures unchanged.
+
+The DI/DF move consolidation retains distinct machine constraints
+and instruction lengths while sharing DF output templates between
+CPU classes. genrecog accepts SCRATCH in CLOBBER without treating it
+as a valid ordinary SET destination. Generated recognizer source
+is byte-identical across this diagnostic correction.
+
+The efd444a0 state passed native build, isolated installation and
+81 exact target file comparisons on Charybdis, Basilisk and Android;
+all 58 installed archive/assembly hashes agreed. The move matrix
+passed 684 cells on Charybdis. The physical-word interface change
+361ea9c8 passed 81 target comparisons, 400 address matrix cells and
+four extended symbolic object/link tests on Charybdis, and native
+build/install plus 81 target comparisons and 58 archive hashes on
+Basilisk. Android was unreachable on both retry attempts.
+The subsequent exact-width normalization change c118d416 passed
+81 target comparisons and 396 matrix cells on Charybdis. Optional
+KLH10 guest execution remains unqualified. Kerberos is excluded.
+No consolidation build has replaced the production compiler.
+
 ## Pointer and qualification references
 
 Phase H historical engineering records:
