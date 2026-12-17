@@ -350,3 +350,47 @@ evidence, not pending work. Register sanity does not establish a
 full CPU or guest-OS qualification.
 Evidence: HOME/tmp/emulator-update.9vnph3iB on Charybdis and
 HOME/tmp/sims-build.PTbOQrpy on Kerberos.
+
+## KX10 and KLH10 build entry points (2026-12-16)
+
+The repository root Makefiles replace build.sh and install-priv.sh.
+Use `make -j2 build` (or `make all`), then `make install` with the
+selected PDP10_PREFIX; `make clean` removes the private .build tree.
+GNU make is required. Existing configure scripts, compiler flags,
+model selection and emulator sources are unchanged. Configure runs
+in .build; do not run it in the source root, where it would overwrite
+the maintained Makefile. Installation accepts DESTDIR and optional
+explicit SUDO=sudo or SUDO=doas, without elevating the build. This
+replaces the former automatic privilege selection with the TS10
+installation convention. OpenBSD installation uses GNU mv.
+
+On Charybdis, the fresh KX10 binary is byte-identical to the former
+script build; both emit the same 810 pre-existing warning diagnostics.
+All 15 KLH10 executables (KL, KS, KS-ITS and twelve utilities) build
+without warnings and match after excluding debug information, build
+ID and the three CPU binaries' existing build-time strings. Direct
+and DESTDIR installs match their build artifacts; reinstall preserves
+old hard-linked executables. Empty prefix, missing build and clean
+checks pass. The KX10 argument smoke output and exit status agree.
+The existing testkit entry-point checker was updated for both Makefiles;
+its focused checks pass. The full checker still stops on the existing
+unrelated daimos-testkit privilege-helper mismatch. No live install,
+other-host build, CPU change or guest qualification was performed.
+Evidence: HOME/tmp/kx-kl-build.CqHEDoUC on Charybdis.
+
+Deployment (2026-12-17): KX10 4686cdd and KLH10 686431e published
+and installed natively on Charybdis, Basilisk and Android. All 16
+installed files on each host match their staged artifacts. KX10
+argument usage and KLH10 KL/KS/KS-ITS startup and quit pass. The
+existing entry-point checks pass (pdp10-testkit a6e46c4a); the wider
+helper-copy test remains blocked by the unrelated daimos-testkit
+mismatch. KX10 emits 810/805/845 legacy warnings respectively;
+KLH10 emits 0/0/19 warnings. Android KX10 was rebuilt and verified
+without an unnecessary libandroid-shmem dependency; KLH10 retains
+that library. The clean Git checkouts on the four hosts were updated.
+Kerberos rollout is deferred by operator request; its initial KX10
+link failed at the existing console.c errno reference on OpenBSD.
+No Kerberos binaries were changed, and KLH10 was not built there.
+No new CPU or guest-OS qualification is implied.
+Evidence: HOME/tmp/kx-kl-deploy.BYyxFN5M on Charybdis; remote
+work paths and prior-file backups are recorded there.
