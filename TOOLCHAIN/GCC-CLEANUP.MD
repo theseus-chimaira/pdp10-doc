@@ -1561,3 +1561,25 @@ No OpenBSD, runtime, timing or emulator modifications. KA10
 optimization branch remains separate at 796fe80a. Evidence
 HOME/tmp/gcc-coordinate-native.qZ7yInDP, native_publication in
 GCC-KA10-HALFWORD.json.
+
+### KA10 typed residual CSE (2026-12-17)
+
+Reuse the local native9 residual REG_EQUAL producer and the existing
+CSE fold for KA10 Os in candidate b9b7900d. Keep the original
+selector, residual length, nonoverlap and local address guards. The
+CSE expiry/register-pressure heuristic and Type166 timing prices
+are unchanged. 251 sources, 502 profiles: 478 byte-identical
+assembly, six identical unsupported KCC input diagnostics, 18
+changed objects, of which 16 shrink (326 text words in total).
+All data/BSS sizes unchanged. Sixteen changed profiles pass both
+compiler guest runs (32 runs); 14 shrink, giving 306 independently
+measured linked resident words across separate profiles. The other
+two smaller profiles are kcc-packed-tag-layout-v61j, not qualified
+for GCC in COMPILER_MATRIX.tsv. They return 2/fail_id 1 with both
+compilers; their 20-word reduction is excluded from semantic savings.
+Investigate that pre-existing packed-tag failure before further
+optimization. Existing typed-wrap oracle 19476 checks (four
+profiles), residual-CSE companion 16 guest profiles, other CPU
+and optimization controls 414/414 byte-identical. No timing or
+peak-stack acceptance; candidate branch only. Evidence HOME/tmp/gcc-ka10-residual.7feHOcHn,
+manifest GCC-KA10-HALFWORD.json.
