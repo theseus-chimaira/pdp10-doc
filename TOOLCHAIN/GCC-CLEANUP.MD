@@ -1867,3 +1867,28 @@ checked across 1904 paths each, only expr.c differs. The archive use
 is a bounded guest link test, not general extended libc qualification.
 No runtime, emulator, timing or live installation change. Evidence
 HOME/tmp/gcc-kl10-wide-grid.evCZUsuB, manifest GCC-KA10-HALFWORD.json.
+
+### Extended unpacked partial wide bit-fields (2026-12-17)
+
+Admit actual 37..71-bit DI bit-fields in the existing physical
+coordinate walker even when the containing record is unpacked.
+The old generic insert path used local byte-pointer construction
+and lost the global section at O0. Preserve the word origin and
+physical slices, without broadening full-width DI pair admission.
+Seven added lines in expr.c; no new runtime function.
+
+The four previously failing O0 profiles are repaired. Existing
+wide-bitfield-words, wide-bitfield-watch and wide-bitfield-static
+fixtures each pass eight profiles on both guest models (48 runs).
+Register the three fixtures in the existing global record runner.
+1296 controls: 1280 byte-identical (all 1080 non-KL10); the 16
+changed KL10 word/watch profiles pass both models. All 514 prior
+KA10 outputs and six expected unsupported diagnostics exact.
+81 canonical target file hashes exact. Both branches pass the
+expanded 288 guest runs each, all 360 prior artifacts unchanged
+and all 432 exact between branches. Verify 1904 source paths
+per private build; only expr.c differs. Publish master 7e60d6bf
+and ka10-integration 6f00d6ee. No runtime, emulator, timing
+or live installation change. This closes the enumerated unpacked
+wide-field O0 failures, not universal extended compiler qualification.
+Evidence HOME/tmp/gcc-kl10-unpacked-wide.zEPneecH, manifest GCC-KA10-HALFWORD.json.
