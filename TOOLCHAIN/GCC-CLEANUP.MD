@@ -1612,3 +1612,35 @@ record suite 96/96 guest runs, 144 exact DOBJ/P10X1/map artifacts.
 Both private builds match 1904 tracked source paths except the
 intended c-decl.c change. No live installation or timing changes.
 Evidence HOME/tmp/gcc-packed-tag.86WBQjw0, manifest GCC-KA10-HALFWORD.json.
+
+### KA10 bounded frame address rematerialization (2026-12-17)
+
+Reuse the PDP6 CSE and reload experiments, one candidate at a time.
+Expiring exactly two-step typed residual equivalences at basic-block
+boundaries for KA10 Os passes the existing 19476 synthetic checks
+but increases four profiles by 30 text words; reject. Inspection
+of the companion shows repeated reconstruction without elimination
+of its saved registers. Unrestricted virtual frame/argument EA
+rematerialization saves 106 words in aggregate but grows four
+profiles (18 words each for packed memory home, 3 each for packed
+word root). The RTL dumps show frequent reuse of the address.
+
+Separate shape recognition from profitability at the initial
+reload equivalence admission. For KA10 Os require exactly one set
+and at most three references including definition; leave PDP6
+policy and subsequent elimination unchanged. Candidate b0919093.
+Reuse 251 natural sources plus nine additional exact source-hash
+matched Phase H fixtures. 520 profiles: 484 exact assembly, six
+unchanged unsupported input diagnostics, 30 changed (20 smaller,
+ten size-neutral). All 60 before/after SIMH guest runs pass,
+124 linked resident words saved in total, data/BSS unchanged.
+No observed text growth. Peak stack and timing remain unqualified.
+Other CPU/opt controls 680/690 exact; ten KL10 ICEs also occur
+with exact diagnostics on corrected master 6f388a23 and prior
+KA10 candidate: packed-memory-home-v867 all eight profiles
+(expand_expr:12242), packed-param-array-v189 O0 both ABIs
+(pdp10_expand_packed_word_store_at:16824). Investigate these
+existing compiler defects before further optimization. No runtime,
+emulator, master or live installation change. Evidence
+HOME/tmp/gcc-ka10-frame-remat-limited.Y01OrPnN, rejected candidates HOME/tmp/gcc-ka10-expire.iOCYE6I8
+and HOME/tmp/gcc-ka10-frame-remat.dBtV42Qj. Manifest GCC-KA10-HALFWORD.json.
