@@ -1757,3 +1757,32 @@ files exact. Remaining continuous-record pointer ABI (packed
 memory home and continuous double) stays open. No DAS, runtime,
 emulator, timing or live installation change. Evidence
 HOME/tmp/gcc-kl10-xblt.djFQItdn, manifest GCC-KA10-HALFWORD.json.
+
+### Architectural XBLT descriptor (2026-12-17)
+
+Emit EXTEND AC,[020000000000] in the XBLT pattern. Opcode 020
+occupies the high nine bits of the descriptor; DAS correctly treats
+a lone xblt mnemonic in a literal as a symbol. No assembler table
+expansion or RTL memory-clobber change is needed. Eight prior
+packed-param-pair link failures now pass both guest models; register
+the existing fixture in the record runner. Four BLT/XBLT RTL
+checks pass. Of 1104 controls, 904 exact assembly, 144 MD comment
+changes with exact objects, 48 descriptor-only changes, eight exact
+pre-existing ICE diagnostics. The other 40 changed profiles use
+five local-only frame-native9 fixtures. Their raw P/S and 18-bit Y
+oracles are not valid for extended addresses. Private copies using
+independent OWGBP selector 070+residual and 30-bit address oracles
+pass all 40 profiles on both guest models; preserve the historical
+local fixtures unchanged.
+
+Master e9b99f16 and KA10 3eed54d3 published. Initial combined
+snapshot incorrectly copied the entire master MD; discard those
+results, patch only XBLT into the KA10 MD and rebuild. Final sources
+checked against 1904 paths per compiler. Both expanded suites
+pass 160 guests, all 216 prior artifacts unchanged and 240 exact
+between compilers. 81 canonical target files exact. KA10 replay
+468 exact assembly, 46 MD-comment-only changes with exact objects,
+six identical unsupported-input diagnostics. No DAS, runtime,
+emulator, timing or live installation change. Remaining continuous
+aggregate pointer ABI and packed-memory-home ICEs are open.
+Evidence HOME/tmp/gcc-kl10-xblt.djFQItdn, manifest GCC-KA10-HALFWORD.json.
