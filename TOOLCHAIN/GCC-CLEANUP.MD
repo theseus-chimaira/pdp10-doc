@@ -1583,3 +1583,32 @@ profiles), residual-CSE companion 16 guest profiles, other CPU
 and optimization controls 414/414 byte-identical. No timing or
 peak-stack acceptance; candidate branch only. Evidence HOME/tmp/gcc-ka10-residual.7feHOcHn,
 manifest GCC-KA10-HALFWORD.json.
+
+### Qualified packed tag completion (2026-12-17)
+
+The previously unqualified packed-tag-layout fixture revealed a
+front-end defect: finish_struct copied the final fields, alignment
+and language metadata to forward-declared qualified variants, but
+not TYPE_PACKED. The target then selected a word coordinate for
+const/volatile variants of a continuous packed record and emitted
+the wrong static constructor representation. Propagate TYPE_PACKED
+in the existing completion loop, not a target-specific workaround.
+The original two five-byte records occupy three words instead of
+four; all 24 focused profiles pass (40 SIMH/AAP guest runs, both
+integer ABIs, O0/O1/O2/Os, base/PDP6/KA10). The previously no_test
+fixture now has twelve active semantic matrix cells for these
+architecture/family combinations; strict runner 12/12 passes.
+All 81 canonical target file hashes match. Publish master 6f388a23.
+Merge into ka10-integration c814613e. All eight KA10 fixture
+guest profiles pass. The corrected fixture's complete KA10 branch
+saves two linked resident words per Os integer ABI versus corrected
+master; four words summed, not an isolated CSE measurement. The
+former incorrect 20-word result remains excluded. All 16 previously
+qualified changed CSE profiles reproduce exact assembly. Composite
+reference comparison (b9b7900d Os, 796fe80a O0/O1/O2): 1976 of
+2008 profiles byte-identical, only the eight packed-tag profiles
+change, 24 identical unsupported-input diagnostics. Full KL10
+record suite 96/96 guest runs, 144 exact DOBJ/P10X1/map artifacts.
+Both private builds match 1904 tracked source paths except the
+intended c-decl.c change. No live installation or timing changes.
+Evidence HOME/tmp/gcc-packed-tag.86WBQjw0, manifest GCC-KA10-HALFWORD.json.
