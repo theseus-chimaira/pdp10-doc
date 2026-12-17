@@ -1680,3 +1680,43 @@ diagnostics. Both private builds match all 1904 source paths
 except the intended expr.c change. No runtime, emulator, timing
 or live publication. Evidence HOME/tmp/gcc-kl10-packed-home.6y2nctOb, manifest
 GCC-KA10-HALFWORD.json.
+
+### Extended physical D-format pair transfer (2026-12-17)
+
+Reuse the local physical pair expansion for sectioned D-format
+fields in proved word-addressed enclosing objects. Keep aligned
+word pairs on the prior path; admit both fixed crossing positions
+and dynamic integral byte strides. Preserve the two raw limbs
+and neighboring fields, including volatile accesses. Do not admit
+continuous record pointer roots until their byte-coordinate ABI
+is repaired. No SCmode or DImode extension in this change.
+
+The eight packed-double-words profiles now pass both SIMH and
+KLH10, as do all eight packed-pair-access profiles (independent
+bitwise physical layout oracle, variable 99-bit record stride).
+Initial fixed-position expansion was insufficient for the latter;
+reuse dynamic physical residual coordinates. The two-million-step
+limit was insufficient at O0/O1, so the existing record runner uses
+ten million steps specifically for this long oracle. Register
+both existing fixtures. Also pass 24 profiles of mixed-pair,
+mixed-pair-words and volatile-pair (48 additional guest runs).
+
+Of 1104 controls (23 sources, six architecture selections, both
+integer ABIs, four optimizations), 1048 have exact assembly,
+including all 920 non-KL10 profiles. Of 48 changed KL10 profiles,
+40 pass both models; eight packed-param-pair profiles remain
+blocked by the pre-existing undefined xblt symbol at link time,
+reproduced on old and new compilers. Investigate EXTEND/XBLT
+emission before more optimization. Eight packed-memory-home ICEs
+remain at the same abort (source line shifted 12263 to 12280).
+The continuous double fixture is unchanged by the final candidate
+and remains unqualified.
+
+Publish master 0a86a26d and ka10-integration 21a476c5.
+Both private builds match 1904 source paths except expr.c.
+Expanded record suite passes 144 guest runs per compiler, 168
+prior artifacts exact, all 216 master/KA10 artifacts identical.
+81 canonical files exact; prior 520 KA10 profiles reproduce 514
+exact outputs and six unchanged unsupported input diagnostics.
+No runtime, emulator, timing or live installation. Evidence
+HOME/tmp/gcc-kl10-packed-double.hKaZrP4z, manifest GCC-KA10-HALFWORD.json.
