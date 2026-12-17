@@ -1272,3 +1272,43 @@ THIS PROJECT SUCCEEDS IF THE CLEANED GCC 3.2 PDP-10 TREE BECOMES A STABLE, DOCUM
 4. NO REGRESSION AGAINST THE CURRENT WORKING GCC 3.2 PDP-10 BEHAVIOR.
 5. KCC-GREEN TESTKIT RETAINED AS SEMANTIC ORACLE.
 '''
+
+## KA10 preparation and shared halfword reduction (2026-12-17)
+
+KA10 emulator adaptation continues independently. Do not use PDP6
+prices as KA10 timing costs. Existing architecture/tuning selection
+and cost hooks retain their semantics: the Type 166 speed and block
+predicates require TARGET_166, local addressing and explicit 166
+tuning (or native 166 architecture without an explicit tune); speed
+prices exclude Os. KA10 still uses legacy generic cost fallbacks.
+The D-compatible base/KA10 ABI is unchanged; native KA10 floating
+code generation remains separate.
+
+Testkit e681a32f extends existing architecture and pattern-cost
+regressions. 162 selection cases and 24 option rejections, 24
+pattern profile combinations (including mixed arch/tune), 12159
+Type 166 memory schedules, 32 existing PDP6 ABI guests and 24
+base/KA10 ABI guests (both integer ABIs, all four optimizations) pass.
+Evidence HOME/tmp/gcc-ka10-preparation.rkiX7EA3.
+
+The first isolated RAM reduction reuses the already implemented
+HRRE low-half sign extension for optimized KA10 in sign_extendsi.
+Change both its printer and length attribute; leave O0, other CPU
+profiles, legality rules and all timing constants unchanged.
+Candidate 7a964101 is published on ka10-integration, not master.
+Build privately from c118d416; candidate cc1 SHA256
+58fc818fc85112cd18bc2b588241960fb083928ffe5cd2e6e1284f193de144ee.
+
+114 existing runtime/narrow/halfword/bitfield/promotion C sources,
+KA10 O2/Os and 71/72-bit integer ABI: all 456 compile, 432 have
+unchanged assembly, 24 change across six source files. Every
+changed object has smaller text with unchanged data/BSS; 48/48
+baseline/candidate SIMH guest executions pass. Existing dxrcheck
+confirms a summed reduction of 40 resident words (across profiles,
+not a single image). The 252 control profiles for other CPUs and
+KA10 O0 are byte-identical. No timing or peak-stack acceptance
+claimed. The initial incomplete include-path attempts and legacy
+DXR reader rejection are retained in the evidence directory; the
+final comparisons use the existing testkit support include paths
+and current dxrcheck. See testkit GCC-KA10-HALFWORD.json and
+HOME/tmp/gcc-ka10-halfword.u4iDo3Iq. No master merge or live install.
