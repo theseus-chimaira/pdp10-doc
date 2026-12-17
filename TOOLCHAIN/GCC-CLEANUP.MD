@@ -8,6 +8,32 @@ PRIMARY RULE: PRESERVE VERIFIED COMPILER BEHAVIOR DURING CLEANUP.
 
 SECONDARY RULE: DO NOT TRY TO MOVE LITERALLY EVERY PDP-10-RELATED LINE INTO 'GCC/CONFIG/PDP10'. SOME COMPILER-WIDE ABSTRACTIONS ARE GENUINELY NEEDED FOR PDP-10'S 9-BIT C BYTES, 36-BIT HARDWARE WORDS, BYTE POINTERS, PACKED FIELDS, AND UNUSUAL FLOATING FORMATS. THE GOAL IS TO MOVE PDP-10 POLICY INTO 'GCC/CONFIG/PDP10' AND LEAVE ONLY SMALL, DOCUMENTED, TARGET-GENERIC HOOK SITES IN THE GCC CORE.
 
+## Integrated source consolidation
+
+2026-12-17: master fast-forwarded from `fa78b6c1` to `c118d416`
+and published. The nine commits replace the host build and install
+scripts with the root GNU Makefile, consolidate optional runtime
+archive builders and share target constant decoding, symbolic address
+traversal, physical word RTL, floating pair moves and exact-width
+integer normalization. Recognizer validation accepts scratch clobbers
+without relaxing SET destinations.
+
+The existing local qualification source tree matches all 1904 tracked
+files. Final exact-width candidate: 81 target comparison files match
+byte for byte; focused SIMH matrix 396/396 PASS. The preceding archive
+consolidation has 58 exact archive/assembly files and an isolated
+installation PASS. The generated recognizer is unchanged. The final
+private cc1 SHA256 is
+`a7d98f1233d79fd06234608b84151d92173a357eb799014a0923459c59d9ee76`.
+Evidence: `$HOME/tmp/gcc-make-qualification.8JyEi0lm`.
+
+The published source is not a new four-host installed baseline.
+Android word-interface replay was blocked by unreachable SSH;
+OpenBSD earlier isolated build/install passed but comparison differed.
+Final cross-host replay, historical performance replay and production
+installation remain separate. The live compiler remains fa78b6c1.
+No KA10 cost model change or new verification gate.
+
 ## Naming policy for the PDP-10 compiler
 
 Use functional names for development-owned C identifiers, RTL patterns,
