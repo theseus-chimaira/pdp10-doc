@@ -198,6 +198,17 @@ installed-archive.log and previous/. This is scoped four-host
 development installation acceptance, not full native self-host,
 historical performance replay or system qualification.
 
+## Consolidated GCC compiler deployment (2026-12-17)
+
+GCC c118d416 replaces cc1 on all four hosts, retaining the preceding
+common libc, libgcc, optional runtime, driver and tool installation.
+Each host passes all 81 target comparison files after installation.
+The private canonical 58-file archive/assembly set also matches
+on all four hosts; this is not acceptance of a live runtime migration.
+The old cc1 files are backed up. Current host hashes, scoped regression
+results and evidence paths are in TOOLCHAIN/GCC-CLEANUP.MD. The host
+hashes above describe the preceding fa78b6c1 installation.
+
 ## Native userspace reuse of common string and SIXBIT primitives
 
 DAIMOS source 3cbe0a8830b7ad608ce5d19b075922323b142da7 reuses

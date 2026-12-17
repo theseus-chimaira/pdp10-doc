@@ -27,14 +27,14 @@ private cc1 SHA256 is
 `a7d98f1233d79fd06234608b84151d92173a357eb799014a0923459c59d9ee76`.
 Evidence: `$HOME/tmp/gcc-make-qualification.8JyEi0lm`.
 
-The published source is not a new four-host installed baseline.
+The published source is now the four-host installed cc1 baseline.
 The earlier OpenBSD comparison failure was in the private harness:
 stdout and stderr were merged, so diagnostics contained different
 absolute include-directory paths. Both actual 81-file hash lists
 match exactly. Separate diagnostics from the existing hash comparison;
 no compiler correction or new verification policy is required.
 
-Final c118d416 host qualification on Alpine, Basilisk and Termux:
+Final c118d416 host qualification on Alpine, Basilisk, Termux and Kerberos:
 all 1904 tracked source files match, private builds/installations
 pass, all 81 target files and 58 archive/assembly files match on each.
 The same 81-file comparison with each host's retained live runtime
@@ -49,6 +49,7 @@ post-install 81-file replay passes. Installed cc1 hashes:
 - Alpine: `a7d98f1233d79fd06234608b84151d92173a357eb799014a0923459c59d9ee76`
 - Basilisk: `3d9fb7ddb36afecda000cd6e882eed0f299c1f84dc12e370fce3af3096d7c5c4`
 - Termux: `b08478d16e27ee9e355f1f45f8302710e6095156f940d3bf47548c8fadc0fec4`
+- Kerberos: `89c339484e5c5b236774581682b0607e3d65b7a8a290af6917f02ab39e12f0ac`
 
 Evidence: `$HOME/tmp/gcc-host-replay.dD7BElas`; local ABI guest logs
 in `$HOME/tmp/gcc-pdp6-library-abi-v103.ylq3thmu`. Previous cc1 backups
@@ -57,6 +58,7 @@ are in the host-specific cc1-publication directories:
 - Alpine: `gcc-host-replay.dD7BElas/cc1-publication.FQmNu7bc`.
 - Basilisk: `gcc-make-qualification.R8cZ2Yd2/final-replay/cc1-publication.nCkvOjKs`.
 - Termux: `$TMPDIR/gcc-make-qualification.0jgwGYjs/final-replay/cc1-publication.7VlKREuO`.
+- Kerberos: `gcc-make-qualification.vNudqPCE/final-replay/cc1-publication.cZxXQWJt`.
 
 The existing H1024 historical runner and hash-bound workload inputs
 reproduce all 1024 nofold and 1024 legacy profiles: each mode has
@@ -68,8 +70,18 @@ eight (BLT crossover) differ only in MD source-line comments, also
 relative to fa78b6c1. All eight reassembled canonical DAS objects match.
 Reports: `gcc-host-replay.dD7BElas/historical-replay`.
 
-The final native OpenBSD build is not yet qualified; Kerberos remains
-on fa78b6c1. Retain the live runtime: the private canonical archive
+The final native OpenBSD build, private installation, 81 target and
+58 archive/assembly comparisons, retained-runtime replay and live
+post-install replay all pass. The private publication script used a
+shell function named hash, which conflicts with OpenBSD sh parsing;
+renaming the function before retrying resolved it. No compiler or
+production installer change. The existing registered testkit check
+now recognizes the GCC root Makefile (d2419471); the GCC-focused
+entry-point and privilege checks pass. The full cross-repository
+check fails on a pre-existing nonidentical daimos-testkit shared
+helper copy; other repository changes are outside this GCC scope.
+
+Retain the live runtime: the private canonical archive
 set includes renamed and changed files, including four different
 libgcc archives; equality to the private reference is not production
 runtime migration acceptance. No KA10 cost model change or new
