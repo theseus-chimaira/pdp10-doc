@@ -1342,3 +1342,50 @@ This compiler defect takes priority before further optimization.
 No claim of a complete cross-CPU pass. Evidence
 HOME/tmp/gcc-ka10-extension.rQRxwDem, appended manifest entry
 adjacent_extension_elision in GCC-KA10-HALFWORD.json.
+
+## Extended KL10 packed-access repair (2026-12-17)
+
+The O0 put_3 ICE from the KA10 preparation controls is reproduced
+in final output with a nested memory address plus one word. GDB
+and initial/reload RTL show the unsplit crossing store reaches
+movsi alternative 10: the legacy extended printer tries to add an
+offset to the indirect MEM, rejected by the legitimate address
+predicate. The existing physical scalar coordinate walker and
+early packed full-word store expander excluded extended mode.
+
+Reuse the coordinate walker for proven word-addressed scalar
+indirect and memory-resident parameter roots and constant
+volatile scalar positions. Preserve all original guards for
+non-word roots and register aggregates. Early crossing store
+expansion preserves the complete section-qualified address,
+not local HRRZ truncation. For a tagged symbolic global pointer
+strip the selector using the existing global relocation helper.
+The two-word byte-pointer printer now uses the existing raw
+DAS pair literal syntax rather than .long inside brackets.
+No assembler extension, late printer workaround or added
+forced-register path. Candidate 5cf51fb3, branch kl10-packed-access,
+based on master c118d416, not merged or installed.
+
+The existing global record runner adds the original packed union
+fixture and independent physical-word boundary fixture (field
+positions 9/18/27, section edges 5/6/7, guard words). Both integer
+ABIs and O0/O1/O2/Os, SIMH and KLH10: all 16 new profiles pass
+(32 guest runs); the eight existing profiles pass too (48 total
+guest runs). Six related global suites pass; three old suites
+fail on both baseline and candidate due to obsolete DAS -B or
+DOBJ1/2-only object readers confronted with DOBJ3. 384 focused
+controls: 360 byte-identical assembly, 24 formerly failed
+compilation/assembly now assemble. The packed-convert eight
+profiles pass both models.
+
+Packed-named reveals an additional by-value argument problem:
+with isolated literal syntax repair, all eight profiles fail at
+11; with this candidate, they advance to fail_id 13 (param_1
+argument, return 1). Both models reproduce both results. The
+original block-copy loop contains plain word addresses from
+XMOVEI used by LDB/DPB and IBP. Investigate actual extended
+BLKmode argument copying next; not a complete packed ABI pass.
+No merge, runtime migration, host installation or emulator
+modification. See GCC-KL10-PACKED-ACCESS.json, evidence
+HOME/tmp/gcc-kl10-indirect.ZSnGDcFg and
+HOME/tmp/pdp10-global-record-v56p-9d84xx94.
