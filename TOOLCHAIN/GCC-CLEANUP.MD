@@ -1644,3 +1644,39 @@ existing compiler defects before further optimization. No runtime,
 emulator, master or live installation change. Evidence
 HOME/tmp/gcc-ka10-frame-remat-limited.Y01OrPnN, rejected candidates HOME/tmp/gcc-ka10-expire.iOCYE6I8
 and HOME/tmp/gcc-ka10-frame-remat.dBtV42Qj. Manifest GCC-KA10-HALFWORD.json.
+
+### Extended dynamic packed scalar coordinates (2026-12-17)
+
+Repair the dynamic packed scalar path before reload. In extended
+mode admit a proved word-addressed root and integral C-byte stride,
+retaining separate constant bit and dynamic word/byte coordinates.
+Use the existing physical slice expansion, preserving full section
+addresses and volatile accesses. Do not select the local even-field
+optimization. The first candidate reached that local-only RTL
+pattern at Os; after restricting it, all eight packed-param-array
+profiles pass SIMH and KLH10 (16 runs). The two original O0 ICEs
+are gone; register this fixture in the existing global record
+runner. No change to the extended packed-record pointer ABI.
+
+Of 720 focused CPU/optimization controls, 696 are byte-identical
+(including all 600 non-KL10 profiles), two former ICEs compile,
+14 change, eight retain the packed-memory-home ICE. Six changed
+param-array profiles pass; the eight changed packed-double-words
+profiles still return 1/fail_id=1 on both old and new SIMH images.
+These are not semantic passes. The double fixture fails before its
+changed dynamic prefix/suffix accesses; investigate its unaligned
+72-bit layout separately. The packed-memory-home ICE originates
+at address-taking of an embedded 54-bit record at bit 9; a plain
+word pointer loses the byte coordinate. Repair the coherent extended
+continuous aggregate pointer representation before qualifying it.
+Do not remove the abort or round the subobject address.
+
+Publish master 6f693252 and merge into ka10-integration 7a5d319d.
+The expanded global record runner passes 112 guest runs per compiler
+(56 profiles, two models), all 144 prior artifacts exact and all
+168 master/KA10 combined artifacts identical. The previous 520
+KA10 profiles replay as 514 exact and six identical unsupported
+diagnostics. Both private builds match all 1904 source paths
+except the intended expr.c change. No runtime, emulator, timing
+or live publication. Evidence HOME/tmp/gcc-kl10-packed-home.6y2nctOb, manifest
+GCC-KA10-HALFWORD.json.
