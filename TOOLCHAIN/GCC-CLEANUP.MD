@@ -1720,3 +1720,40 @@ prior artifacts exact, all 216 master/KA10 artifacts identical.
 exact outputs and six unchanged unsupported input diagnostics.
 No runtime, emulator, timing or live installation. Evidence
 HOME/tmp/gcc-kl10-packed-double.hKaZrP4z, manifest GCC-KA10-HALFWORD.json.
+
+### Architectural XBLT descriptor emission (2026-12-17)
+
+GCC emitted `extend AC,[xblt]`. DAS intentionally interprets a
+lone literal name as a symbol (see DAS.SIXMD); the independent
+KL10B ISA oracle already uses EXTEND descriptor opcode 020.
+Emit `extend AC,[020000000000]` as the absolute 36-bit descriptor,
+not an ordinary instruction mnemonic or unresolved symbol. No
+DAS lookup table expansion or RTL memory-effect change is needed.
+The eight packed-param-pair profiles now assemble, link and execute
+successfully on SIMH and KLH10 (16 guest runs). Add the existing
+fixture to the global record runner and adjust the existing BLT/
+XBLT RTL check to the new spelling (four checks pass).
+
+Of 1104 controls, 904 assembly outputs are exact; 144 differ
+only in MD line-number comments and have byte-identical objects.
+48 differ solely in the descriptor and MD comments, eight old
+packed-memory-home ICE diagnostics remain exact. The additional
+40 descriptor profiles are five local native9 frame fixtures; all
+link but return 1/fail_id 1 before the value-parameter path because
+the oracle requires local P/S/Y encoding and discards section bits.
+These are not extended ABI semantic passes. Do not change their
+local reference calculation to qualify extended code.
+
+Master e9b99f16 and KA10 3eed54d3 published. The initial
+private combined MD copy was incorrect (lost KA10 patterns);
+reject its results, apply the exact patch to the KA10 MD and
+rebuild. Source identity checked across 1904 paths per compiler,
+only the intended MD file differs. Final combined replay: 468
+exact assembly outputs, 46 MD-comment-only changes with exact
+objects, six unchanged unsupported diagnostics. Both compilers
+pass 160 registered guest runs, 216 prior artifacts unchanged,
+240 artifacts identical between compilers. All 81 canonical target
+files exact. Remaining continuous-record pointer ABI (packed
+memory home and continuous double) stays open. No DAS, runtime,
+emulator, timing or live installation change. Evidence
+HOME/tmp/gcc-kl10-xblt.djFQItdn, manifest GCC-KA10-HALFWORD.json.
