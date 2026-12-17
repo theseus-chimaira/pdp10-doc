@@ -1786,3 +1786,47 @@ six identical unsupported-input diagnostics. No DAS, runtime,
 emulator, timing or live installation change. Remaining continuous
 aggregate pointer ABI and packed-memory-home ICEs are open.
 Evidence HOME/tmp/gcc-kl10-xblt.djFQItdn, manifest GCC-KA10-HALFWORD.json.
+
+### Extended continuous packed record ABI (2026-12-17)
+
+Use the existing native9 pointer representation for continuous packed
+records also in extended mode: OWGBP selector 070..073 plus the
+30-bit word address. Named allocations and parameter memory homes
+retain physical word origin. Preserve indirect byte slots, signed
+record strides, scalar and D-format pair slices, including a field
+at relative bit zero in an unaligned record. No change to local ABI.
+
+The initial ABI candidate fixed eight packed-memory-home ICEs,
+continuous double and continuous pointer tests, but aggregate return
+was still wrong. Debugger shows the actual path is expand_return's
+operand_subword_force/extract_bit_field loop, not emit_group_load.
+Evaluate the lvalue address once, reuse physical scalar slices and
+keep the existing register return justification. Share the native9
+physical origin decoder with indirect field accesses. For named
+word-origin memory homes use constant slices rather than decoding
+the address as an OWGBP. The first return candidate fixes direct
+indirect copy but exposes optimized by-value return failure in
+the broader fixture; the word-origin path fixes it. No scratch
+record allocation is introduced by this repair.
+
+The final continuous-record fixture covers all four byte slots,
+static pointers, signed pointer differences, void roundtrip,
+D-format fields, assignment, indirect/array/nested-field return,
+by-value parameter return and single evaluation of postincrement.
+All eight profiles (both integer ABIs, O0/O1/O2/Os) pass both
+models. Register four existing/new fixtures in the KL10 runner.
+Master b336380f and KA10 79fd50f8 published. 1104 controls:
+1072 exact (all 920 non-KL10), eight former ICEs compile, 24
+changed KL10 outputs. Final 184 KL10 outputs are identical to the
+previous private ABI candidate. 514 supported KA10 outputs and six
+unsupported diagnostics exact. Both branches pass 224 registered
+guest runs, 240 prior artifacts unchanged, all 336 exact between
+branches; 81 canonical target file hashes unchanged. Source
+identity checked across 1904 paths each, four intended changes.
+Eight wide-grid profiles are still unqualified: minimal-link
+memcpy dependency missing on baseline and previous candidate;
+final output unchanged against that candidate. This is not a
+semantic pass. Rebuild extended modules exchanging continuous
+record pointers before using the repaired ABI together. No live
+installation, runtime migration, emulator or timing modification.
+Evidence HOME/tmp/gcc-kl10-continuous.dlAl03G5, manifest GCC-KA10-HALFWORD.json.

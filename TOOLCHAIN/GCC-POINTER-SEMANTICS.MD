@@ -657,3 +657,25 @@ Earlier candidate evidence is retained in the versioned private
 v142, v142a, v142b and v142c directories.
 
 source_complete=false, deployment_ready=false.
+
+## Extended continuous packed record pointers
+
+GCC b336380f extends the established continuous-record native9
+representation to KL10 extended addressing. The global byte pointer
+contains selector 070..073 in the high six bits and the full 30-bit
+word address. Record stride follows the declared size in 9-bit
+units. A named record allocation or incoming by-value memory home
+has a physical word origin, whereas a record lvalue reached through
+a pointer can start in any of four byte positions. Neither a word
+address nor a zero-relative field offset proves the latter is aligned.
+
+Field access and aggregate return share the global byte origin
+decoder and physical slice expansion. Return registers preserve
+the existing aggregate justification; indirect, array and nested
+lvalue addresses are evaluated once, named word homes use fixed
+physical slices. No new runtime helper or scratch record buffer.
+The local pointer ABI is unchanged. The extended continuous-record
+pointer encoding differs from earlier incomplete builds; rebuild
+mutually dependent extended objects exchanging these pointers.
+See GCC-CLEANUP.MD and the existing KL10 record runner for the
+bounded qualification. No live runtime migration is established.
