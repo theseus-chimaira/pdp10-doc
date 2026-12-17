@@ -28,11 +28,33 @@ private cc1 SHA256 is
 Evidence: `$HOME/tmp/gcc-make-qualification.8JyEi0lm`.
 
 The published source is not a new four-host installed baseline.
-Android word-interface replay was blocked by unreachable SSH;
-OpenBSD earlier isolated build/install passed but comparison differed.
-Final cross-host replay, historical performance replay and production
-installation remain separate. The live compiler remains fa78b6c1.
-No KA10 cost model change or new verification gate.
+The earlier OpenBSD comparison failure was in the private harness:
+stdout and stderr were merged, so diagnostics contained different
+absolute include-directory paths. Both actual 81-file hash lists
+match exactly. Separate diagnostics from the existing hash comparison;
+no compiler correction or new verification policy is required.
+
+Final c118d416 host qualification on Alpine, Basilisk and Termux:
+all 1904 tracked source files match, private builds/installations
+pass, all 81 target files and 58 archive/assembly files match on each.
+The same 81-file comparison with each host's retained live runtime
+also passes. On Alpine the candidate with the retained runtime passes
+32 ABI links / 64 guest runs (45 rows per guest). The private canonical
+runtime passes four math extraction checks, both stdio formatter
+extraction checks and twelve negative controls. Private cc1 hashes:
+
+- Alpine: `a7d98f1233d79fd06234608b84151d92173a357eb799014a0923459c59d9ee76`
+- Basilisk: `3d9fb7ddb36afecda000cd6e882eed0f299c1f84dc12e370fce3af3096d7c5c4`
+- Termux: `b08478d16e27ee9e355f1f45f8302710e6095156f940d3bf47548c8fadc0fec4`
+
+Evidence: `$HOME/tmp/gcc-host-replay.dD7BElas`; local ABI guest logs
+in `$HOME/tmp/gcc-pdp6-library-abi-v103.ylq3thmu`. The final native
+OpenBSD build is not yet qualified. Retain the live runtime: the
+private canonical archive set includes renamed and changed files,
+including four different libgcc archives; equality to the private
+reference is not production runtime migration acceptance. The live
+compiler remains fa78b6c1. Historical performance replay and production
+installation remain separate. No KA10 cost model change.
 
 ## Naming policy for the PDP-10 compiler
 
