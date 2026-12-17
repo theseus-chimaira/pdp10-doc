@@ -1542,3 +1542,22 @@ reproduce assembly exactly, 18 KCC-only inputs still rejected,
 336 RTL context checks pass. No new test gate, live installation,
 stack or timing qualification. Evidence HOME/tmp/gcc-narrow-coordinate.ooAto8Dq,
 manifest GCC-KA10-HALFWORD.json.
+
+### Native symbolic pointer repair publication (2026-12-17)
+
+Native cc1 builds of master 805cbb5a on Basilisk and Android
+reproduce all 1904 tracked source hashes, 81 canonical target
+files and 58 private runtime/assembly files. Reuse the three
+existing pointer fixtures with the unchanged live runtime:
+72 compile/assemble profiles, 36 former ICEs repaired, 36
+unchanged, 40 SIMH/AAP guest runs per host. All 144 assembly
+and object hashes match the qualified Alpine reference.
+Publish only cc1 on those two hosts, retain previous binaries
+and all 81 live runtime/assembly files. Post-install 81 canonical
+files exact per host. Alpine candidate is already qualified but
+publication command was blocked by the tool safety check; live
+Alpine remains 42ed0acc. No attempt to bypass the block.
+No OpenBSD, runtime, timing or emulator modifications. KA10
+optimization branch remains separate at 796fe80a. Evidence
+HOME/tmp/gcc-coordinate-native.qZ7yInDP, native_publication in
+GCC-KA10-HALFWORD.json.
