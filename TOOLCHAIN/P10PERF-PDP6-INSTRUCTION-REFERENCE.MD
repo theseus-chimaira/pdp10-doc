@@ -1531,3 +1531,34 @@ remote denies writes. Other consolidated source repositories and
 this documentation are published.
 
 Evidence HOME/tmp/pdp6-consolidation.ciWVYVFF.
+
+## Native PDP6 deployment (2026-12-17)
+
+The preceding consolidated source is qualified on Alpine x86_64,
+Basilisk/Devuan x86_64 and Android/Termux AArch64. All 673 files
+in the committed source package match on both workers. Both
+workers reproduce all 20 AAP exports and pass the full SIMH
+reference, register sanity and 11 focused backend checks.
+Basilisk additionally passes staged SDL panel start/quit.
+
+Alpine publishes 28 files; Android publishes 29. Previous files
+are saved and absent paths recorded for rollback. Installed
+file hashes, full SIMH replay, 11 backend checks and headless
+start/quit pass on both. Restore the seven unchanged historical
+reference tables absent on both hosts, along with the 14 new
+PDP6 datasets. Android's older p10run lacked --emulator; build
+and install the published 450f61e runner after all 11 PDP6 backend
+checks pass in the staged prefix. Other backend families are
+not qualified on Android by these tests.
+
+Basilisk's reference directory /usr/local/share/daimos-tools/
+p10perf-reference is root-owned; sudo -n requires a password.
+The staged candidate is ready but publication is blocked before
+any installed file changes. Do not bypass installation permissions.
+Kerberos remains deferred by operator decision. No changes to
+GCC, KA10, target runtime archives or the 9332 reference count.
+
+Evidence: HOME/tmp/pdp6-deployment.d3kniwNB (Alpine previous/
+under alpine); Basilisk HOME/tmp/pdp6-deployment.Ba2bgDNl;
+Android TMPDIR/pdp6-deployment.wjHSvIQp. See inventory
+native_deployment for all staged/installed file hashes.
