@@ -6,9 +6,11 @@ The versioned testkit tool
 tools/audit-optimization-quality-v3.py integrates the installed
 p10perf reader with the existing object-size audit helpers.
 The previous v2 SIMH auditor remains available unchanged.
-V3 examines explicitly selected archived PDP-6 semantic run
-directories. It does not recompile, execute guests, change
-the compiler matrix, or start a full regression sweep.
+V3 originally examined explicitly selected archived PDP-6 semantic
+run directories. The current reader also admits KA10 and separate-unit
+C semantic cells; see the archive reuse section below. It does not
+recompile, execute guests, change the compiler matrix, or start a
+full regression sweep.
 
 The installed p10perf now reads schemas V1, V2 and V3.
 Set P10PERF_AAP_V3=1 for new compiler measurements.
@@ -154,3 +156,89 @@ The combined analyzer is ready for explicitly selected compiler
 optimization regressions. A complete optimization sweep was
 not launched. Exact whole-system physical RAM usage and timing
 remain outside the measurement scope.
+
+## Regular matrix archive reuse (2026-12-17)
+
+The existing auditor reads ordinary PDP-6/KA10 compiler matrix
+checkpoints and their archived object, image, report and command
+artifacts. No additional compiler matrix or guest runner is used.
+The main optimization varies while each ordered companion compiler/
+optimization profile remains fixed in the comparison family. All
+declared primary and companion DOBJ section extents contribute to
+object words; their sum is reported separately from the linked
+resident image. Source/profile declarations must match the archived
+command, and fixed companion object digests must match across each
+optimization comparison. This avoids silently comparing different
+provider code. Library digest and named successful HALT oracle are
+required, including actual SIMH expected-word readbacks. Historical
+archives still lack full source/compiler provenance hashes.
+
+The current uncompressed canonical DXR header uses TEXT,,STACK;
+the earlier TX2 metadata and two-word format remain readable. The
+auditor verifies metadata and image extents before using resident
+words. Resident words remain initialized image plus reserved BSS
+of the bare-machine test; the DXR stack policy field is not added
+again to that measurement.
+
+Use --size-only for ordinary archives without clock or stack
+instrumentation. This explicitly selects correctness and memory
+gates, not a passing timing audit. The default retains timing gates.
+The installed p10perf reader accepts ordinary KA10 RTL MA10 and
+161C reports with distinct model identities and IT0 schemas.
+It validates completed intervals, HALT, totals and MA10 grant
+aggregates; unsupported PI/UUO/fetch-fault records are rejected.
+IT0 ticks are experimental simulated clock counts, not calibrated
+physical elapsed time. The grant-to-grant totals are not substituted
+for IT0 timing. Comparisons never mix the two memory models.
+
+Example from pdp10-testkit (RUN is the existing matrix output directory):
+
+    python3 tools/audit-optimization-quality-v3.py \
+        --run-dir "$RUN" --run-dir "$RUN-aap-v1" \
+        --run-dir "$RUN-pcjs-v1" --run-dir "$RUN-pdp6-rtl-v1" \
+        --run-dir "$RUN-ka10-rtl-ma10-v1" \
+        --run-dir "$RUN-ka10-rtl-161c-v1" \
+        --size-only --out-dir "$AUDIT"
+
+Omit --size-only for archives with verified timing, e.g. select
+the two KA10 RTL run directories. The existing per-compiler policy
+is unchanged, including the nonincrease comparison from Os to O2.
+No cross-compiler optimization comparison is inferred from shared
+semantic tests. Existing cross-compiler source policy manifests
+are unchanged. Standalone assembly has no caller optimization and
+is outside this C optimization audit.
+
+The already completed 391-cell archive in
+HOME/tmp/matrix-units.LfZkIGXW was reused without compilation or
+guest execution: 384 C semantic cells and seven excluded standalone
+assembly cells. All 384 C cells have verified oracles, archived
+object extents and linked resident extents. All 318 semantic
+optimization pairs pass correctness. Object words pass 241/318,
+linked resident words pass 241/318, with 77 rule violations in each
+metric (154 metric failures, zero unverified required metrics).
+These are repeated observations across the backends, not 154
+independent compiler bugs. They occur in the existing GCC O1/O2
+and Os/O2 comparisons. The size-only audit exits 1 as required.
+
+The 108 KA10 RTL C cells give 90 optimization pairs: 90/90
+correctness, 68/90 each object/resident size, and 70/90 experimental
+IT0 timing comparisons pass. 64 required metric failures include
+44 size failures already represented in the six-backend size
+audit; no required metric is unverified. AAP/PDP-6 RTL and other
+unprofiled archive cells have no verified clock/stack measurement.
+No new physical performance or compiler correctness conclusion
+is drawn from these optimization policy violations.
+
+Existing auditor v2/v3 and p10perf reference host tests pass.
+Additional controls check multiple companion object sizes,
+missing/changed companions, canonical and invalid DXR metadata,
+wrong RTL totals/dispatches, wrong model and special control
+records. The installed Charybdis reader and integrated auditor
+produce byte-identical result tables to the isolated candidate.
+No compiler, emulator CPU, matrix registration or special
+registry changes; no commit/push/remote rollout. Evidence
+HOME/tmp/matrix-optimization.LJubQmLB: installed-size,
+installed-timing, installed-controls.log, reference.log, v2.log,
+previous-p10perf. Optimize the reported cases using the existing
+policy and individual generated code, rather than weakening the
+acceptance rule to make an audit green.

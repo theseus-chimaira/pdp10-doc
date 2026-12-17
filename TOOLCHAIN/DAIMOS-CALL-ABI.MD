@@ -237,3 +237,64 @@ archive and object-tool results supersede the corresponding items:
 - GCC helper argument registers, clobbers, divide-by-zero behavior, and signed
   overflow behavior;
 - helper requirements for unsigned division, multiplication, and conversions.
+
+
+## Regular PDP-6/KA10 ABI matrix
+
+The existing pdp10-testkit COMPILER_MATRIX.tsv now includes three
+semantic-linkage roots, fixed-gcc, fixed-kcc and varargs, under
+tests/semantic/abi. Their source comments declare the original
+separate companion module, its explicit compiler:optimization
+choices, and normalized71. The thin entry points include the original
+misc/compat assertions without changing them. The existing semantic
+runner builds both translation units separately and uses the ordinary
+p10run, runtime policy, backend selection, checkpoint and exact-cell
+replay. A companion profile suffix distinguishes same-compiler and
+cross-compiler calls. Shared base profile only; no raw72 or mixed
+hosted-library ABI compatibility is claimed. Caller optimization
+varies over all current KCC and GCC profiles; companion KCC opt and
+GCC O1 are fixed. The original KS10 special scripts remain unchanged.
+
+All 168 PDP-6/KA10 cells passed on the installed toolchain:
+48 SIMH, 24 each AAP, PCjs, PDP-6 RTL, KA10 MA10 RTL and KA10 161C RTL.
+A restart credited all 168 without rerunning; accounting including
+companion profile, stale companion path and exact failure replay
+passes. The host test also now includes the three previously
+registered RTL backends in its dispatch and progress assertions.
+The inventory reports the same three pre-existing unowned KL10
+sources before and after the change; those are outside this scope.
+No full compiler sweep, commit or remote rollout. Evidence:
+HOME/tmp/matrix-linkage.9PzkoDql, full.log, restart.log,
+accounting-final.log and installed-accounting.log.
+
+
+### Multiple independently compiled companions
+
+A semantic-linkage source can repeat the existing semantic-link-unit
+directive once per distinct companion, with its own compiler:optimization
+choices. The ordered Cartesian product of those choices uses the ordinary
+cell profile, checkpoint and exact failure replay; no new matrix or runner
+exists. The original one-companion profile spelling and source marker
+are unchanged. Invalid/duplicate units and profiles fail selection.
+Companion order is part of the checkpoint source identity.
+
+Three additional roots reuse unchanged misc/compat originals:
+runtime-helper (both KCC opt and GCC O1 providers in one link),
+aggregate-stack, and relocation (either provider compiler). All caller
+optimization profiles are included under the shared base normalized71 ABI.
+The runner selects normalized71 libgcc whenever a GCC unit participates
+and retains required KCC runtime helpers whenever a KCC unit participates.
+The main compiler still selects the genuine compiler-owned freestanding
+C archive; this does not establish mixed hosted-library compatibility.
+
+The 210 new cells pass: 42 runtime-helper, 84 aggregate-stack and 84
+relocation. The five initially rejected PDP-6 RTL pilot cells reached
+ordinary BLT; the observer was qualified for that path without changing
+APR RTL. Fresh combined regression on the installed Charybdis toolchain:
+391/391 PASS (378 ABI, six rounded-FP runtime, seven ASH/ASHC).
+All 391 checkpoints reused on restart; host accounting and exact
+failure selection PASS. Original KS10 scripts remain because their
+coverage has not been migrated. The inventory still reports the same
+three pre-existing unowned KL10 sources. No compiler modification or
+commit/push/remote rollout. Evidence HOME/tmp/matrix-units.LfZkIGXW:
+full.log, final.log, final-accounting.log, final-exact.log, restart.log.

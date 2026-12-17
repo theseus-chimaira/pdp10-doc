@@ -11,6 +11,8 @@ The runner uses the following backend commands in PDP10_PREFIX/bin:
     kn10-kl-perf
     ts10-ks-batch
     p10perf-ks10-rtl-batch
+    p10perf-pdp6-rtl-batch
+    p10perf-ka10-rtl-batch
 
 The opt-in KS10 observer is kn10-ks-perf. The JS adapter source
 is p10run-js.cjs; the native protocol header is p10run-batch.h.
@@ -36,6 +38,146 @@ The optional RTL adapter uses the canonical KS10 MOS/refresh model
 described in P10PERF-KS10-RTL-BATCH.MD. The timing source inventory
 uses functional names; see P10PERF.MD. Earlier coverage and timing
 domains remain available as distinct regression/reference variants.
+
+## PDP-6 and KA10 Verilator compiler matrix (2026-12-17)
+
+The regular EMULATOR_MATRIX.tsv registers pdp6-rtl,
+ka10-rtl-ma10 and ka10-rtl-161c. Each backend uses the existing
+p10run batch protocol, compiler cell selection and isolated checkpoint
+domain. Named KA10 aliases select the corresponding installed memory
+model explicitly, even if P10PERF_KA_RTL_BUILD selects another model.
+The legacy ka10-rtl selector remains available for directed tests.
+The PDP-6 system connects the original fpdpga APR, Type 162 fast
+memory and Type 161C core. Its first headless batch implementation
+accepts bounded executive scalar execution and rejects unqualified
+control states, traps, external I/O, XCT, BLT and execution outside
+the linked image. Ordinary BLT was subsequently admitted as described
+below. No physical PDP-6 timing qualification is claimed.
+
+Build with daimos-tools/build-p10perf-ka10-rtl.py --cpu pdp6
+--memory 161c, or --cpu ka10 --memory ma10/161c, specifying
+--rtl, --destination and --jobs. Install the native adapters with
+the normal host tools; use make install-pdp6-rtl-model
+PDP6_RTL_BUILD=PATH and make install-ka10-rtl-model
+KA10_RTL_BUILD=PATH for model installation. Model sources, Verilator
+version and executable contribute to the runtime reference identity.
+The existing 16K limits and unqualified-state checks are retained.
+
+The regular compiler matrix and the existing SPECIAL_TESTS.tsv policy
+serve different purposes. The hardware-reference group contains
+p10perf-pdp6-rtl-batch and p10perf-ka10-rtl-batch, enabled as a named
+suite. The latter requires both KA10 memory models and the MA10 PCjs
+projection. Special tests retain precise interrupt, protection,
+register and timing assertions and negative controls; they do not
+replace the ordinary compiler sweep.
+
+Charybdis HOME/cross has the tested p10run, both adapters and all
+three native models installed. The PDP-6 registered smoke compares
+identical DXR images on SIMH, AAP and RTL; wrong-word, step-limit
+and out-of-image rejection controls pass. Eight KCC pilot cells
+(2 PDP-6, 3 MA10, 3 161C) pass both isolated and installed prefixes.
+List-only selection restricted to PDP-6/KA10: 146420 cells across
+six backends (50982 RTL). This is not a full matrix qualification.
+The complete combined KA10 reference gate still needs a fresh run
+with the current corrected SIMH and PCjs installations.
+The initial adapter power wiring and MB sampling errors were fixed
+before qualification; the original PDP-6 APR was not changed.
+No remote rollout or commit/push. Evidence HOME/tmp/pdp6-rtl.XvwQbh61,
+including previous-install, selection.log, installed-pdp6-gate.log
+and installed-*.log. The pending full reference work remains limited
+to PDP-6 and KA10.
+
+## Regular standalone architectural and runtime cells
+
+The regular matrix admits semantic-assembly entries once per native
+CPU and compatible backend, with compiler=asm, opt=none. No C compiler
+or C startup is introduced. Explicit semantic-expect and
+semantic-step-limit assembly comments retain the original independent
+readback and instruction-budget policy; successful HALT is mandatory.
+The existing p10run, checkpoint and exact failure replay are reused.
+The first ASH/ASHC boundary/flag fixture passes all seven PDP-6/KA10
+CPU/backend combinations. Its four previously duplicated software
+cases no longer execute in the arithmetic-shifts special script;
+the other CPU and trap cases remain unchanged and were not rerun.
+
+The original PDP-6 negative rounded-FP runtime C source is admitted
+in native KCC opt/noopt on SIMH, AAP and RTL (6/6 PASS). The redundant
+shell wrapper is removed from the special and raw-caller registries;
+Git revision and SHA256 are preserved in retired-campaign-scripts.tsv.
+The original C assertion is unchanged. The combined selection with the
+three ABI roots passes 181/181 cells (168 ABI, 6 runtime, 7 assembly)
+on the current installed toolchain. Accounting and exact failure
+selection pass, including missing/malformed assembly policy and
+non-HALT rejection. Inventory still reports the three pre-existing
+unowned KL10 sources, and the raw caller audit reports a pre-existing
+ADJBP script digest mismatch. Optimization policy mismatches remain
+unaddressed; no assertion or historic evidence was discarded.
+No other CPUs, compilers or installed emulator binaries were changed.
+Evidence HOME/tmp/matrix-linkage.9PzkoDql, final-matrix.log,
+final-accounting.log, exact-selection.log, final-inventory.log,
+raw-audit.log, ash-matrix-final.log and fp-runtime.log.
+
+## Type 166 ordinary BLT admission and multiunit matrix
+
+Five PDP-6 RTL pilot cells from the runtime-helper and aggregate-stack
+matrix hit the deliberate BLT rejection, while the other five
+backends passed. The observer now accepts ordinary BLT and renews
+its bounded progress watchdog only at the APR BLT T5A iteration
+pulse; no more than 16384 iterations are admitted per instruction.
+Interrupts, protection/NXM, unqualified control states and XCT still
+fail closed. The original fpdpga APR was not changed. The 16K core
+and Type 162 fast memory wiring is unchanged.
+
+The registered PDP-6 reference test reuses blt_fixture and
+blt_mixed_fixture from the KA10 architectural test library; the
+overlapping fill spans octal 002000..004000 and checks first,
+middle, last and the untouched guard. All nine executions across
+SIMH, AAP and RTL pass with identical DXR input per guest, including
+the pre-existing smoke and failure controls. Installed candidate
+on Charybdis, prior model saved. No interrupted BLT or physical
+timing qualification is claimed.
+
+Fresh combined matrix 391/391 PASS on the installed toolchain:
+112 SIMH, 57 AAP, 55 PCjs, 57 PDP-6 RTL, 55 each MA10 and 161C.
+The six-backend list-only selection is 146811 cells (51149 RTL).
+Existing checkpoint/replay accounting and the PDP-6 reference
+gate pass. No complete compiler sweep or remote deployment.
+Evidence HOME/tmp/matrix-units.LfZkIGXW: blt-build.log,
+blt-gate.log, final-gate.log, final.log, selection.log, restart.log,
+previous-pdp6-model. The earlier raw ADJBP digest discrepancy is
+unchanged; inventory still flags the three unowned KL10 sources.
+
+## Basilisk scoped reference deployment (2026-12-17)
+
+Native SIMH PDP-6/KA10, p10run and the three Verilator models
+were rebuilt on Basilisk and installed under /usr/local with the
+current PCjs, p10perf and batch adapters. Existing AAP and compiler
+installations were retained. SIMH internal register checks passed.
+The matching-base sims, pcjs, daimos-tools and pdp10-testkit source
+deltas were transferred and verified bytewise. The FPGA source
+snapshot used for native RTL builds matches Charybdis; the different
+existing Basilisk fpdpga checkout was not modified.
+
+The installed 55-cell strict pilot (runtime-helper, negative rounded
+FP, ASH/ASHC) passes across six backends. Registered PDP-6 RTL gate,
+runner accounting, optimization auditor and p10perf reference test
+pass. Full registered KA10 gate passes on MA10 (including PCjs)
+and 161C, with 1041 individual successful execution/control records.
+These include the newly admitted PI data vectors and ordinary block
+I/O, protected and indirect accesses, fetch faults, and BLT restart.
+Reference results are modeled, not physically calibrated timing.
+
+List-only on Basilisk selects 146811 PDP-6/KA10 cells, 51149 RTL.
+A first full strict compiler baseline is useful now, but has not
+been launched; it is not a complete hardware qualification. Retain
+the directed reference policy and investigate unsupported RTL
+domains separately from semantic discrepancies. Freeze the toolchain
+and use a new checkpoint root for the first full sweep.
+
+Evidence: Charybdis HOME/tmp/basilisk-reference.YZRmB2TZ
+(archived logs); Basilisk HOME/tmp/reference-install.xnQlHmCv
+(native builds, snapshots and previous installation backups).
+No commit/push or other host deployment.
 
 ## JavaScript build and installation consolidation
 
@@ -179,6 +321,14 @@ The local CPU and Node exports share executeCycle with the existing
 interactive execution path. The bare-metal adapter clears BOOTS
 preload memory. P10RUN_PCJS and P10RUN_PDP10_JS allow explicit source
 tree overrides.
+PCjs defaults to 262144 populated words. Set
+`P10RUN_PCJS_MEMORY_WORDS=16384` for a 16K KA10 configuration
+matching the RTL NXM witnesses. The decimal capacity must be a
+multiple of 16384 between 16384 and 262144 inclusive. The runner
+rejects images and readbacks outside populated core. Guest accesses
+to absent memory remain CPU operations and set APR NXM; direct
+batch readbacks are not guest accesses. This source change is
+qualified locally; not yet installed.
 
 Native builds use existing CPU cores, compiled in isolated source
 copies with minimal execution-control hooks; the existing interactive
