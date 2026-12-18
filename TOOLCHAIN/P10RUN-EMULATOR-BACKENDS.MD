@@ -854,3 +854,37 @@ Private probe logs: Charybdis HOME/tmp/rtl-divide-audit.rug1cjy3.
 No RTL source or installed emulator has been changed. Original
 timeout and setup_fail counts remain separate from arithmetic
 failures; ongoing retries are not combined with archived counts.
+
+## Runtime-generated instruction fetch
+
+The native PDP-6, KA10/161C and KA10/MA10 batch runners distinguish
+the initialized DXR extent (endcode) from the complete allocated
+guest extent, including BSS (endimage). The initial entry must remain
+in initialized words; ordinary runtime instruction fetch, HALT and
+the corresponding control-state records may refer to allocated BSS.
+KA10 XCT targets use the same allocation bound. This admits GCC
+nested-function stack trampolines, which generate MOVEI and JRST
+instructions at runtime. Ordinary successful fetch beyond the
+allocation remains rejected; KA10's independently observed
+protection/NXM fault paths retain their existing handling.
+The original 16K physical limit, instruction budgets, instruction
+qualification and trap/control-state restrictions are unchanged.
+
+The directed testkit regression tools/test-rtl-allocated-image.py
+checks a generated BSS HALT, a generated BSS loop at the instruction
+limit, and rejection of fetch immediately beyond the allocation.
+All twelve SIMH/RTL controls pass on each installed host. On
+Basilisk, all 36 originally rejected GCC DXRs now halt with the
+expected readbacks and instruction counts identical to AAP.
+The three RTL models were rebuilt on each host and installed
+together with their matching adapters (daimos-tools 4caedcf,
+pdp10-testkit 07beca9c). No full sweep qualification is claimed.
+
+The separate 24 large-stack failures reproduce actual NXM in the
+16K memory model, not an instruction-fetch defect. The eight sampled
+wall-timeouts have successful byte-identical AAP/SIMH references;
+bounded PDP-6 RTL execution on Basilisk advances normally at about
+590 instructions/s. The multi-million-instruction software
+reference counts explain why these runs can exceed the two-hour
+wall deadline; this measurement alone does not qualify their full
+RTL execution. No new matrix admission policy was introduced.
