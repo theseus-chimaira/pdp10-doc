@@ -179,6 +179,57 @@ Evidence: Charybdis HOME/tmp/basilisk-reference.YZRmB2TZ
 (native builds, snapshots and previous installation backups).
 No commit/push or other host deployment.
 
+## Backend process lifetime (2026-12-18)
+
+Wall timeout covers the adapter and its simulator descendants in a
+dedicated POSIX process group. p10run establishes the group on both
+sides of fork, kills it on timeout, and reaps its direct child. The
+deadline uses CLOCK_MONOTONIC, not accumulated polling sleeps. SIGINT,
+SIGTERM and SIGHUP received while waiting also clean up the group before
+the runner exits; the outer matrix's SIGTERM grace period remains valid.
+An uncatchable SIGKILL of the runner itself cannot perform this cleanup.
+The batch wall-timeout status remains 124/WALL_TIMEOUT.
+
+The registered p10run-backends regression now includes an adapter with
+a deliberately sleeping subprocess. The old runner fails its pipe-EOF
+control; the repaired runner passes timeout and external-SIGTERM cases
+on Charybdis and Basilisk. The installed repair on both hosts also
+passes a real PDP-6 RTL wall-timeout control. Charybdis passes the full
+15-case PDP-6 SIMH/AAP/RTL reference gate with the candidate.
+
+The runner was atomically replaced on Charybdis (HOME/cross) and
+Basilisk (/usr/local) while the operator-approved existing compiler
+sweeps continued. Their results span two runner implementations; replay
+pre-repair timing/timeout results before comparable qualification. No
+compiler, emulator model, guest semantics or step budget was changed.
+
+## RTL compiler-matrix wall budget (2026-12-18)
+
+The regular semantic matrix gives PDP-6 and KA10 RTL 180 seconds of
+simulator wall time and 190 seconds for the enclosing cell. The extra
+ten seconds cover assembly/linking, launch and cleanup. AAP retains
+600/602 seconds, and software-emulator defaults and the special KCC
+wrap-test allowance are unchanged. Explicit P10_SWEEP_TIMEOUT and
+P10_SWEEP_CELL_TIMEOUT overrides remain supported; set both together.
+Guest instruction and compile budgets are unchanged. The KA10 adapter
+no longer has an independent 60-second subprocess limit: the p10run
+process-group deadline is the authoritative wall-time limit.
+
+Runner accounting passed with the new policy on Charybdis; the focused
+wall-budget control passed on Basilisk. Both KA10 memory models passed
+the smoke and wall-timeout controls on Charybdis. The adapter source
+and executables were deployed to both hosts; the changed adapter digest
+does not identify a changed RTL model. Both active sweeps were stopped
+and resumed from their existing checkpoint roots with explicit 180/190
+second limits. Charybdis preserved 4822 MA10 PASS cells, scheduled 1034
+failures and four interrupted cells for replay, and queued 161C next.
+Basilisk preserved 154 PDP-6 retry PASS cells, scheduled 62 timeouts
+and eight interrupted cells for replay, and retained the remaining
+exact-cell retry stages and compile limits. Prior completed stages
+remain intact. The new
+active runner arguments and outer limits were observed on both hosts;
+no orphan simulator processes remained. No full sweep qualification.
+
 ## JavaScript build and installation consolidation
 
 On 2026-12-16 the PCjs and PDP10-JS build scripts were consolidated
@@ -725,3 +776,81 @@ prefix. AAP, KLH10 KS/ITS and TS10 rebuilt; PCjs and PDP10-JS use
 current source trees. The existing reviewed-manual-roots entry is
 migrated by name/path only; no additional manual roots approved.
 Evidence HOME/tmp/p10perf-common-consolidation.WmZTw4.
+
+## RTL runtime-budget exclusion
+
+The compiler matrix marks the previously active GCC profiles of
+`tests/todo/generic/20011008-3.c` as `rtl_too_long`.
+This is a runtime-budget exclusion, not an ISA or compiler limitation.
+The unchanged source previously passed 20 SIMH and 8 AAP cells.
+Eight PDP-6 RTL cells exceeded 3600 seconds. With VLEN=1235 the
+source performs 1,522,755 comparison calls; archived GCC assembly
+suggests roughly 24-49 million executed instructions. Long successful
+RTL runs on Basilisk yielded median rates of 668 instructions/s on
+PDP-6 and 1701 on KA10 MA10, implying about 10-20 hours and 4-8 hours
+respectively. These are estimates under concurrent load, not measured
+completion times. Software emulator runs remain enabled; historical results and the
+source are retained.
+KCC profiles are unchanged. Reconsider if RTL throughput or test
+budget changes substantially.
+
+The GCC profiles of `tests/semantic/upstream/generic/961017-2.c`
+are likewise marked `rtl_too_long` where previously active. Four KA10 MA10 cells
+had exceeded 600 seconds at the 15:48 CET checkpoint on 2026-12-18.
+For the 36-bit unsigned-long branch, subtraction by 0x4000 wraps to
+zero after 4,194,304 iterations. At an assumed 4-8 instructions per
+iteration and the measured median RTL rates above, the estimated
+runtime is 7-14 hours on PDP-6 and 2.7-5.5 hours on KA10 MA10.
+The instruction count is an estimate, not an assembly measurement.
+This is a runtime-budget decision, not a confirmed compiler defect.
+KCC profiles and the original source remain unchanged.
+
+The runner skips `rtl_too_long` semantic cells only on RTL backends,
+reports `rtl_too_long_skipped` separately from failures, and accounts
+for exclusions in all-backend progress totals. Use
+`--include-rtl-too-long` for explicit long qualification runs, including
+exact cell replay. Genuine unsupported profiles remain unsupported.
+
+Existing GCC software-emulator checkpoints on Basilisk record 40 PASS
+cells per test (20 SIMH, 8 AAP, 12 PCjs). The three original PCjs
+timeouts for 20011008-3.c passed in the focused retry and their verified
+checkpoints were merged into the original PCjs checkpoint directory.
+No test was rerun for this accounting update. The 112 selected
+software-emulator cells per test are a scheduling count, not a PASS
+count; unobserved backend/profile combinations are not test results.
+
+## Distributed RTL division failures
+
+The original Basilisk GCC sweep recorded 30 PDP-6, four KA10 MA10
+and four KA10 161C run_fail cells. For all 38, corresponding software
+emulator assembly and linked DXR SHA-256 hashes match exactly.
+All 30 PDP-6 cells pass SIMH and AAP. Both KA10 profiles of
+950426-2.c pass SIMH and PCjs but fail on both RTL memory models.
+The two gnu-packed-bitfield.c KA10 profiles fail consistently on
+SIMH, PCjs and both RTL models; they are not RTL-specific.
+
+Direct four-instruction guest probes (two MOVE instructions, full
+pair DIV, HALT) reproduce both RTL-specific arithmetic signatures
+on the installed Charybdis models, independently of C compilation
+and the guest runtime. The PDP-6 sign-extended minimum dividend
+(-2^35) divided by 2 or 3 yields zero quotient and remainder rather
+than the mathematical result; the adjacent negative value and
+ordinary negative controls pass. This is full-pair DIV, not the
+documented separate Type 166 IDIV minimum-dividend behavior.
+In fpdpga/pdp6/apr.v the existing FIX_DS branch at DST5A checks
+all 36 bits of AR instead of the carry/low magnitude bits; this is
+the candidate fault location, not yet a qualified repair.
+
+On the KA10 (both MA10 and 161C), (-2^31)/(-2000000000) returns
+18 and -507222016 instead of 1 and -147483648. In the MA10
+boundary probe (-2^28)/3 and larger negative powers through -2^34
+fail, while the two adjacent values and -2^35/3 pass. The
+div_low_zero_cond in fpdpga/ka10/ka10.v allows the floating-point
+low-word zero predicate to affect integer DIV; this is the
+candidate fault location. The positive and ordinary negative
+controls pass.
+
+Private probe logs: Charybdis HOME/tmp/rtl-divide-audit.rug1cjy3.
+No RTL source or installed emulator has been changed. Original
+timeout and setup_fail counts remain separate from arithmetic
+failures; ongoing retries are not combined with archived counts.

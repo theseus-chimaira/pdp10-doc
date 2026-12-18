@@ -1970,3 +1970,65 @@ and ka10-integration 6f00d6ee. No runtime, emulator, timing
 or live installation change. This closes the enumerated unpacked
 wide-field O0 failures, not universal extended compiler qualification.
 Evidence HOME/tmp/gcc-kl10-unpacked-wide.zEPneecH, manifest GCC-KA10-HALFWORD.json.
+
+### Halfword immediate recognition (2026-12-18)
+
+The Basilisk GCC sweep recorded four compile ICEs: TRO.c and
+immediate.c, both PDP-6 and KA10, gcc-base-o2. In each case combine
+recognized *pdp10_replace_lh for the RTL (x & RIGHT_HALF) | C with
+a right-half constant. The L constraint was checked only at reload;
+no legal alternative existed, causing find_reloads at reload.c:3548
+to abort. Require the existing pdp10_const_ok_for_letter_p(C, 'L')
+helper in the recognition condition, as in the matching peephole.
+The HRLI fold remains available for a true left-half replacement;
+ordinary right-half OR after promotion uses the existing zero/sign
+extension and OR patterns. No target, optimization or reload bypass.
+
+The new gcc-halfword-constant.c semantic matrix fixture tests unsigned
+and signed promotion, left-half replacement and mixed-half constants
+with literal expected values. The previous compiler fails both base
+O2 cells with the original ICE. The patched compiler passes all 84
+selected PDP-6/KA10 SIMH cells (original codegen tests, new fixture,
+narrow-register and constant-halfword-store controls), 8 AAP PDP-6
+cells and 24 KI10/KS10 SIMH fixture cells on Charybdis. A native
+Basilisk build passes the exact four archived ICE cells plus all
+20 PDP-6/KA10 SIMH fixture cells. For the base O2 reproducer, HRLI
+is retained for the genuine left-half constant and IORI follows
+halfword extension for right-half constants.
+
+Private evidence: Charybdis HOME/tmp/gcc-halfword-reload.JyEj00ok
+and Basilisk HOME/tmp/gcc-halfword-reload.v769BDuR. Both native
+candidate compilers were tested in private prefixes with existing
+runtime archives. The active Basilisk sweep retains its installed
+compiler; no live publication, full matrix rerun or timing qualification.
+
+### GCC loop and logical shift policy (2026-12-18)
+
+The 14 Basilisk SIMH policy_fail cells were false positives, not
+compiler defects. Thirteen constant-loop cells used correct conditional
+backbranches instead of JRST; the native PDP-6 O2 shift cell used
+indexed LSH with a correctly constructed sextet offset. Independent
+guest replay of the archived assembly confirmed the loop writes and
+canaries and the logical shift results.
+
+The existing gcc_constant_loop_backedge policy now matches a branch
+to the same previously defined local label and a subsequent POPJ.
+It admits JRST, conditional JUMP/AOJ/SOJ and AOBJ branches; forward
+branches, non-branch instructions and comment-only matches do not
+satisfy the rule. The historical pdp10-lshr-subreg-plus-1 source keeps
+its identity and original function but is registered as semantic in
+its four native O2 cells. It checks 256 consecutive and five boundary
+indices against independent sextet expectations without prescribing
+SUBI or forbidding indexed LSH. The compiler's SUBREG recognition
+guard is unchanged.
+
+Qualification: exact Basilisk SIMH replay 14/14; Charybdis SIMH
+48/48 across all registered loop profiles and four native shift cells,
+plus PDP-6 AAP 1/1. A deliberately incorrect mask in a private copy
+produced run_fail with a strict nonzero runner exit. The declared
+codegen audit passes (534 directives, 27 asserted arguments); its
+inventory now excludes non-codegen directives and accounts for the
+two existing GCC string comparison helper-symbol assertions.
+Private evidence: Charybdis HOME/tmp/gcc-policy-check.ohBii6wB and
+Basilisk HOME/tmp/gcc-policy-repair.IT0oPd2g. The active sweep,
+installed toolchain and archived results were not changed.
