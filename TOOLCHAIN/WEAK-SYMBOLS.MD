@@ -1,0 +1,32 @@
+# Weak symbols
+
+For local-address targets (PDP-6 and KA10), GCC emits .weak for weak
+bindings and .equ for fixed aliases. DAS accepts .weak in relocatable
+object output only. A reference to a weak definition remains a named
+relocation even when the definition is in the same object. A local
+implementation used by an alias is bound by .equ, not .set.
+
+DOBJ weak definitions and weak undefined symbols use symbol kinds 3 and
+4, respectively. Undefined weak symbols have absolute section and zero
+value. Weak-bearing objects have a W magic suffix (untagged) or X (ABI
+tagged), rather than the legacy magic or A suffix. Old readers must
+reject the new magic rather than mistake the binding for strong.
+Native readers support the untagged weak format on the local targets.
+
+A strong definition wins over any weak definition; the first weak
+definition wins in the absence of a strong one. Multiple strong
+definitions remain errors. A weak undefined symbol alone does not
+cause archive extraction. Archive indices include weak definitions:
+a strong reference can extract a member providing a weak definition.
+The linker resolves weak references against definitions already linked,
+or to zero when absent. Existing strong undefined references remain
+errors. An unindexed, direct local POINT reference to a missing weak
+symbol becomes an all-zero word, not a byte selector with address zero.
+Its named RH18 relocation uses target section 4 to indicate whole-word
+nulling on absence. Ordinary references retain their normal addends
+and relocation semantics.
+
+Host DAS, object tools and resident DLINK are covered by
+pdp10-testkit/tools/test-weak-binding.py. The suite includes independent
+archive fixtures and compiled C runtime tests on PDP-6 and KA10.
+Extended global-address byte-pointer behavior is outside this scope.
