@@ -30,3 +30,13 @@ Host DAS, object tools and resident DLINK are covered by
 pdp10-testkit/tools/test-weak-binding.py. The suite includes independent
 archive fixtures and compiled C runtime tests on PDP-6 and KA10.
 Extended global-address byte-pointer behavior is outside this scope.
+
+The native DAS six-overlay bundle uses a shared resident text packing
+implementation and a pass-one-only layout resolver. The 10048-word
+window, 273-word protected tail and 14336-word rounded user allocation
+are unchanged; layout and cold overlays use 9726 and 9730 words.
+The native relocation writer admits the weak direct POINT relocation.
+In a PDP-6 DAIMOS guest, native DAS and resident DLINK generate two
+objects and two linked images identical to host references, including
+absent and overriding definitions; the filesystem is CLEAN after HALT.
+The guest test is daimos-testkit/tests/validation/das-weak-binding/run.sh.
