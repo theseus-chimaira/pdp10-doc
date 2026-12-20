@@ -486,6 +486,67 @@ Artifacts: testkit workdir/optimization-report/pointer-pre-fix
 va-copy-private-test, va-copy-private-policy-* and
 va-copy-private-measure-*-audit).
 
+## Fixed stack argument exhausting the legacy register window
+
+A fixed stack-passed argument of at least four target words consumes
+the complete legacy argument register window, whether the incoming
+va_list is tagged or already points into the stack. Normalize the
+tagged cursor to its actual stack position and subtract the argument
+size once. The existing distance-field decoding is shared with the
+general register/stack path; the redundant remaining-slot extraction
+and impossible partial-window branch are not emitted. Smaller or
+variable-sized arguments retain their existing handling. No ABI or
+va_list representation change.
+
+Same-profile PDP-6 AAP V3 measurements for gcc-va-window-exhaustion
+(base and native, matching model, runtime and named semantic oracle):
+
+| Profile | Resident words before / after | Logical ticks before / after | Peak stack before / after |
+| --- | ---: | ---: | ---: |
+| -O2 | 1051 / 1026 | 13686824 / 13185888 | 34 / 34 |
+| -Os | 1073 / 1045 | 13956972 / 13392422 | 34 / 34 |
+
+All 220 previous varargs/component cells have unchanged resident
+words, logical ticks and peak stack. The new fixture tests four- and
+five-word aggregate arguments at each register-window boundary,
+including exhausted cursors, by-address consumers, copies, and
+subsequent scalar/wide arguments. All 44 SIMH cells and four paired
+PDP-6 AAP cells pass. The existing codegen Policy forbids decoding
+the remaining register count in the two fixed-aggregate consumers:
+10/10 baseline failures, 10/10 candidate passes.
+
+KA10 PCjs: all six semantic profiles pass in both builds. GCC base
+-O2/-Os resident extents are 1051/1073 to 1026/1045, native and PDP-10
+profiles are 1055/1081 to 1030/1049. These are size measurements,
+not KA10 timing or peak-stack qualification. In the complete PDP-6
+-O2/-Os source-only selection 8289/8289 cells compile; all 8273
+matched previous assembly artifacts are byte-identical. The other
+16 cells register the two new semantic/codegen fixture pairs.
+No regression gate was relaxed. The compiler candidate is not
+installed. Artifacts: testkit workdir/optimization-report/pointer-pre-fix
+(va-exhaustion-audit, va-exhaustion-changed-sources.tsv,
+va-window-*-audit, va-window-policy-*, va-window-all-targets,
+va-exhaustion-sources-sources-v1).
+
+## Largest historical RAM-growth cases: refreshed PDP-6 audit
+
+Select the 30 largest distinct available GCC source tests by absolute
+historical linked-word growth, with the corrected O2-to-Os size
+direction. The PDP-6 registered base/native selection yields 200
+semantic cells across O0/O1/O2/Os. With the qualified private
+va_copy compiler all 200 pass, and the 200 cross-level comparisons
+have complete AAP V3 stack/model evidence. The corrected auditor
+reports 53 resident-size, 51 object-size, 47 tick and 49 stack
+violations; the sample is intentionally biased toward large
+historical growth and is not the full corpus. The most serious
+remaining confirmed linked-size and timing case is
+gcc-pdp6-typed-residual-cse-v1554: native -O1 to -O2 resident 875
+to 1017 words (+142), ticks 8980868 to 10377851 (+15.6%).
+The constant-origin functions retain runtime byte-pointer adjustment
+and equality tests at O2, while O1 folds them to direct symbolic
+byte loads. This observation identifies the next investigation,
+not a new qualified repair. Evidence: current-largest-ram-audit.
+
 ## Standalone assembly optimization ranking
 
 For PDP-10 assembly skill work, first require correctness and the
