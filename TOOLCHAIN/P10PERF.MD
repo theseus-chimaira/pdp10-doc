@@ -6,6 +6,442 @@ manual-based estimates, KLH10 diagnostic-class estimates, and the
 KS10 RTL execution model. Different model hashes and timing domains
 are not interchangeable.
 
+## Compiler timing evidence gate
+
+SIMH SHOW TIME deltas screen large archives but do not qualify compiler
+execution-speed regressions or improvements. Use the existing p10perf
+model and compare operation on matched successful semantic workloads;
+require complete pricing, matching model identity and ABI/runtime,
+and fixed companion inputs. Retain linked resident and independently
+observed peak stack evidence for RAM acceptance. Unpriced or unmeasured
+results remain unverified. This evidence gate does not impose a new
+cross-level timing rank or relax absolute per-profile acceptance checks.
+
+The December 20 archive investigation measured 28 selected pairs using
+PDP-6 AAP logical ticks or KA10 PCjs nominal ns. Of these, 13 SIMH
+slowdowns reversed under the instruction-cost model. Comparisons used
+the archived linked images and original HALT/readback oracles. A separate
+fresh c99 long-long pair on each target confirmed that Os's division
+helper selection can increase linked resident size despite reducing the
+caller object. Always account for linked runtime, not only object length.
+
+### Native wide division size-cost correction (December 20)
+
+The GCC native71 DImode signed division expander advertised an insn
+that always failed in that ABI. The generic power-of-two expansion
+then treated it as a cheap direct operation at Os, falling back to
+libgcc instead of the legal bias/shift sequence. Restrict divdi3 to
+its supported raw72 ABI and price native71 signed DIV/MOD at Os as
+seven caller instructions (six argument/result copies plus PUSHJ,
+matching the existing wide-divide timing model). Shared helper text
+is not charged once per call; assess first-reference cost after link.
+
+The original c99-long-long test now has 579 resident words at Os
+(previously 737, O2 remains 581); PDP-6 AAP logical cost is 298669
+(previously 531230, O2 303349), peak AC17 depth 2 (previously 9).
+KA10 PCjs nominal cost is 114640 ns (previously 190870, O2 116000).
+The linked helper family disappears. The caller grows from 45 to 53
+words, illustrating why caller-only size is not resident RAM.
+
+Isolated candidate qualification: 94 matched helper-user cells on
+PDP-6 and KA10, 5 changed (all the original regression across CPU
+profiles), 89 unchanged assembly. One matched KA10 timeout passed
+on both sides with a longer budget; its timing includes unpriced
+operations and is not qualified. The new signed-wide-power2 fixture
+and original fixture passed 16/16 native71 semantic cells; raw72
+fixture passed all four PDP-6 optimization profiles, and focused
+codegen passed 32/32 cells. The existing codegen Policy now also checks
+that optimized native71 power-of-two quotients do not import division
+helpers: baseline failed all five Os profiles, candidate passed all
+15 O1/O2/Os profiles. No full compiler sweep or installation is implied. Evidence: pdp10-testkit/workdir/optimization-report/runtime-helper-fix.
+
+### Late native halfword selector proof (December 20)
+
+The local Type 166 HImode store dispatcher has large inline logical
+S=1 fallback bodies even when the pointer is actually native. A late
+store-only consumer reuses the known-selector construction proof after
+CSE and reload. It accepts known complete register definitions across
+label-free conditional fallthrough and calls preserving the tracked
+allocated AC; it stops at all labels, unknown/partial definitions,
+clobbers and setjmp. The original memory operand and source bits are
+retained in the existing nativehi_store pattern. This adds no live AC,
+stack word or target access; logical and ambiguous pointers retain the
+original dispatcher and optimized stream.
+
+Fresh same-runtime native71 base PDP-6 measurements, against the
+private wide-division candidate:
+
+| Fixture | Level | Resident words before / after | AAP ticks before / after | Peak stack |
+| --- | --- | ---: | ---: | ---: |
+| runtime-stackvar-scalar-deref | O1 | 4392 / 4140 | 21590583 / 21538263 | 14 / 14 |
+| runtime-stackvar-scalar-deref | O2 | 4324 / 4072 | 21786507 / 21737909 | 17 / 17 |
+| runtime-stackvar-scalar-deref | Os | 3892 / 3778 | 21724871 / 21667661 | 18 / 18 |
+| runtime-stack-byte-halfword-stores | O1 | 3753 / 3585 | 24817598 / 24779158 | 16 / 16 |
+| runtime-stack-byte-halfword-stores | Os | 3330 / 3254 | 24929241 / 24894881 | 16 / 16 |
+
+KA10 base has the same five resident word improvements; its PCjs
+profiles include unpriced work and do not supply qualified speed or
+peak-stack comparisons. The largest O2 deficit is reduced but not
+eliminated; its new Os comparison remains 3778 versus 4072 words.
+Further unknown-pointer dispatch optimization requires independent
+proof and qualification; do not make genuine S=1 stores slower or
+remove required volatile selector reads.
+
+The combined candidate also repairs the POINT radix defect documented
+in WEAK-SYMBOLS.MD. Of 231 matched semantic cells, 215 linked images
+are identical, ten smaller (five on each CPU), and six formerly
+failing dynamic-member-address cells now pass. All 216 PDP-6 dispatch
+users and all 15 focused KA10 cells pass. All five changed PDP-6
+optimization cells improve measured cost with no stack increase.
+The existing codegen Policy rejects all nine baseline fallthrough
+store profiles and accepts all nine candidate profiles. Full sweep
+and production installation remain open. Evidence: pdp10-testkit/
+workdir/optimization-report/native-selector-fix.
+
+### Constant halfword stream preparation (December 20)
+
+A late, bounded straight-line reaching-definition proof recognizes
+complete HI/SI register constants after reload. It preserves the
+original store operand and native DPB, and never crosses a call,
+jump, label, basic-block boundary, inline assembly or partial
+definition. Native-selector proof runs first. For unknown or logical
+S=1 pointers the speed template prepares one scratch value per run
+of identical bits rather than rotating it for each deposit. For Os,
+a uniform zero or one stream uses a six-word countdown with the
+source bit in its low bit. All variants retain the exact ordered
+one DPB and fifteen IDPB operations and the same two saved words;
+the original source AC is unchanged. The Os template replaces ten
+instruction words and a sentinel literal. Length attributes account
+for the exact template word counts. Nonuniform Os and variable
+source stores are unchanged.
+
+Same-runtime candidate compared with the private native-selector
+and POINT-radix correction, across 222 PDP-6 AAP semantic cells:
+151 identical linked images, 71 smaller, 2237 aggregate resident
+words saved (O1 1129, O2 1026, Os 82), no RAM or peak stack increase.
+Of the changed cells, 38 have lower ticks, three unchanged, and 30
+higher ticks, by at most 0.0327%. Every higher-tick pair has identical
+executed opcode counts, memory access counts and nominal memory service
+cost; the changed instruction sequence is not executed in these pairs.
+The measured timing differences remain reported as layout-associated
+cost variation, not suppressed or treated as a general speed tolerance.
+The existing AAP variable-carry model accounts for address-dependent
+arithmetic cost. No new timing acceptance threshold was introduced.
+
+Dedicated native/packed volatile constant-store fixture (base PDP-6,
+same matched workload, including crossing fields and neighbours):
+
+| Level | Resident words before / after | AAP ticks before / after | Peak stack |
+| --- | ---: | ---: | ---: |
+| O1 | 1682 / 1620 | 61961339 / 60774691 | 31 / 31 |
+| O2 | 1551 / 1489 | 58635474 / 57447666 | 10 / 10 |
+| Os | 1361 / 1349 | 74192990 / 70316130 | 9 / 9 |
+
+Both PDP-6 families pass the focused semantic fixture. Independent
+SIMH test passes all 12 PDP-6 and KA10 profiles. Existing codegen
+Policy forbids ROT and requires DPB/IDPB for the uniform stream;
+all nine applicable base/native local Type 166 profiles pass, whereas
+the previous compiler failed all nine. Native KA10 non-Type-166
+code generation is not subject to that mnemonic requirement.
+KA10 PCjs: 180/180 matched successful semantic cells, 141 identical
+images, 39 smaller (1444 aggregate resident words saved); its timing
+and peak-stack coverage does not qualify changed pairs.
+
+The base PDP-6 stackvar-scalar-deref benchmark is now O2 3986, Os
+3774 resident words, versus the original 4324 and 3892. Of 74
+matched O2/Os pairs in this sample, the sole previous size-rank
+inversion remains kcc-byteptr-negative-live-v66e (2219 versus 2125
+resident words, base profile). The excess is 94 instructions in main,
+including repeated selector/coordinate construction across calls.
+The uniform store optimization does not repair that distinct defect.
+Full-suite qualification and production installation remain open.
+Evidence: pdp10-testkit/workdir/optimization-report/native-selector-fix
+(constant-store-final-comparisons.tsv and constant-store-ka-audit).
+
+### Repeated native9 selector profitability across calls (December 20)
+
+The size PRE profitability filter previously rejected every fully
+redundant calculation spanning more than one call, irrespective of
+the instruction count eliminated. A complete symbolic native9
+selector costs five or six instructions; its result is pure and can
+be retained by PRE's existing reaching-definition and availability
+analysis. Account for a replacement MOVE, two spill/reload words
+per crossed call, two saved-AC words, and a four-word safety margin.
+Limit the exception to at least eight deleted instances of
+UNSPEC_SYMBOLIC_NATIVE9_SCRATCH; all other expressions, partial
+redundancies and short-chain restrictions are unchanged.
+
+A three-deletion experiment shrank two additional fixtures but
+raised peak stack in null-pointer-join. A four-deletion guard
+eliminated those changes, but a dedicated six-call mutable-byte
+fixture still saved 22 resident words while raising its stack from
+five to six. The eight-deletion guard retains the long-chain
+improvement and leaves the new short-chain fixture identical to
+baseline. No stack-policy relaxation was applied. A separate
+attempt to rewrite negative byte-pointer offsets during initial
+expansion emitted identical code: the required definitions were
+in distinct deferred RTL sequences. It was reverted rather than
+retained as dead optimization code.
+
+| Profile, kcc-byteptr-negative-live-v66e | Resident words | AAP ticks | Peak stack |
+| --- | ---: | ---: | ---: |
+| PDP-6 base/native Os, previous | 2219 | 100882923 | 13 |
+| PDP-6 base/native Os, new | 2155 | 96516933 | 13 |
+| PDP-6 base O2 | 2125 | 94024304 | 18 |
+| PDP-6 native O2 | 2228 | 101282785 | 19 |
+
+The base Os excess of 94 words is now 30 (68.1% removed).
+The remaining duplicated calculations concern different adjusted
+indices and repeated byte loads, rather than the shared selector.
+They need a separate local equivalence or availability proof.
+
+All 157 matched PDP-6 selector-user cells passed; 155 linked
+images were identical, two smaller and faster with identical peak
+stack. On KA10, 125/127 matched cells pass; 124 images identical,
+one smaller (base Os), and two unchanged memcpy-2 PCjs timeouts
+remain unqualified. The stricter candidate recompiled all 284
+archived cells with byte-identical assembly, including timeout
+cases, so the existing measured comparisons apply. KA10 timing
+and peak-stack coverage remain incomplete. The new mutable-byte
+fixture passes all six PDP-6 AAP profiles and 12 independent SIMH
+profiles, with unchanged size, time and stack at Os. Existing
+codegen Policy uses a bound on native selector-table reads in the
+original long-chain fixture: baseline fails, candidate passes
+all three applicable Os profiles. Evidence: pdp10-testkit/workdir/
+optimization-report/pointer-pre-fix. No full sweep or production
+installation is implied.
+
+### Reuse of locally adjusted native9 coordinates (December 20)
+
+Before GCSE, the already computed typed negative byte-pointer
+adjustments and separately built symbolic selectors can represent
+the same physical pointer. Prove the origin from the exact
+native9 scratch selector, the same unchanged index, symbol and
+selector table, and the complete copy/HRRI/zero-Y carrier/IBP/
+ADD/left-half merge sequence. Four byte slots per 18-bit word
+address form a 20-bit ring, so the coordinate is accumulated
+modulo 2^20. Restrict reuse to a bounded call-free basic block,
+complete SI pseudos, and an unchanged reaching value. Do not
+reuse byte loads or add pseudos, scratch registers or memory
+accesses. This proof replaces a redundant selector by a register
+copy and lets ordinary DCE remove the dead index calculation.
+
+| PDP-6 base/native Os, kcc-byteptr-negative-live-v66e | Resident words | AAP ticks | Peak stack |
+| --- | ---: | ---: | ---: |
+| Original | 2219 | 100882923 | 13 |
+| Qualified cross-call PRE | 2155 | 96516933 | 13 |
+| Local adjusted-coordinate reuse | 2113 | 93734085 | 13 |
+| Unchanged base O2 | 2125 | 94024304 | 18 |
+| Unchanged native O2 | 2228 | 101282785 | 19 |
+
+The 94-word base Os excess has been eliminated: Os is now 12
+resident words smaller than base O2 and 115 smaller than native
+O2. The latest candidate saves 42 words and 2782848 logical ticks
+per affected PDP-6 profile, with unchanged peak stack. The cost
+model records 168 fewer MOVE, 84 fewer HLL, 84 fewer ASH,
+84 fewer ANDI and 84 fewer MOVEI intervals; net 504 fewer
+instruction intervals, including layout-dependent timing effects.
+The reference is the same AAP V3 instruction-cost model and
+runtime archive as the prior qualified candidate.
+
+Across all 284 matched selector-user cells, 281 assemblies were
+byte-identical and three changed. PDP-6 AAP passes 157/157;
+155 images and measurements unchanged, two smaller and faster
+with unchanged peak stack. KA10 PCjs passes 125/127, 124 unchanged
+and one 42 words smaller. Two unchanged memcpy-2 timeouts remain;
+a third transient memcmp timeout passed the isolated retry.
+KA10 timing and high-water stack are not qualified. The existing
+mutable-byte semantic regression passes all six AAP and 12 SIMH
+profiles, with identical Os cost. The strengthened codegen
+Policy bounds the table reads at nine instead of 16: previous
+candidate fails all three applicable profiles and new candidate
+passes all three. No existing same-profile regression gate was
+relaxed.
+
+Cross-profile audit caveat: audit-optimization-quality-v3 currently
+applies a nonincreasing RAM rule from Os to O2, the wrong direction
+for size optimization. Its cross-profile result is not the
+same-profile before/after qualification; the latter is recorded
+in adjusted-same-profile.tsv. The O2 speed lead is also no longer
+present in this particular case, an independent O2 optimization
+opportunity. Full sweep and production installation remain open.
+Evidence: pdp10-testkit/workdir/optimization-report/pointer-pre-fix
+(adjusted-measured-audit, adjusted-corpus-audit,
+adjusted-same-profile.tsv, adjusted-mutable-audit and
+adjusted-policy).
+
+### Native PDP-6 O2 selector and recurrence pressure (December 20)
+
+Native speed-mode destructive native9 selectors obscure pure repeated
+expressions from GCSE. Expose eligible selectors with a private scratch
+index before PRE, using the existing native9 profitability threshold:
+more than eight distinct call-separated occurrences and no more than
+2*(count-1)-3 intervening calls. Repeated occurrences within the same
+call-separated region do not justify promotion. Extend the local
+adjusted-coordinate proof to the destructive form in speed mode only.
+A wider candidate reduced the six-call mutable-byte fixture's resident
+size but increased its stack from seven to eight words; it was rejected.
+
+Loop strength reduction can also retain the original BIV while building
+independent unit-stride biased GIVs, exceeding the actual allocatable
+call-preserved accumulator set. In native PDP-6 speed mode, reject
+low-benefit independent multiplier-one constant-bias recurrences in
+call-containing loops with a retained single-update +/-1 BIV when the
+whole eligible class exceeds that set. Preserve more profitable or
+combined GIVs. This removes six spilled recurrence updates in the
+long fixture, not a general restriction on strength reduction.
+
+Same-runtime, same-profile AAP V3 instruction-cost measurements for
+kcc-byteptr-negative-live-v66e:
+
+| PDP-6 profile | Resident words before / after | Ticks before / after | Peak stack before / after |
+| --- | ---: | ---: | ---: |
+| Base O2 | 2125 / 2113 | 94024304 / 93432290 | 18 / 13 |
+| Native O2 | 2228 / 2115 | 101282785 / 93455184 | 19 / 13 |
+| Base/native Os (previously qualified) | 2113 / 2113 | 93734085 / 93734085 | 13 / 13 |
+
+Native O2 is 7.73% faster and 5.07% smaller than its predecessor;
+its 13-word peak stack matches Os. Native Os is two resident words
+smaller than O2, while base is equal. The two O2 profiles now beat Os
+on modeled execution cost. KA10 base O2 also shrinks 2125 to 2113;
+KA10 native O2 is unchanged. No qualified KA10 timing or stack data.
+
+The measured candidate passed all 12 AAP, four PCjs and 24 SIMH
+focused semantic cells. All eight matched O2 measurements pass the
+same-profile comparisons; the short mutable-byte fixture is unchanged.
+The strengthened existing codegen Policy checks at most nine selector
+reads and forbids stack-resident AOS in the focused fixture; all six
+cells pass. An earlier candidate fails one native O2 cell. Final
+source-only sweep: 4131/4131 PDP-6 O2 cells compile (two parallel-run
+timeouts passed an isolated retry). Of 2043 matched base assemblies,
+2041 are identical; only the long semantic and focused codegen
+fixtures change. All 2087 matched strict-candidate native assemblies
+are identical, and the newly enabled native codegen cell compiles.
+All 284 previously qualified Os selector assemblies are identical.
+These are compile-only coverage, not a full execution sweep.
+
+Evidence: pdp10-testkit/workdir/optimization-report/pointer-pre-fix
+(native-o2-final-audit, native-o2-final-same-profile.tsv,
+native-o2-policy-final, o2-full-final-sources-v1,
+os-selector-final-sources-v1). Qualification uses the private
+compiler build; production installation and full runtime sweep
+remain open. The cross-profile auditor's RAM direction is unchanged.
+
+### Floor-divmod pair liveness in size mode (December 20)
+
+The compact 6/7/8-bit byte-pointer floor-divmod pattern previously
+used the low SI subreg of its output DI pair as a tied input.
+For eight sequential loops in gcc-sparse-static-v60z, life analysis
+treated all eight individually defined pairs as partly live at
+function entry. It inserted eight zero DI initializations before
+__main; global allocation then spilled five pairs and saved six
+extra ACs across calls, increasing the main frame from two to
+18 words. Disabling GCSE, loop optimization or regmove did not
+eliminate the defect.
+
+Use the original scalar dividend as the independent SI operand,
+as in pdp10_sdivmodsi4_const, and keep both SI outputs in the
+architectural pair. The emitter handles input overlap with either
+output AC, and reports the exact six- or seven-instruction length
+after reload. The same signed DIV and negative-remainder correction
+are retained. No speculative arithmetic or alternative semantics.
+
+| PDP-6 Os fixture/profile | Resident words before / after | AAP ticks before / after | Peak stack before / after |
+| --- | ---: | ---: | ---: |
+| Sparse static, both base/native | 2332 / 2269 | 185705960 / 167278856 | 20 / 4 |
+| Pointer arithmetic 2, both base/native | 829 / 800 | 101828101 / 82878078 | 13 / 5 |
+| Runtime array subword, base | 3440 / 3435 | 44245859 / 43962308 | 19 / 19 |
+| Runtime byte-pointer diff, base | 5222 / 5209 | 55577669 / 54533833 | 23 / 23 |
+
+Sparse static now saves 63 resident words, 18427104 modeled
+ticks and 16 peak stack words (80%); its Os image is 26 words
+smaller than base O2 and 40 smaller than native O2. All eight
+matched PDP-6 AAP semantic cells pass; six improve and two are
+unchanged. All eight SIMH cells and eight KA10 PCjs cells pass;
+four KA10 base images shrink and four cells are unchanged (no
+qualified KA10 timing or stack). The full matched 4128-cell PDP-6
+Os source sweep compiles on both builds, including two isolated
+retries per build: 4102 assemblies identical, 26 changed. All
+36 affected PDP-6/KA10 codegen Policy cells pass. The new
+gcc-floor-divmod-pair-liveness fixture reuses the sparse-static
+semantic source and rejects an excessive main frame; the old
+compiler fails three of three, the corrected build passes three
+of three. Focused O2 measurements are unchanged. No gate was
+relaxed and no cross-profile auditor direction changed.
+
+Evidence: pdp10-testkit/workdir/optimization-report/pointer-pre-fix
+(floor-divmod-focus-audit, floor-divmod-measure-before-audit,
+floor-divmod-measure-after-audit, floor-divmod-ka-before-audit,
+floor-divmod-ka-after-audit, floor-divmod-source-comparison.tsv,
+floor-divmod-policy, floor-divmod-liveness-verify-before and
+floor-divmod-liveness-verify-after). Qualified private compiler
+build, not production-installed; full runtime sweep remains open.
+
+## Stack word alignment and same-record byte offsets
+
+The GCC combine pass previously converted SP/FP/AP alignment from bits
+into the compiler's nine-bit storage units, then used that value as a
+numerical address alignment. PDP-10 stack/frame/argument registers hold
+word addresses; a 36-bit aligned object does not imply zero low address
+bits. A proposed legacy varargs cursor optimization exposed the defect:
+the combine pass changed the local address mask 0777777 to 0777776,
+losing the low bit of an odd word address. Correct the conversion after
+PUSH_ROUNDING, rather than disabling mask simplification. The isolated
+alignment correction improves 52 of 198 measured variadic cells without
+increasing resident words, logical ticks or peak stack in that corpus.
+
+A full source comparison exposed three additional -O2 alignment-test
+regressions (+3 words, +17432 ticks each). They came from unnecessary
+runtime subtraction of two native byte pointers to the same record.
+Extend the existing front-end component-address decomposition to accept
+an address of a declared record or union as offset zero, restricting the
+new case to coordinate-preserving conversions and exact nine-bit field
+offsets. The constant difference is now folded before RTL expansion;
+no assumptions about the numerical value of a stack address are needed.
+The original component-to-component behavior is unchanged.
+
+Same-profile PDP-6 AAP V3 measurements, using identical model, schema,
+runtime digest and verified oracle for all 216 matched cells, against
+the previous floor-divmod-qualified compiler:
+
+| Metric | Improved | Unchanged | Increased |
+| --- | ---: | ---: | ---: |
+| Resident words | 70 | 146 | 0 |
+| Logical ticks | 70 | 146 | 0 |
+| Peak stack words | 6 | 210 | 0 |
+
+| Example, GCC base -O2 | Resident words before / after | Logical ticks before / after | Peak stack before / after |
+| --- | ---: | ---: | ---: |
+| base_alignas | 563 / 530 | 240900 / 71790 | 4 / 2 |
+| gnu-aligned-layout | 688 / 594 | 967746 / 412720 | unchanged |
+
+The 8,265-cell PDP-6 source-only sweep completed without failures.
+8,259 cells have matching prior source artifacts, six are new; 70
+matched assembly artifacts changed, and all 70 were covered by the
+216-cell paired runtime measurement. All 306 KA10 PCjs semantic cells
+passed. The focused SIMH alignment/cursor suite passed 92 cells; the
+new component-offset semantic test passed 44 cells. The new
+semantic-regression/gcc-stack-word-alignment fixture catches the
+incorrect low-bit mask in both affected PDP-6 -Os profiles of the
+experimental cursor candidate (2 failures of 4), and passes all four
+with the corrected combine pass. The separate component-offset test
+also checks that two evaluations of a side-effecting address function
+are preserved. The existing codegen Policy now requires the constant
+member-offset function to use only MOVEI and POPJ; ten selected PDP-6
+and KA10 -O2/-Os cells fail without the fold and pass with it.
+
+The biased-cursor and direct-field-extraction experiments are not
+accepted. Although they reduce RAM in many legacy varargs cases, each
+still increases logical ticks in some same-profile cells; the combined
+biased/extraction experiment also increases resident RAM in four cells.
+No optimization gate has been relaxed. The older cross-profile audit
+RAM direction is unchanged. The qualified cc1 is private, not installed
+into the production prefix. Artifacts remain in testkit
+workdir/optimization-report/pointer-pre-fix (component-fold-measure-
+[ floor-divmod / component-address ]-audit, component-fold-same-profile.tsv,
+component-fold-changed-sources.tsv, component-offset-all-policy-
+[ alignment-only / component-address ], and related regression runs).
+
 ## Standalone assembly optimization ranking
 
 For PDP-10 assembly skill work, first require correctness and the

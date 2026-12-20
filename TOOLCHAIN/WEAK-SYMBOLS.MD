@@ -26,6 +26,20 @@ Its named RH18 relocation uses target section 4 to indicate whole-word
 nulling on absence. Ordinary references retain their normal addends
 and relocation semantics.
 
+GCC must spell nonzero local POINT address addends with an explicit
+radix: POINT takes an effective-address expression (octal default),
+whereas .word takes a decimal data expression. The weak-pointer change
+initially printed decimal POINT displacements without a radix, so
+`rows+10` relocated to word 8 rather than word 10. The corrected
+printer emits `rows+0D10` (and `-0D` for negative displacements),
+preserving the existing null-weak relocation contract. This is a
+compiler emission defect, not an assembler change. The original
+registered dynamic-member-address oracle passes all 20 SIMH and 12
+KA10 PCjs selected cells after correction, and the weak-binding suite
+now checks a ten-word displacement with weak and overriding strong
+array definitions (12/12 compiled runtime cases). The candidate is
+private; no installed-toolchain claim is made.
+
 Host DAS, object tools and resident DLINK are covered by
 pdp10-testkit/tools/test-weak-binding.py. The suite includes independent
 archive fixtures and compiled C runtime tests on PDP-6 and KA10.
