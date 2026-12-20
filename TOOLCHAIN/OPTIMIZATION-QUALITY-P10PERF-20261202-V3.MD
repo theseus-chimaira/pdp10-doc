@@ -62,10 +62,12 @@ archives lack compiler/source hashes; per-run pairing is not
 cryptographic proof of identical compiler/source provenance.
 
 KCC compares noopt to opt. GCC compares O0/O1, O1/O2, Os/O2,
-and O0/Os where those pairs exist. Required object size,
-linked size and measured stack must not grow, and logical ticks
-must not increase by default. Equality is allowed for general
-workloads. --strict-size requires object shrinkage for the
+and O0/Os where those pairs exist. For the two optimized profiles,
+size is compared from O2 to Os (object words, linked resident words
+and diagnostic text words), while execution ticks and measured stack
+retain the Os to O2 comparison. Required object size, linked size,
+measured stack and logical ticks must not increase in their respective
+comparison directions. Equality is allowed for general workloads. --strict-size requires object shrinkage for the
 principal noopt/opt and O0/Os comparisons. The explicit option
 --max-regression-pct allows a positive timing tolerance only;
 it does not relax memory gates. Use --require-stack to make
@@ -201,8 +203,11 @@ Example from pdp10-testkit (RUN is the existing matrix output directory):
         --size-only --out-dir "$AUDIT"
 
 Omit --size-only for archives with verified timing, e.g. select
-the two KA10 RTL run directories. The existing per-compiler policy
-is unchanged, including the nonincrease comparison from Os to O2.
+the two KA10 RTL run directories. At the time of this archive
+measurement, the per-compiler policy still applied the nonincrease
+comparison from Os to O2 to all metrics. The December 20 correction
+reverses this pair for size metrics only; the historic counts below
+are retained as originally measured, not current gate verdicts.
 No cross-compiler optimization comparison is inferred from shared
 semantic tests. Existing cross-compiler source policy manifests
 are unchanged. Standalone assembly has no caller optimization and
@@ -242,3 +247,28 @@ installed-timing, installed-controls.log, reference.log, v2.log,
 previous-p10perf. Optimize the reported cases using the existing
 policy and individual generated code, rather than weakening the
 acceptance rule to make an audit green.
+
+
+## December 20 cross-profile size policy correction
+
+The V3 auditor now reports baseline O2 and candidate Os for object
+and resident word counts and diagnostic text size, correcting the
+direction of the size objective. Timing remains Os to O2; measured
+stack, correctness, provenance matching and tolerances are unchanged.
+The size-only mode applies the same corrected direction. The V3
+self-test covers equality, either direction of a size change,
+a timing regression, stack regression and a failed semantic checkpoint.
+The existing V2 self-test also passes.
+
+Re-auditing the 216-cell PDP-6 AAP base/native O2/Os varargs and
+component corpus from the qualified va_copy proof produces 108
+correct semantic pairs, with full stack evidence and no unverified
+required metrics. Both object and resident size have 31 improvements,
+52 equalities and 25 violations; the old direction reported 31
+violations. Timing remains 33 violations and measured stack 10
+violations. There are 93 required metric violations instead of 105.
+This is a correction to the interpretation of unchanged measurements,
+not an additional compiler improvement.
+
+Evidence: pdp10-testkit/workdir/optimization-report/pointer-pre-fix/
+va-copy-proof-corrected-policy-audit.

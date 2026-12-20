@@ -258,11 +258,13 @@ candidate fails all three applicable profiles and new candidate
 passes all three. No existing same-profile regression gate was
 relaxed.
 
-Cross-profile audit caveat: audit-optimization-quality-v3 currently
-applies a nonincreasing RAM rule from Os to O2, the wrong direction
-for size optimization. Its cross-profile result is not the
-same-profile before/after qualification; the latter is recorded
-in adjusted-same-profile.tsv. The O2 speed lead is also no longer
+Cross-profile audit caveat: at the time of this measurement,
+audit-optimization-quality-v3 applied a nonincreasing RAM rule
+from Os to O2, the wrong direction for size optimization. The
+December 20 policy correction compares O2 to Os for size metrics
+and keeps Os to O2 for execution cost. Historical cross-profile
+verdicts are not the same-profile before/after qualification;
+the latter is recorded in adjusted-same-profile.tsv. The O2 speed lead is also no longer
 present in this particular case, an independent O2 optimization
 opportunity. Full sweep and production installation remain open.
 Evidence: pdp10-testkit/workdir/optimization-report/pointer-pre-fix
