@@ -547,6 +547,68 @@ and equality tests at O2, while O1 folds them to direct symbolic
 byte loads. This observation identifies the next investigation,
 not a new qualified repair. Evidence: current-largest-ram-audit.
 
+## Invariant typed byte-pointer residuals at higher optimization levels
+
+The pre-CSE invariant-folding proof was restricted to -O1, and its
+unique-SET requirement rejected literal pseudo-register self-assignments
+left by the higher-level sibling-call pass. Enable the proof at every
+optimized level. Ignore only exact register self-assignments without
+REG_INC; reject all other additional value-changing definitions,
+clobbers and updates. The constant definition still has to dominate
+the residual note on the intact initial CFG. No global CSE or ABI
+change is introduced.
+
+Same-profile PDP-6 native AAP V3, gcc-pdp6-typed-residual-cse-v1554:
+
+| Profile | Resident words before / after | Logical ticks before / after |
+| --- | ---: | ---: |
+| -O1 | 875 / 875 | 8980868 / 8980868 |
+| -O2 | 1017 / 872 | 10377851 / 8846052 |
+| -Os | 999 / 863 | 10319858 / 8920894 |
+
+All 200 refreshed large-growth cells pass. Six profile cells improve
+resident RAM and ticks; two also reduce peak stack. With the same
+auditor and matching runtime/oracle/model identities, resident
+violations fall from 53 to 50, tick violations from 47 to 43 and stack
+violations from 49 to 48. Eight existing metric violations close and
+none are introduced (149 to 141 excluding duplicate object-size
+diagnostics; 95 to 94 distinct comparison pairs). This selected
+historical large-growth sample is not a full current corpus count.
+
+The complete PDP-6 base/native O1/O2/Os source-only selection passes
+12422/12422 cells. Of 12452 assembly files (including companions),
+12432 are byte-identical to the previous source selection after
+retrying one baseline compile timeout; 20 changed cells correspond
+to six source tests. All 27 registered semantic cells of these sources
+pass both builds with 18 resident/tick improvements and six stack
+improvements, no measured regressions, and matching comparison
+identities. The other changed source is a codegen fixture; both
+changed cells pass its existing checks. All 33 supported optimized
+profiles of the typed residual semantic fixture pass SIMH across
+PDP-6, KA10, KI10 and KS10. The new existing-Policy codegen fixture
+gcc-constant-byte-pointer-residual forbids IBP/ADJBP in the four
+constant-origin functions; 14/16 baseline failures and 16/16
+candidate passes. Some non-base PDP-10 O2 and native KI10 profiles
+still emit runtime adjustment; those are not claimed fixed.
+
+Source 1da38de7 and testkit d9aa8535 are pushed. On Charybdis the
+exact qualified cc1 was published into PDP10_PREFIX using the
+existing staged installer; its SHA256 is
+445be7168c91be2016a0ab465d2322e2545ce0f49488dcfcc93d1cde83fdbf24.
+All 837 tracked gcc source blobs match the committed source, the
+driver/specs and all other compared installed library/target files
+match the qualified prefix. The post-install AAP sweep passes
+39/39 cells with identical model, oracle, size, tick and stack
+measurements in all 31 overlapping private qualification cells.
+This is not a full runtime sweep or a deployment to another host.
+
+Artifacts: testkit workdir/optimization-report/pointer-pre-fix
+(residual-identity-largest-audit, residual-identity-sources-sources-v1,
+residual-identity-before-o1-sources-v1, residual-identity-before-o1-retry-sources-v1,
+residual-identity-changed-*-audit, residual-identity-semantics-all,
+residual-identity-policy-*, residual-identity-charp-codegen,
+installed-residual-aap-audit).
+
 ## Standalone assembly optimization ranking
 
 For PDP-10 assembly skill work, first require correctness and the
