@@ -442,6 +442,48 @@ workdir/optimization-report/pointer-pre-fix (component-fold-measure-
 component-fold-changed-sources.tsv, component-offset-all-policy-
 [ alignment-only / component-address ], and related regression runs).
 
+## Private va_copy provenance
+
+The front-end local stack-only va_list proof now follows direct
+__builtin_va_copy edges between private automatic cursors. It walks the
+whole connected group before assigning the stack-only flag to any
+member. An incoming list, legacy register-phase start, assignment,
+escaped address, unknown use or variable-sized va_arg still prevents
+this proof. References and pointer wrappers on the copy destination
+must retain the address of the exact local va_list; source conversions
+must preserve its type. In particular equal RTL modes alone are not
+a proof of equivalent native pointer encodings. Copy cycles and
+reinitialization after va_end are handled by a deduplicated work list.
+No external calling convention or va_list representation changes.
+
+The 8,273-cell PDP-6 source-only sweep passed. 8,265 cells match the
+prior sweep; only the four base/native -O2/-Os c99-stdarg cells changed
+assembly. All four were measured, as part of the 216-cell matched
+PDP-6 AAP V3 corpus: four resident and tick improvements, 212 unchanged,
+zero increases, all peak stack measurements unchanged. All 306 KA10
+PCjs semantic cells passed. Same-profile example (both base and native):
+
+| Test and profile | Resident words before / after | Logical ticks before / after | Peak stack before / after |
+| --- | ---: | ---: | ---: |
+| c99-stdarg -O2 | 568 / 548 | 245714 / 191698 | 4 / 4 |
+| c99-stdarg -Os | 586 / 548 | 245714 / 191698 | 4 / 4 |
+| gcc-va-copy-private -O2 | 706 / 657 | 918401 / 790061 | 12 / 12 |
+| gcc-va-copy-private -Os | 725 / 664 | 901583 / 792833 | 12 / 12 |
+
+The new semantic fixture checks a three-list copy cycle and an ANSI
+callee that copies an incoming tagged legacy cursor through two local
+lists. All 44 SIMH cells and four paired PDP-6 AAP measurements pass.
+The existing codegen Policy rejects legacy tag dispatch or helper calls
+in the straight-line private copy function (10/10 baseline policy
+failures, 10/10 corrected passes). No performance gate was relaxed.
+The separate variable-sized proof experiment reduced BSS-inclusive
+resident size but increased measured stack high-water; it is not part
+of the qualified change. The qualified cc1 is private, not installed.
+Artifacts: testkit workdir/optimization-report/pointer-pre-fix
+(va-copy-proof-audit, va-copy-proof-changed-sources.tsv,
+va-copy-private-test, va-copy-private-policy-* and
+va-copy-private-measure-*-audit).
+
 ## Standalone assembly optimization ranking
 
 For PDP-10 assembly skill work, first require correctness and the

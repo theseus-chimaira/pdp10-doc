@@ -32,6 +32,14 @@ unproven assignments, copies, aliases and escapes retain the general
 tag-aware path. Local flags are recomputed, not inherited ABI state.
 This avoids substantial code growth for ordinary private ANSI lists.
 
+Subsequent source qualification: direct va_copy operations between
+private automatic cursors can now participate in the whole-tree proof.
+All connected members must satisfy the same local-only constraints;
+copying an incoming or register-phase cursor into any member invalidates
+the entire group. This extends the fixed-size fast path without changing
+the public ABI or the one-word representation. See P10PERF.MD for the
+new measured acceptance evidence; the new compiler is not yet installed.
+
 No new runtime helper or library dependency. Compiler-private lists
 must not be exchanged between KCC and GCC. Rebuild GCC sources that
 exchange va_list with separately compiled code when changing compiler
