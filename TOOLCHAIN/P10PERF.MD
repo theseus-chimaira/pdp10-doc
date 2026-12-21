@@ -833,3 +833,48 @@ This is a scoped replay, not a fresh full-corpus audit. Other JRST
 causes remain open. The qualified cc1 was installed on Charybdis and
 all four installed semantic/codegen fixture cells passed. Other hosts
 were not updated.
+
+## Single-word skip diamonds on PDP-6
+
+GCC b0ebcc2a preserves a contiguous single-entry, one-word arm when
+its comparison has the target's skip format and a two-word long
+branch form. The arm and its join have verified ordinary CFG edges;
+recognition, declared instruction lengths and skip attributes are
+checked after reload. Measured branch probabilities are not overridden.
+The existing direct diagnostic-call diamond shares the CFG check.
+A multiword arm, sibling or noreturn call is not a single skip slot.
+
+On DevSpace2 the semantic compile scan used the testkit's normal
+compiler helper and compared all 2313 active PDP-6 GCC O2 cells against
+baa64dd3; 25 cells in 13 sources changed, with no compile failures.
+The existing AAP runner replayed 75 O1/O2/Os cells before and after;
+all passed, and all 75 baseline metric, oracle, runtime and model
+records matched the previous full-audit/terminal-fan-in overlay.
+Testkit c7d863eb adds a recursive returning-call regression and a
+fixture exercising both paths of call and arithmetic arms, including
+a multiword control. The two codegen fixtures failed on baa64dd3
+and passed on b0ebcc2a in both compiler families. The candidate passed
+1850 codegen Policy cells and 81 semantic cells, including the six
+additional directed cells. No installed compiler was replaced.
+
+All 25 changed cells reduced resident and object size (72 words summed
+across independent cells); 18 improved ticks, three were equal and
+four increased by 40 or 60 ticks (at most 0.034 percent), each saving
+one or two words. Main stack peaks were unchanged. There were 2768
+fewer executed JRST intervals, removing 11584312 JRST ticks across
+these independent replays. In nestfunc-4.c each O2 family shrank from
+4135 to 4133 resident words and 66053365 to 61362765 total ticks;
+JRST intervals fell from 999 to 1. The 998 eliminated direct JRSTs
+cost 4141700 ticks, exactly 998 times the 4150-tick direct JRST sample
+in PDP6-PRICE-CONTROL-20261203-V1.tsv. The remaining O2 versus Os
+speed difference in this case is a separate ADD/copy defect.
+
+Existing Policy closed 15 resident and 16 timing violations and
+exposed two new Os resident violations because O2 became smaller.
+The net reduction is 29, not counting duplicate object-size metrics.
+The verified overlay of the 9235-cell original archive now has 628
+resident, 1045 timing and 694 peak-stack violations (2367 total, down
+334 from the original 2701); the previously unverified comparisons
+remain unverified. These are scoped measurements, not a new whole
+corpus execution. All sources were published on pdp6-skip-diamond;
+main branches and the live RTL sweep prefix remain unchanged.
