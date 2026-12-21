@@ -878,3 +878,39 @@ resident, 1045 timing and 694 peak-stack violations (2367 total, down
 remain unverified. These are scoped measurements, not a new whole
 corpus execution. All sources were published on pdp6-skip-diamond;
 main branches and the live RTL sweep prefix remain unchanged.
+
+## Direct register-pair arguments on PDP-6
+
+GCC a98d9581 avoids speculative precomputation of a single nonvolatile
+DImode memory argument into a separate pseudo pair outside loops.
+On the PDP-6, two word MOVE instructions can load the ABI argument ACs
+directly. Partial pseudo definitions may survive reload as additional
+moves, spills and larger save frames. Multiple arguments, volatile
+loads, loops and small-register-class constraints retain the generic
+precomputation logic; expensive optimization remains enabled.
+
+Testkit 8eb37677 uses the existing codegen Policy to detect the
+redundant transfers before ashl1; both baseline fixtures fail and
+both candidate fixtures pass. DevSpace2 compared all 2315 GCC O2
+semantic cells against b0ebcc2a, finding four changed cells in four
+sources, with no compile failures. All 12 O1/O2/Os semantic cells
+pass in each prefix and all 5522 candidate codegen cells pass.
+The baseline measurement, runtime, oracle and model records for all
+12 cells match the prior archive overlay.
+
+The O2 resident/peak stack/tick measurements are:
+
+| Test | Resident words | Peak stack words | Ticks |
+| --- | ---: | ---: | ---: |
+| runtime-reduce-dimode-shift-positive | 831 -> 798 | 29 -> 19 | 2982465 -> 2677936 |
+| runtime-reduce-movdi-call-abi | 718 -> 715 | 26 -> 25 | 1776228 -> 1741922 |
+| runtime-reduce-movdi-counter-storage | 633 -> 627 | 7 -> 5 | 920631 -> 873911 |
+| runtime-reduce-struct-assign-small | 704 -> 702 | 22 -> 22 | 1612123 -> 1603863 |
+
+O1 and Os measurements are unchanged. Existing Policy closes one
+peak-stack violation; the affected scope retains 18 violations when
+counting duplicate object-size checks. The verified 9235-cell archive
+overlay now has 628 resident, 1045 timing and 693 peak-stack violations
+(2366 total, excluding duplicate object size). This is a scoped
+replay, not a fresh full sweep. GCC and testkit are published on
+pdp6-pair-argument; the live RTL sweep prefix is unchanged.
