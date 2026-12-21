@@ -664,6 +664,66 @@ Artifacts: testkit workdir/optimization-report/pointer-pre-fix
 deposit-extension-changed-*-audit, deposit-extension-changed-codegen,
 deposit-extension-policy-*, deposit-extension-installed-audit).
 
+### Direct returning diagnostic call diamonds on PDP-6
+
+At O2 the guessed hot-edge order outlined adjacent conditional
+diagnostic calls, requiring a compensation JRST on the returning arm.
+Prefer the original contiguous single-entry arm and exclusive
+two-edge join only for a recognized register/zero direct conditional
+jump on the PDP-6. Preserve measured branch profiles and the existing
+shared diagnostic-chain behavior. The instruction cost ledger
+(audit-gcc-pdp6-control-price-v210.py and the PDP-6 instruction
+reference) prices JUMP alike for both outcomes; JRST is an extra
+instruction. Compare-and-skip with JRST is deliberately excluded:
+the broader experiment saved 52 words but increased ticks in all
+three conversion programs. Correct the missing tm_p.h declaration
+and build dependency for bb-reorder.c as part of this source change.
+
+Matched native PDP-6 O2 AAP V3 conversion regression cells:
+
+| Test | Resident before | Resident after | Ticks before | Ticks after |
+| --- | ---: | ---: | ---: | ---: |
+| pdp10-conversion-gnu71-fixstage | 2242 | 2197 | 7340911 | 7339866 |
+| pdp10-conversion-gnu71-stages | 2242 | 2197 | 8175462 | 8175492 |
+| pdp10-conversion-original-line | 2234 | 2189 | 26020661 | 26024081 |
+
+All three have identical instruction-boundary interval counts, AC17
+peak stack, fast/core access counts and nominal memory service time.
+The small timing differences are real in the AAP model (at most
+0.014 percent increase), not an additional executed instruction or
+memory access. Accept this scoped size gain under the RAM-first
+objective; do not claim a timing improvement for all three. No new
+cross-level failure was introduced; the 200-cell historical sample
+still has 141 resident/tick/stack metric failures across 94 pairs.
+All 200 semantic cells passed with matched runtime, oracle and model.
+
+Full PDP-6 base/native O2 source-only selection 4149/4149 succeeds.
+Of 4136 matched assembly artifacts, 4133 are byte-identical; only
+the above three changed. Four additional artifacts correspond to the
+previous constant-byte-pointer and deposit-extension codegen fixtures.
+The new guarded-returning-call regression passes 8/8 semantic cells
+on both builds; each affected O2 profile saves three resident words
+and 55625 logical ticks. Existing codegen Policy rejects both old O2
+profiles and passes both new ones. No global gate relaxation.
+
+Compiler source aae5a12c, testkit 9a7fe483. Candidate source was
+checked against the 837 tracked GCC blobs; only the two committed
+files differed from the previous HEAD. Installed Charybdis cc1 SHA256
+ea34272d8e60f8c05dc0cd6e88ac07382530d42005f46cf64e12085d3b6619a3.
+All five affected live O2 cells pass and exactly reproduce the
+candidate model, oracle, runtime, timing, memory and stack metrics.
+The installed O2-only audit has no cross-level partner, hence its
+comparison verification is intentionally not claimed. Other hosts
+and runtime libraries remain unchanged; full current runtime sweep
+is still open.
+
+Artifacts: testkit workdir/optimization-report/pointer-pre-fix
+(layout-register-direct-largest-audit,
+layout-register-direct-sources-sources-v1,
+layout-register-direct-fixture-*-audit,
+layout-register-direct-policy-*,
+layout-register-direct-installed-measured-audit).
+
 ## Standalone assembly optimization ranking
 
 For PDP-10 assembly skill work, first require correctness and the
