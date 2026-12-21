@@ -815,3 +815,21 @@ The canonical PDP-6 profiling roots are aggregate, calibration, arithmetic
 and stack; the KL10 reference observer is kl10-class-observer. See
 P10PERF-PDP6.MD and P10PERF-KL10-REFERENCE-PROFILE.MD. The shared
 backend fixture runner is test-p10run-backends.py.
+
+## Contiguous terminal fan-in on PDP-6
+
+GCC baa64dd3 preserves isolated contiguous terminal fan-in chains at
+O2, avoiding compensation JRST instructions. Testkit fd2ffedc adds
+semantic and codegen Policy coverage. The candidate passed 554 semantic
+replay cells and 1844 codegen cells (two initial 20-second timeouts
+passed on sequential retry without changing limits). Resident words
+improved in 331 cells and never increased; ticks improved in 329,
+with four slowdowns (at most 1.81 percent), each saving one word.
+Stack was unchanged in 548 cells and unverified in six. The RAM-first
+priority favors these tradeoffs. There were 230 timing and 87 resident
+violations closed, with 12 newly exposed Os size violations because O2
+became smaller. Net improvement: 305, excluding duplicate object size.
+This is a scoped replay, not a fresh full-corpus audit. Other JRST
+causes remain open. The qualified cc1 was installed on Charybdis and
+all four installed semantic/codegen fixture cells passed. Other hosts
+were not updated.
