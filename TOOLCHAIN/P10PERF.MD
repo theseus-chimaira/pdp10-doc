@@ -609,6 +609,61 @@ residual-identity-changed-*-audit, residual-identity-semantics-all,
 residual-identity-policy-*, residual-identity-charp-codegen,
 installed-residual-aap-audit).
 
+## Private byte-deposit extension at size optimization
+
+The existing late PDP-6 deposit fold removes a private register copy
+and QI zero extension when the only remaining use is a physical
+deposit of at most nine bits, with a matching REG_DEAD and no address
+alias. The fold was invoked only in the speed-oriented O2 loop.
+Reuse precisely the same proven fold in the Os loop; do not broaden
+its legality conditions or change the memory transaction. DPB consumes
+only the deposited low bits, so both omitted instructions are wasted.
+See P10PERF-GCC-PDP6-COST.MD for the measured deposit instruction costs.
+
+PDP-6 AAP V3, GNU packed-by-value, both base/native Os profiles:
+
+| Metric | Before | After |
+| --- | ---: | ---: |
+| Resident words | 1078 | 1006 |
+| Logical ticks | 6755452 | 6417212 |
+| Peak AC17 stack words | 33 | 33 |
+
+O2 remains at 1026 resident words and 6475844 ticks. The four
+packed constructors no longer repeatedly clear the upper bits;
+mk20 shrinks from 92 to 54 emitted instructions.
+
+Full PDP-6 base/native Os source-only selection 4146/4146 passes.
+Of 4135 matched assembly artifacts, 4121 are byte-identical and
+14 changed; two added artifacts are the previous residual codegen
+fixture. The 14 changed cells represent eight sources. All 12
+registered semantic cells pass on both builds with smaller resident
+size and lower logical ticks, unchanged peak stack and matched
+oracle/runtime/model identity. The two changed codegen cells pass.
+The new existing-Policy fixture gcc-deposit-extension limits
+repeated ANDI 0777 within mk20: baseline fails both Os cells and
+passes both O2 controls; candidate passes all four.
+
+In the 200-cell refreshed large-growth sample, all semantics pass,
+two Os cells improve and no same-profile metric worsens. The
+cross-level failure count is still 141 (48 resident, 45 tick,
+48 stack) across 94 distinct comparison pairs: two Os size
+violations close, while two O2 speed comparisons now fail because
+Os improved below O2. Do not describe the latter as slower O2
+code generation. No full-current-corpus count is implied.
+
+Source 2e728c8a, testkit fccb8b0d. The private candidate cc1 matches
+all 837 committed GCC source blobs and was installed on Charybdis
+using the staged installer, SHA256
+dc767e231b11b7eb6c8e60228b943ea2c84a34e9835b8d3647f2c971be71fdac.
+All 12 affected live Os cells pass and exactly reproduce the
+private model, oracle, runtime and metric results. Prior cc1 saved
+for recovery. Other hosts and runtime libraries remain unchanged.
+
+Artifacts: testkit workdir/optimization-report/pointer-pre-fix
+(deposit-extension-largest-audit, deposit-extension-sources-sources-v1,
+deposit-extension-changed-*-audit, deposit-extension-changed-codegen,
+deposit-extension-policy-*, deposit-extension-installed-audit).
+
 ## Standalone assembly optimization ranking
 
 For PDP-10 assembly skill work, first require correctness and the
