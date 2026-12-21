@@ -37,13 +37,23 @@ compiler emission defect, not an assembler change. The original
 registered dynamic-member-address oracle passes all 20 SIMH and 12
 KA10 PCjs selected cells after correction, and the weak-binding suite
 now checks a ten-word displacement with weak and overriding strong
-array definitions (12/12 compiled runtime cases). The candidate is
-private; no installed-toolchain claim is made.
+array definitions (12/12 compiled runtime cases). The correction is
+included in master aae5a12c and in the installed Charybdis compiler.
 
 Host DAS, object tools and resident DLINK are covered by
 pdp10-testkit/tools/test-weak-binding.py. The suite includes independent
 archive fixtures and compiled C runtime tests on PDP-6 and KA10.
 Extended global-address byte-pointer behavior is outside this scope.
+
+Charybdis installed-toolchain verification (2026-12-21): clean host
+builds from DAS 5a366fc5 and daimos-tools 6885722b reproduce all
+installed executables; all 85 staged daimos-tools files match.
+The DAS manuals were refreshed from the verified stage. Installed
+GCC aae5a12c, KCC ea95f516 and the matching host tools pass the 12
+independent host linker cases, 16 GCC alias assembly combinations,
+12 compiled C guest cases, and 96 resident-linker checks (PDP-6
+and KA10, optimized and unoptimized). This is scoped local-target
+qualification, not an extended ABI or other-host deployment.
 
 The native DAS six-overlay bundle uses a shared resident text packing
 implementation and a pass-one-only layout resolver. The 10048-word
