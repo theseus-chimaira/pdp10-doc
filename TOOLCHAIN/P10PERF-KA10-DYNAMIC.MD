@@ -2797,8 +2797,9 @@ the discarded instruction read before ordinary PI dispatch.
 
 The existing RTL observer admits a single observed ordinary
 fetch fault, requiring MC ILLEG ADR or MC NXM RST, zero IR/AR
-at IT1 and a matching PI or UUO entry. An out-of-image successful
-fetch is still rejected. Missing core grants invalidate the
+at IT1 and a matching PI or UUO entry. At this qualification
+stage, an out-of-image successful fetch was rejected. Missing
+core grants invalidate the
 MA10 grant-to-grant totals for the whole guest, including PI/UUO
 fetch records; IT0 intervals remain experimental measurements.
 The adapter checks the fault/entry association and does not emit
@@ -2832,6 +2833,17 @@ diagnostic misindexed the DEC-numbered PC; corrected before
 qualification. Scope excludes repeated fetch faults, upper
 segment fetch, vector fetch faults, fast-memory execution,
 protected BLT restart and external I/O.
+
+The subsequent installed-core fetch correction (2026-12-21)
+removes the artificial DXR allocation restriction without
+changing the 16K memory, protection logic, NXM observation or
+MA10 grant accounting. The loader still bounds the image and
+initial entry. Ordinary qualified core execution may use words
+outside it; actual vector-entry records distinguish low-core
+ordinary instructions from PI/UUO. See
+P10RUN-EMULATOR-BACKENDS.MD, Installed-core execution, for the
+directed qualification and remaining reference gates.
+
 
 ### Protected BLT restart (2026-12-17)
 

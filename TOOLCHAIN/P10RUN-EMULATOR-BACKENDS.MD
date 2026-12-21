@@ -857,16 +857,17 @@ failures; ongoing retries are not combined with archived counts.
 
 ## Runtime-generated instruction fetch
 
-The native PDP-6, KA10/161C and KA10/MA10 batch runners distinguish
+The original allocated-image correction for the native PDP-6,
+KA10/161C and KA10/MA10 batch runners distinguished
 the initialized DXR extent (endcode) from the complete allocated
 guest extent, including BSS (endimage). The initial entry must remain
 in initialized words; ordinary runtime instruction fetch, HALT and
 the corresponding control-state records may refer to allocated BSS.
 KA10 XCT targets use the same allocation bound. This admits GCC
 nested-function stack trampolines, which generate MOVEI and JRST
-instructions at runtime. Ordinary successful fetch beyond the
-allocation remains rejected; KA10's independently observed
-protection/NXM fault paths retain their existing handling.
+instructions at runtime. At that stage, successful fetch beyond the
+allocation remained rejected; KA10's independently observed
+protection/NXM fault paths retained their existing handling.
 The original 16K physical limit, instruction budgets, instruction
 qualification and trap/control-state restrictions are unchanged.
 
@@ -888,3 +889,63 @@ bounded PDP-6 RTL execution on Basilisk advances normally at about
 reference counts explain why these runs can exceed the two-hour
 wall deadline; this measurement alone does not qualify their full
 RTL execution. No new matrix admission policy was introduced.
+
+The configured 921113-1.c upstream fixture now uses GITTER_DIM=20
+for both GCC and KCC instead of the original 128. Its automatic
+array occupies 400 rather than 16384 target words; the existing
+512-word startup stack is unchanged. The smaller frame retains
+the original function calls and assertions; STACK_SIZE is not
+defined to bypass execution. The original 128-square frame
+remains available to standalone builds, but cannot fit in a
+16K reference machine and is not qualified by the reduced test.
+DevSpace2 strict replay with the installed models and current
+compilers passed 18 KA10/MA10, 18 KA10/161C, 18 KA10/PCjs and
+12 PDP-6/RTL cells (66 total). The 12 originally failing MA10 GCC
+cells all pass with the configured frame. This is a bounded test
+configuration correction, not a compiler or memory expansion
+fix. Historical full-size failures and their measurements are
+not overwritten; do not compare the two source configurations
+as an optimization delta. Testkit commit edac92e2 contains the
+configuration. On DevSpace2 the installed native model binaries
+still predate the allocated-BSS-fetch change, so this evidence
+does not qualify later RTL sources.
+
+
+### Installed-core execution (2026-12-21)
+
+The DXR allocation is a loader constraint, not an instruction
+fetch restriction. In the revised adapters, initial entry must
+still be in initialized words and load/readback must fit the
+original 16384-word core. Ordinary qualified PDP-6 instruction
+fetches and executive KA10 XCT targets may use any core word
+from 020 through 037777 octal. The KA10 ordinary fetch observer
+uses its existing lower-segment relocation and observed
+protection/NXM signals; it does not invent an allocation fault.
+A successful fetch requires installed physical core. The first
+unexecuted PC reported at STEP_LIMIT need not be accessible.
+Fast-memory instruction execution, unqualified upper-segment
+fetch, vector fault and other unqualified control states remain
+outside the reference domain.
+
+The MA10 grant observer still requires the actual memory accept
+and the matching physical address; timing accounting is unchanged.
+The Python validator associates PI/UUO vector intervals with the
+actual observed entry records rather than treating an ordinary
+instruction at a PI vector address as an interrupt. Failed fetch
+handling and the suppression of invalid grant totals are retained.
+
+The rebuilt DevSpace2 candidates (daimos-tools d20be7f,
+pdp10-testkit a92568f9, Verilator 5.054) pass all 32 controls in
+the registered rtl-core-fetch hardware-reference test. The tests
+exercise generated BSS and out-of-allocation code at both ends
+of populated core, HALT at 037777, STEP_LIMIT including a next
+PC of 040000, rejection of PDP-6 NXM fetch, and KA10 XCT at
+037777. Five additional MA10 directed checks confirm the two
+valid fetches plus NXM, protection and pending-PI fault delivery.
+The 16K capacity, CPU/memory RTL and timing delays did not change.
+On the rebuilt candidates, the same configured large-frame test
+passes all 18 KA10/MA10, 18 KA10/161C and 12 PDP-6/161C cells
+(48/48), with recorded candidate adapter/model identities.
+The complete reference suites are separate qualification gates;
+the candidates are not installed over models used by a running
+sweep. Historical measurement identities remain distinct.
