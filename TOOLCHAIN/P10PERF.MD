@@ -914,3 +914,48 @@ overlay now has 628 resident, 1045 timing and 693 peak-stack violations
 (2366 total, excluding duplicate object size). This is a scoped
 replay, not a fresh full sweep. GCC and testkit are published on
 pdp6-pair-argument; the live RTL sweep prefix is unchanged.
+
+## Direct indexed floating arguments on PDP-6
+
+GCC ba9c1e75 avoids a speculative DFmode argument pair copy for a
+nonvolatile indexed memory argument whose address does not overlap
+hard argument ACs. The ABI pair is loaded directly. Other modes,
+volatile or side-effecting expressions and small register classes
+retain the generic handling.
+
+Against a98d9581, all 6940 O1/O2/Os semantic compile comparisons
+completed; eight cells in four sources changed. Both prefixes passed
+all 24 semantic replays, and the candidate passed all 5526 codegen
+Policy cells (testkit 46f0fa27). All 24 baseline measurement, runtime,
+oracle and timing-model records match the original archive overlay.
+All eight changed cells reduce resident words and ticks; none increases
+peak stack. In gcc-math-finite-v1, PDP-6 O2 resident words fall from
+2335 to 2301, peak stack from 61 to 49 and ticks from 1212114615 to
+1208683190. Existing Policy closes one peak-stack violation; the
+verified 9235-cell archive overlay has 628 resident, 1045 timing and
+692 stack violations (2365 total excluding duplicate object size).
+Published on pdp6-fp-argument; installed tools are unchanged.
+
+## Dead ADD result copies on PDP-6
+
+Independently of the floating argument change, GCC 5ba2882f folds
+ADD A,B followed by MOVE B,A into ADD B,A when A dies. The exact
+hard-register and destination-marker checks preserve ABI, arithmetic
+and flags. Testkit 07360776 uses existing codegen Policy. Against
+a98d9581, all 6940 compile comparisons completed (102 changed);
+183 semantic cells in each prefix and all 5526 candidate codegen
+cells passed. In 99 cells both resident size and timing improve;
+no cell regresses in resident size, execution ticks or peak stack.
+The sum across independent replays is 110 fewer resident words and
+6022997 fewer ticks. All 177 archived baseline records match the
+prior overlay; six cells are a new skip-diamond fixture outside it.
+
+Policy closes 16 timing and two resident violations, while exposing
+two new Os resident violations in byte_stack_frame_call_more.c
+because O2 shrinks to 703 words while Os remains 704. Duplicate
+object-size entries are excluded. The ADD branch alone has a net
+14 fewer violations (628 resident, 1029 timing, 693 stack, 2352
+combined). The floating argument and ADD changed-source sets are
+separate; their combined measured overlay would be 2351, pending
+integrated qualification. The new Os violations remain open and must
+not be hidden by weakening Policy. No installation has taken place.
