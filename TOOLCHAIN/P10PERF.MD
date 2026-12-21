@@ -956,6 +956,12 @@ because O2 shrinks to 703 words while Os remains 704. Duplicate
 object-size entries are excluded. The ADD branch alone has a net
 14 fewer violations (628 resident, 1029 timing, 693 stack, 2352
 combined). The floating argument and ADD changed-source sets are
-separate; their combined measured overlay would be 2351, pending
-integrated qualification. The new Os violations remain open and must
-not be hidden by weakening Policy. No installation has taken place.
+separate. Integrated GCC 09d80743 and testkit 88ad9770 on
+pdp6-fp-add completed 6940 compile comparisons (110 changed in 36
+sources), 207 semantic replays per prefix and 5528 codegen checks.
+All passed; the joint measurements match the disjoint independent
+replays in every metric, runtime digest, model and oracle column.
+The verified archive overlay has 628 resident, 1029 timing and 692
+stack violations (2351 total excluding duplicate object size), down
+350 from 2701. The new Os violations remain open and must not be
+hidden by weakening Policy. No installation has taken place.
