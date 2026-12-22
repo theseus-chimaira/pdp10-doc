@@ -92,3 +92,41 @@ Installed compiler-only `install-v1/local.tar.gz` SHA-256:
 `e9e217aa7222108eeffdb3e07b11d92f712f3948091f7479824b02b0277a43a7`.
 No runtime archive, DAIMOS kernel code or historical source changed.
 Native self-host and extended-section runtime are not newly verified.
+
+## Local BLT setup after reload
+
+GCC a53c30fa (based on c3c71638) repairs a reload constraint failure
+in the protected BLT control-word construction. The real reproducer
+is KCC's cckirread.c, readgraph, GCC -march=pdp6 -Os. Reload CSE
+substituted an UNSPEC_ADDRESS Pmode value for a pseudo containing
+the stack-relative destination of the header copy. The old
+pdp10_blt_setup instruction accepted only a register or bare EA,
+and reload_cse_simplify_operands aborted with an unsatisfied constraint.
+
+The BLT-specific predicate recognizes a single local UNSPEC_ADDRESS
+wrapper; constraint T checks the enclosed strict memory address.
+The output template prints the enclosed EA for the corresponding
+MOVEI or HRLI, preserving both 18-bit halves of the control word.
+The early-clobber register and BLT memory dependencies are unchanged.
+The predicate and constraint reject wrapped extended addresses;
+this does not change XBLT semantics or general address constraints.
+
+Qualification against the c3c71638 installed-prefix snapshot:
+
+- Original KCC readgraph compile fails before and succeeds after.
+  The emitted copy uses MOVEI of the stack-relative destination,
+  HRL of the source register, and BLT through the header end.
+- Testkit b3e12fd8: 160/160 selected PDP-6 SIMH semantic cells pass
+  with strict Policy across the admitted GCC optimization and ABI
+  profiles. The selection covers block transfers, aggregate
+  copies/returns, memory effects and runtime memcpy.
+- Project-source runner from the reviewed local testkit snapshot:
+  cckirread.c compiles 16/16 across PDP-6, KA10, KI10 and KS10 at
+  O0, O1, O2 and Os. This is compilation, not execution.
+- No standalone reduced runtime reproducer was admitted: the
+  line-reduced source did not preserve defined C behavior.
+
+Evidence: HOME/tmp/blt-review.zTraii (repro.json, candidate.s,
+focus-pdp6/summary.txt, source-target/results.tsv).
+No full sweep was restarted. Cross-CPU runtime, native KCC
+self-host, production merge and installation are not claimed.
