@@ -1038,3 +1038,37 @@ cells, savings are 12 resident words, seven peak-stack words and
 1220156 model ticks; these are not an aggregate live RAM footprint.
 The branch qualification is published; no installation, physical
 timing, RTL or full cross-CPU semantic qualification is implied.
+
+GCC dd0a41f2 (testkit 809451bd) avoids competing PRE carriers for
+positive constant shifts of the same non-pointer user index on the
+native PDP-6 speed model. Both expressions must have planned PRE
+insertions and deletions, share an insertion edge, and the larger
+scale must have greater static net reuse (deletions minus insertions).
+The filter cancels both insertion and deletion plans together, leaving
+local arithmetic available to subsequent induction optimization.
+This is a profitability heuristic, not a dynamic cost or liveness
+proof. Generic and size-oriented profiles retain their previous policy.
+
+The 4627-cell O2/Os compilation scan found exactly two changed cells
+in two sources, with no compilation issues. All 30 focused semantic
+cells and all twelve affected-source semantic cells per prefix passed;
+all 5538 candidate codegen cells passed under strict Policy. The new
+native O2 frame fixture fails on the baseline and passes on the
+candidate. The even_global and even_local static frames each shrink
+by one word. AAP results against GCC e9c160f6:
+
+| Test (native PDP-6 O2) | Resident words | Peak stack words | AAP ticks |
+| --- | ---: | ---: | ---: |
+| Packed coordinate | 2463 -> 2458 | 39 -> 39 | 1886621625 -> 1886588744 |
+| Packed even field | 929 -> 925 | 18 -> 18 | 619304792 -> 619295838 |
+
+No same-profile metric increase was observed. Across the two
+independent changed cells, savings are nine resident words and
+41835 model ticks, with unchanged peak stack. Relative cross-option
+quality audit failure entries remain ten, with zero unverified and
+12/12 stack coverage; these entries are not new same-profile
+regressions. Existing Policy gates are unchanged. Both implementation
+and fixture are published on their qualification branches. Compiler
+host cost, full RTL and cross-CPU semantic qualification, production
+merge and installation remain unqualified; AAP ticks are not physical
+timing measurements.
