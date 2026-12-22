@@ -1208,3 +1208,9 @@ Strict codegen Policy passed 5546 frame-only cells and 5548 combined
 cells including the repeated-index fixture. The latter rejected both
 frame-only O2 profiles as expected. Full RTL and cross-CPU semantic
 qualification, production merge and installation remain outstanding.
+
+Additional affected-source qualification on DevSpace2 passed all 57
+PDP-6 RTL semantic cells and all 267 SIMH semantic cells covering KA10,
+KI10 and KS10 at O1, O2 and Os, with strict Policy and zero blocking
+failures. These runs cover the ten changed sources, not a full RTL or
+cross-CPU semantic sweep.
