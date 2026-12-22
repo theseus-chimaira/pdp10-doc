@@ -1145,3 +1145,30 @@ stack coverage is 12/12 and unverified entries are zero.
 No Policy gate was relaxed. Full RTL and cross-CPU semantic
 qualification, production merge and installation remain outstanding.
 AAP ticks are model measurements, not physical timing.
+
+GCC ea6a5b18 (testkit 50348bf4) preserves PDP-6 cursor self-updates during
+global copy propagation at O2 and Os on non-extended TARGET_166.
+The profitability filter retains the user register in an adjacent
+same-block SImode copy, nonzero constant addition and write-back
+chain rather than substituting an available private pseudo.
+This preserves the common cursor for subsequent optimization and
+allocation. No additional analysis storage is allocated; host
+compiler cost remains unmeasured. The rule is a local profitability
+heuristic, not a general live-range analysis.
+
+Against GCC 8b0a3839, all 171 focused semantic cells passed.
+The 4627-cell O2/Os compilation scan found 28 changed cells across
+eight sources without compilation issues. All 45 affected-source
+semantic replay cells passed; resident words improved in 24 cells,
+peak stack in 20, and AAP ticks in 28, with no regressions.
+All 5546 codegen cells passed strict Policy. The cursor frame
+fixture fails all four baseline O2/Os profiles and passes all four
+candidate profiles using existing Policy checks.
+
+For va-arg-5, both affected static frames shrink from nine to seven
+words. Resident words fall from 701 to 695, peak stack from 20 to
+18, and AAP ticks from 1551242 to 1485694 (4.23 percent), for both
+base and native O2/Os profiles. No Policy gate was relaxed.
+Full RTL and cross-CPU semantic qualification, production merge
+and installation remain outstanding. AAP ticks are model
+measurements, not physical timing.
