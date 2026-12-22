@@ -1214,3 +1214,10 @@ PDP-6 RTL semantic cells and all 267 SIMH semantic cells covering KA10,
 KI10 and KS10 at O1, O2 and Os, with strict Policy and zero blocking
 failures. These runs cover the ten changed sources, not a full RTL or
 cross-CPU semantic sweep.
+
+The qualified PRE series, the local BLT reload correction a53c30fa and
+the narrow-field correction fe435941 have been integrated on GCC
+master. Testkit main 2cb81896 contains the corresponding fixtures
+and fixed-memory RTL qualification. This does not claim a new full
+sweep. See GCC-NARROW-FIELD-INDEX.MD for the combined targeted
+qualification and preserved manual-root Policy gate.
