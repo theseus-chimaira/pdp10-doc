@@ -1172,3 +1172,39 @@ base and native O2/Os profiles. No Policy gate was relaxed.
 Full RTL and cross-CPU semantic qualification, production merge
 and installation remain outstanding. AAP ticks are model
 measurements, not physical timing.
+
+PDP-6 PRE carrier lifetime reduction
+-----------------------------------
+
+The frame-address rule keeps fixed frame arguments local when all
+available computations and all proposed deletions feed local calls.
+MOVEI can supply the argument directly at the cost of a register copy.
+The index rule keeps a quotient and remainder local when both have
+the same PRE deletion blocks, at least two such blocks, and a single
+recorded definition of the user index. The earlier mixed-width rule
+still applies independently. Neither new rule permits edge insertion.
+Both reuse existing PRE and register-set data without new tables.
+These are profitability decisions. They do not prove liveness.
+An unrestricted pair rule added three resident words and about four
+percent more ticks to runtime-string-char9. The single-definition
+guard preserved the baseline output there.
+
+GCC c3c71638 and testkit b3e12fd8 qualify against GCC ea6a5b18. The PDP-6 O2/Os scan of
+4627 cells found three frame changes and 16 additional index changes
+across ten sources, all at O2. All 57 affected-source AAP profiles
+passed on each of the baseline, frame-only and combined builds.
+With matching profiles, 19 cells improved resident words and ticks,
+nine improved peak stack, and none worsened in any of these metrics.
+Cross-option audit findings dropped from 35 to 34 to 30, with zero
+unverified cells. These findings remain separate from semantic results.
+
+At base O2, runtime-reduce-blt-word-copy fell from 655 to 651 resident
+words, 38 to 36 peak stack words and 4462428 to 4422538 AAP ticks.
+For abi2_nested_calls_live_fields, both O2 profiles fell from 670 to
+664 resident words, 11 to 9 peak stack words and 1368532 to 1266902
+ticks. AAP ticks measure the emulator model, not physical hardware.
+
+Strict codegen Policy passed 5546 frame-only cells and 5548 combined
+cells including the repeated-index fixture. The latter rejected both
+frame-only O2 profiles as expected. Full RTL and cross-CPU semantic
+qualification, production merge and installation remain outstanding.
