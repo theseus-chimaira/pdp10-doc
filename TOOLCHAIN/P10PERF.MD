@@ -1014,3 +1014,27 @@ quality audit still has seven failure entries (including duplicate
 object/resident size reports), down from eight. These are not new
 absolute performance regressions. The branch is published; full
 cross-CPU, physical/RTL and installation qualification remain open.
+
+GCC e9c160f6 (testkit 8078ba5c) retains local extraction of mixed
+two-byte and four-byte array index decompositions when PRE would
+otherwise carry both complete quotient/remainder pairs. Single-width
+reuse and expressions requiring PRE edge insertion are unchanged.
+The O2/Os compile scan covered 4627 cells (four changed in two
+sources); all twelve affected-source semantic replays per prefix
+and all 5537 candidate codegen cells passed. The added frame
+policy fixture fails both old O2 profiles and passes both new
+profiles.
+
+| Test and profile | Resident words | Peak stack words | AAP ticks |
+| --- | ---: | ---: | ---: |
+| Native row stride, base and PDP-6 (each) | 1029 -> 1025 | 17 -> 16 | 2966993 -> 2866999 |
+| Native narrow index, base | 1803 -> 1801 | 28 -> 25 | 56438881 -> 55911288 |
+| Native narrow index, PDP-6 | 1800 -> 1798 | 26 -> 24 | 56101285 -> 55608710 |
+
+No same-profile metric increase was observed. Relative cross-option
+audit failure entries fell from seven to two, including duplicate
+object/resident-size reports. Summed across independent changed
+cells, savings are 12 resident words, seven peak-stack words and
+1220156 model ticks; these are not an aggregate live RAM footprint.
+The branch qualification is published; no installation, physical
+timing, RTL or full cross-CPU semantic qualification is implied.
