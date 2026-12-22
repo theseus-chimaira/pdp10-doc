@@ -1109,3 +1109,39 @@ The separate va-arg-5 copy-propagation opportunity is not addressed
 by this PRE change. Compiler host cost, full RTL and cross-CPU
 semantic qualification, production merge and installation remain
 unqualified. AAP ticks are model measurements, not physical timing.
+
+GCC 8b0a3839 (testkit 72e181e4) preserves indexed frame offsets
+for subsequent PDP-6 induction optimization. The partial PRE loop
+filter recognizes SImode frame-pointer plus constant expressions
+requiring edge insertion. Every deleted occurrence must immediately
+feed a same-block indexed addition using a non-pointer user register
+inside a loop. At least one affected block must also contain an
+unoffset frame addition using the same index. Both PRE insertions
+and deletions are cancelled, allowing later induction optimization
+to share the indexed frame coordinate. This is a profitability
+heuristic, not a proof of induction-pointer sharing. No additional
+analysis storage is allocated; compiler host cost is unmeasured.
+
+Against GCC c479b20f, the 4627-cell O2/Os compilation scan found
+four changed cells across three sources, with no compilation issues.
+All 15 focused semantic cells and all 12 affected-source replay
+cells passed. All 5542 codegen cells passed strict Policy. The new
+indexed-frame fixture fails both baseline O2 profiles and passes
+both candidate profiles using existing Policy checks.
+
+| Affected O2 test and profile | Resident words delta | Peak stack delta | AAP ticks delta |
+| --- | ---: | ---: | ---: |
+| runtime-insn-blt, base | -2 | 0 | -32840 |
+| runtime-reduce-blt-word-copy, base | -11 | -2 | -270658 |
+| 921013-1, base | -2 | 0 | -11022 |
+| 921013-1, native | -2 | 0 | -11022 |
+
+For the word-copy case, resident words fall from 666 to 655,
+peak stack from 40 to 38, and ticks from 4733086 to 4462428
+(5.72 percent). Eight replay cells are unchanged and no metric
+regresses. The cross-option audit has five baseline and three
+candidate failure entries, distinct from semantic failures;
+stack coverage is 12/12 and unverified entries are zero.
+No Policy gate was relaxed. Full RTL and cross-CPU semantic
+qualification, production merge and installation remain outstanding.
+AAP ticks are model measurements, not physical timing.
