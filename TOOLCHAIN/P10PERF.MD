@@ -1072,3 +1072,40 @@ and fixture are published on their qualification branches. Compiler
 host cost, full RTL and cross-CPU semantic qualification, production
 merge and installation remain unqualified; AAP ticks are not physical
 timing measurements.
+
+GCC c479b20f (testkit 2bda6361) reduces PRE carrier pressure in
+local equality comparisons, as exercised by the va_end pointer
+side-effect regression. The speed-oriented filter retains cheap
+fixed frame addresses at their uses when at least two distinct
+addresses have fully redundant PRE deletions feeding local EQ/NE
+branches. A direct nonvolatile frame load can also be retained if
+its sole deleted occurrence feeds the same comparison as a qualifying
+address. The bounded same-block consumer search permits temporary
+copies and constant offsets, but not intervening calls or other
+uses of the tracked temporary. Expressions requiring PRE edge
+insertions, indirect loads and AP-relative coordinates are excluded.
+Size-oriented optimization is unchanged. This is a profitability
+heuristic rather than a proof of overlapping live ranges.
+
+Against GCC dd0a41f2, the 4627-cell O2/Os compilation scan found
+one changed native PDP-6 O2 cell and no compilation issues. All nine
+focused semantic cells and all three affected-source replay cells
+per prefix passed. All 5540 codegen cells passed strict Policy.
+The frame comparison fixture fails on both baseline O2 codegen
+profiles and passes on both candidate profiles. No Policy gate was
+relaxed.
+
+| Native PDP-6 O2 va_end regression | Baseline | Candidate |
+| --- | ---: | ---: |
+| Static function frame (words) | 10 | 6 |
+| Resident words | 690 | 687 |
+| Peak stack words | 14 | 10 |
+| AAP ticks | 676253 | 640014 |
+
+No same-profile metric regression was observed. The affected-source
+cross-option audit retains three failure entries on both prefixes;
+these are distinct from semantic failures or new regressions.
+The separate va-arg-5 copy-propagation opportunity is not addressed
+by this PRE change. Compiler host cost, full RTL and cross-CPU
+semantic qualification, production merge and installation remain
+unqualified. AAP ticks are model measurements, not physical timing.
