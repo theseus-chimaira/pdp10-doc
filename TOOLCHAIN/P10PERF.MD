@@ -965,3 +965,30 @@ The verified archive overlay has 628 resident, 1029 timing and 692
 stack violations (2351 total excluding duplicate object size), down
 350 from 2701. The new Os violations remain open and must not be
 hidden by weakening Policy. No installation has taken place.
+
+## PDP-6 PRE call-operand register pressure
+
+Local regeneration of a cheap frame coordinate may avoid extending
+its lifetime across calls into a saved accumulator. GCC 8f200eaa
+(testkit 5f254b4b) restricts this profitability decision to local
+argument construction without PRE edge insertion. The compile scan
+completed 6940 cells (18 changed); all 54 affected-source semantic
+replays per prefix and 5532 candidate codegen cells passed. Across
+those independent semantic cells the candidate saves 40 resident
+words, 18 peak-stack words and 410814 AAP model ticks, with no
+individual metric increase.
+
+GCC 89dff9e0 (testkit 30cadc6d) extends the same local argument policy
+to repeated direct nonvolatile loads when each occurrence prepares a
+local call argument. PRE edge insertion is again excluded. Of 4627
+O2/Os compile comparisons, one changed. Six affected-source semantic
+cells per prefix and 5533 candidate codegen cells passed, without
+individual metric increase. In the changed PDP-6 O2 cell of
+20020527-1.c resident words fall from 611 to 606, peak stack from 6
+to 2, and AAP model ticks from 529198 to 528258.
+
+These are scoped branch qualifications, not an installed compiler,
+physical timing observation, full semantic sweep, or RTL sweep.
+Published on GCC pdp6-loop-cost and testkit pdp6-fp-add. Existing
+absolute Policy gates remain unchanged; cross-optimization ranks are
+diagnostic. The per-cell sums are not a single program's RAM usage.
