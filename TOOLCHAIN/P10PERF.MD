@@ -992,3 +992,25 @@ physical timing observation, full semantic sweep, or RTL sweep.
 Published on GCC pdp6-loop-cost and testkit pdp6-fp-add. Existing
 absolute Policy gates remain unchanged; cross-optimization ranks are
 diagnostic. The per-cell sums are not a single program's RAM usage.
+
+GCC 8271d1ba (testkit 8aedb079) retains local extraction of complete
+P/S byte-pointer descriptors and word coordinates when PRE would
+otherwise carry both parts of the same pointer in separate registers.
+Position-only reuse in packed-pointer arithmetic remains eligible,
+and no edge insertions are changed. The 4627-cell O2/Os compile scan
+found three changes in two sources; all nine affected-source semantic
+replays per prefix and 5535 candidate codegen cells passed. The new
+frame policy fixture fails both old O2 profiles and passes both new
+profiles. Measured AAP results, per changed cell:
+
+| Test | Resident words | Peak stack words | AAP ticks |
+| --- | ---: | ---: | ---: |
+| Runtime byte-pointer difference (base) | 5343 -> 5329 | 24 -> 21 | 54727163 -> 54684485 |
+| Exact32 pointer representations (base and PDP-6, each) | 1290 -> 1281 | 9 -> 7 | 7021760 -> 6965372 |
+
+No individual resident, stack or timing increase versus the prior
+qualified branch compiler was observed. The relative cross-option
+quality audit still has seven failure entries (including duplicate
+object/resident size reports), down from eight. These are not new
+absolute performance regressions. The branch is published; full
+cross-CPU, physical/RTL and installation qualification remain open.
