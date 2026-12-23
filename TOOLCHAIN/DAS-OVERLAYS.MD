@@ -79,6 +79,27 @@ No changes to the DOVL format or overlay loader. Native OVLPACK
 still needs its word-stream backend and symbol-object integration.
 
 
+### Hosted ILP32 OVLPACK qualification (2026-12-23)
+
+The ARMv7-local change 4aade80 is retained in main by merge e04dbca.
+Hosted OVLPACK stores full 36-bit words and identity values in a 64-bit
+type, widens the left half before shifting and uses matching numeric
+parsing and format conversions. The native core retains unsigned long
+(one 36-bit PDP-10 word); SHA-256 compression remains 32-bit arithmetic.
+No on-disk format, loader or verification policy changes.
+
+DAIMOS-testkit e382145 extends the existing host and target identity
+regression and allows the existing host packer/relink test to run
+without a guest boot. On Charybdis and ARMv7, 11/11 host and 44/44
+PDP-6/KA10 KCC/GCC identity vectors pass on each host. The 82-word
+DOVL construction and exact resident relink verification pass on both,
+with byte-identical DOVL and manifest and identity 055352744064.
+The corrected x86-64 packer also reproduces the previous x86-64 DOVL,
+manifest and both overlays byte for byte. Native OVLPACK core object
+compilation passes without warnings; the full guest I/O test was not
+rerun. The Charybdis and ARMv7 common-tools builds pass with -Werror
+and install with zero compiler warnings.
+
 The records below describe the successive historical experiments, not alternative currently supported formats or installation instructions.
 
 ## Single image reference and region analysis

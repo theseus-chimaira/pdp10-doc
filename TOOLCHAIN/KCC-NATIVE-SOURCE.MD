@@ -109,3 +109,23 @@ Quoted includes use the physical including file, not its logical
 #line name. C-SIX source representation and nine-bit ABI unchanged.
 Hosted phase identity passes; native execution and peak memory are
 not yet established.
+
+### Hosted ILP32 source and UCN portability (2026-12-23)
+
+KCC 245a34f preserves complete 36-bit source words and the C99 Annex D
+initial-digit range flag at numeric bit 32 on 32-bit hosts. The native
+PDP-10 source word and UCN table remain single-word values; host source
+words use a type at least 64 bits wide. Record lengths and file word
+counts are unchanged. Literal execution mapping is emitted only in
+literal consumers; the identifier reader does not emit that unused
+helper. No C-SIX, ASCII7 container, token or target ABI changes.
+
+The full hosted build and installation on x86-64 Charybdis and ARMv7
+Alpine report zero compiler warnings. Both pass the existing token and
+assembly comparisons for ASCII, packed ASCII7 and C-SIX, converter
+roundtrips, mixed-format includes and malformed trailing escapes.
+The extended regression (pdp10-testkit f81b81db) rejects all 28 first/last
+scalars of the fourteen initial-digit ranges and accepts them in
+noninitial positions. Before the fix, ARM accepted U+0660 initially.
+Native-target compilation of ccsrc, ccsym, ccpp and cclex is warning-free;
+this is not full native KCC guest self-hosting qualification.
