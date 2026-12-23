@@ -64,3 +64,14 @@ In a PDP-6 DAIMOS guest, native DAS and resident DLINK generate two
 objects and two linked images identical to host references, including
 absent and overriding definitions; the filesystem is CLEAN after HALT.
 The guest test is daimos-testkit/tests/validation/das-weak-binding/run.sh.
+
+Basilisk installed-toolchain verification (2026-12-23): the eight
+wkali-1.c failures in the GCC PDP-6 SIMH/AAP sweep were caused by an
+outdated installed DAS that rejected .weak. Rebuilding and installing
+DAS and DAS2 from 5a366fc5, with the already matching weak-capable
+host object tools, resolves all eight. The existing independent
+host linker checks (12), GCC alias assembly combinations (16)
+and compiled GCC guest cases (12) also pass. The resumed sweep
+has 41636 SIMH and 9267 AAP PASS checkpoints. Only the eight failed
+cells were replayed after installing the new DAS; the other PASS
+checkpoints used the earlier installed DAS.

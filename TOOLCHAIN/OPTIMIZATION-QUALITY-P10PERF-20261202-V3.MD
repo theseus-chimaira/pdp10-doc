@@ -74,6 +74,16 @@ it does not relax memory gates. Use --require-stack to make
 missing or unverified stack evidence a blocking outcome.
 Older V1/V2 reports can otherwise be audited without stack data.
 
+When a test deliberately selects different C source by optimization
+profile, a resource comparison is not equivalent-work evidence.
+pdp10-testkit/OPTIMIZATION_PROFILE_SEMANTIC_ONLY.tsv explicitly names
+the source, compiler and reason for each such exception. The V3 auditor
+still requires semantic correctness for both profiles; it excludes
+only the resource comparison. This is separate from cross-compiler
+exceptions and must not be used to suppress a genuine optimization
+regression. The initial entry is GCC's 20010119-1.c, in which
+__OPTIMIZE__ selects a different function body.
+
 The output includes cells.tsv, comparisons.tsv, opcodes.tsv,
 acceptance-failures.tsv, acceptance-unverified.tsv, summary.txt.
 Exit 0 = all required comparisons passed; 1 = at least one

@@ -117,3 +117,19 @@ still present in the private compiler, unchanged by this work.
 Clean-only validation, complete timing/consumer coverage, and the
 deployment gate remain open. No installed tools or DAIMOS source
 were modified. Deployment remains NOT READY.
+
+## Constant power-of-two D-format scaling
+
+For the bare early PDP-10 targets, optimized multiplication or
+division by a positive constant power of two can expand to the
+standalone libgcc member __pdp10_dfscale. It adjusts the exponent
+rather than calling the general multiplication or division kernel.
+The AC1:AC2 operand/result and signed AC3 exponent adjustment use
+AC4:AC5 as scratch. The helper normalizes noncanonical fractions,
+canonicalizes zero, restores the sign and preserves exponent wrap.
+The KI10 hardware floating-point path is unchanged.
+
+See [GCC optimization quality repairs](GCC-OPTIMIZATION-QUALITY-REPAIRS.MD)
+for the scope, regression fixture and measured evidence of this
+additional compiler/runtime change. This does not change the
+deployment status of the earlier softdf work.
