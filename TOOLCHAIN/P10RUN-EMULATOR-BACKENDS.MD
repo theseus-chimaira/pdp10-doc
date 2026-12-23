@@ -949,3 +949,36 @@ passes all 18 KA10/MA10, 18 KA10/161C and 12 PDP-6/161C cells
 The complete reference suites are separate qualification gates;
 the candidates are not installed over models used by a running
 sweep. Historical measurement identities remain distinct.
+
+### Native RTL warning policy (2026-12-23)
+
+The PDP-6/161C, KA10/MA10 and KA10/161C native model builds use
+fatal Verilator diagnostics except for ASCRANGE. Ascending bit
+ranges preserve DEC's most-significant-bit-first numbering;
+they must not be reversed to satisfy a lint convention. No
+blanket nonfatal-warning option is used.
+
+The Basilisk Verilator 5.048 build initially emitted 456
+diagnostics across these three models: 279 ASCRANGE, 70
+PINMISSING, 35 WIDTHEXPAND, 65 WIDTHTRUNC, and 7 MULTIDRIVEN.
+The latter four classes were addressed in fpdpga db8429f and
+daimos-tools d59f230. Unused output ports are explicit; bus
+values, carry widths, address indices and bit selections
+have their intended widths. Simulation-only PDP-6 power-on
+reset and normal clock updates now have a single owning process
+for each affected register. Hardware clock logic, DEC bit
+numbering, memory sizes and delay constants are retained.
+
+All three models and the host-tool installation completed
+without emitted warnings. Candidate regression results:
+32/32 installed-core fetch controls, 15/15 PDP-6 batch
+controls, 14/14 full-pair DIV/DIVI configurations, and both
+KA10 batch reference suites passed. The KA10 runs used the
+SIMH oracle and timing assertions; the optional PCjs comparison
+was not run. The tested binaries and model identities were
+installed and compared byte-for-byte on Basilisk. Build and
+reference logs are local to that host; the completed original
+full-sweep archive was not modified or rerun. These results do
+not independently qualify synthesis, physical hardware, reset
+during an executing instruction, or previously unqualified
+instruction/control states.
