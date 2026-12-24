@@ -208,3 +208,55 @@ differential archive re-audit, not a new complete sweep. The compiler
 commit is 3497dcd2 and the policy commit is 96c4c360. The candidate
 cc1 SHA-256 is e47be1acd7a185c1fc2ab2cdc250399b928aec35864c890b7c9e6dbe2152059d.
 The testkit retains the original sweep archives and new replay evidence.
+
+## O1 to Os: terminal-branch direct-load carriers
+
+A fixed-symbol load and a copy of that load have the same instruction
+count on the early machines, but keeping the value in an accumulator
+across a chain of terminal diagnostic branches can increase saved
+register pressure. Size-mode CSE expires originally dead double-word
+load carriers in straight-line terminal-call chains. Classic GCSE
+declines the unprofitable reuse of fixed direct loads; PRE applies
+the same profitability decision to actual double-word deletion chains
+without edge insertion. Availability, alias and volatility checks
+remain unchanged.
+
+For 20020226-1.c both PDP-6 profiles improve from 8 to 2 peak stack
+words (O1: 2), 306 to 300 object words (O1: 301), and 832 to 826
+resident words (O1: 827). The other affected source, string-opt-8.c,
+improves from 102 to 101 object words on the base/PDP-6 profiles
+(O1: 94); it remains a size failure. Native KA10 profiles are unchanged.
+
+The candidate changes 4 of 8061 distinct archived positive Os compiler
+commands across two sources, with no compiler errors. All 12 AAP and
+30 SIMH affected-source executions pass. No new measured policy
+failures or unverified comparisons arise; six metric violations
+clear in each backend. The differential AAP totals are 326 stack,
+102 object and 102 resident failures, with 13 unverified stack
+comparisons. SIMH totals are 281 object and 281 resident failures.
+O0-to-O1 and O0-to-Os still have zero measured failures. O2 remains
+deferred. This is a differential archive re-audit, not a clean sweep.
+
+Evidence: pdp10-testkit workdir/os-recheck/terminal-pre-guard-aap-v1,
+terminal-pre-guard-simh and their corresponding audit directories.
+Candidate cc1 SHA-256:
+34a45dcfdcbc3ec55d92725fcc111b85419dedeac48cb6c75889add34cad6aeb.
+The qualified compiler is GCC master 528cf258, committed and pushed.
+The native builds are installed under the local toolchain prefix on
+Basilisk, Charybdis, Phoinix, Kerberos, DevSpace2 (Termux), and the
+ARMv7 Tab 3. All six produce byte-identical Os PDP-6 assembly for the
+rotate test. Basilisk's installed AAP run reproduces all 168 qualified
+comparison rows; Charybdis also passes all 12 affected-source AAP
+executions and matches the three rotate policy metrics in each profile.
+The Tab 3 needed its existing toolchain bin directory added to PATH
+for the libgcc archive step. Kerberos used the existing isolated source
+worktree; its original dirty checkout remains untouched.
+
+Build stdout and stderr are retained in each host's
+$HOME/tmp/pdp10-gcc-terminal-deploy.log. Native compiler commands are
+also replayed without the inherited -w and -Wno-* diagnostic
+suppression, into separate temporary objects (not installed), with
+logs and a source/status/warning-line index in
+$HOME/tmp/gcc-terminal-warnings. The logs distinguish the original
+build diagnostics from the supplementary warning replay. They are
+not counts of distinct defects.
