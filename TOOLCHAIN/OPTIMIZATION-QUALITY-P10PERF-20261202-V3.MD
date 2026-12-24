@@ -61,12 +61,15 @@ observed values, schema and model identity are checked. Historical
 archives lack compiler/source hashes; per-run pairing is not
 cryptographic proof of identical compiler/source provenance.
 
-KCC compares noopt to opt. GCC compares O0/O1, O1/O2, Os/O2,
-and O0/Os where those pairs exist. For the two optimized profiles,
-size is compared from O2 to Os (object words, linked resident words
-and diagnostic text words), while execution ticks and measured stack
+KCC compares noopt to opt. GCC compares O0/O1, O1/Os, O1/O2,
+Os/O2, and O0/Os where those pairs exist. For O1 to Os, object and
+linked resident words and peak stack words must not increase; logical
+ticks are diagnostic because Os prioritizes RAM. Missing stack evidence
+in that comparison is unverified unless --size-only is requested.
+For Os/O2, size is compared from O2 to Os (object words, linked resident
+words and diagnostic text words), while execution ticks and measured stack
 retain the Os to O2 comparison. Required object size, linked size,
-measured stack and logical ticks must not increase in their respective
+stack and logical ticks must not increase in their respective
 comparison directions. Equality is allowed for general workloads. --strict-size requires object shrinkage for the
 principal noopt/opt and O0/Os comparisons. The explicit option
 --max-regression-pct allows a positive timing tolerance only;

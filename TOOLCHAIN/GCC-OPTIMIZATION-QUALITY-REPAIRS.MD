@@ -95,3 +95,116 @@ DAS installation. Reports are in workdir/sweep and workdir/sweep-aap-v1.
 Full optimization-policy re-audit, absolute per-profile qualification,
 consumer coverage and release qualification remain open. No DAIMOS
 source was changed.
+
+## O0 to O1 qualification (2026-12-24)
+
+The staged GCC candidate based on 7b513d7b repairs all 18 measured
+O0-to-O1 failures in the December 23 PDP-6 AAP sweep. No policy
+threshold, test workload, runtime library or emulator was changed.
+
+The changes model full pseudo-pair loads as complete definitions,
+preserve native word-pointer alignment, avoid unnecessary call-spanning
+CSE carriers and conditional loop temporaries, and consolidate ignored
+constant fputs output into one fwrite object on early machines.
+The call-local DF add/subtract treatment deliberately trades occasional
+recomputation for RAM: 960215-1.c and regstack-1.c each use 14 fewer
+peak stack words and six fewer object words than the prior O1 candidate.
+Their AAP execution is approximately 11-14 percent slower than that
+candidate, but still faster than O0. The native stdio-opt-1.c O1
+execution drops from 9786667 to 8909857 ticks (O0: 9036812).
+
+The final focused replay passed 72 AAP and 156 SIMH cells. Comparing
+16008 distinct archived positive O0/O1 compiler commands produced
+14732 identical assembly results and 1276 changes across 320 sources,
+with no compilation errors. Earlier targeted guards and the final
+cumulative replay cover the changed sources; the final cumulative
+replay passed 424/424 AAP and 2112/2112 SIMH executions. Its semantic
+audit has no measured transition failures; two AAP stack comparisons
+for 20011008-3.c remain unavailable.
+
+Reconciling the original audits with the subsequent scoped replays
+gives zero measured O0-to-O1 failures: 2308 AAP object, resident and
+tick comparisons each pass, along with 2291 measured stack comparisons;
+17 pre-existing stack comparisons remain unverified. SIMH has 5433
+passing object and resident comparisons each. This is a differential
+qualification, not a new complete emulator sweep. No timing or stack
+claim is made from the SIMH size-only audit.
+
+The staged cc1 SHA-256 is
+d7c6801a9d489889966718bb098d2ccb3eb799b43d8a1db99ae178b52729bede.
+Evidence remains in pdp10-testkit workdir/o1-recheck, alongside the
+original sweep archives. No installation or release follows from this
+scope; Os and O2 policy transitions remain separate work.
+
+## O0-to-Os focused repair (2026-12-24)
+
+All 26 original measured O0-to-Os failures have been cleared in the
+focused 48-cell AAP replay.  The 24 paired workloads pass object,
+resident and timing gates and all 24 have verified, nonincreasing stack.
+The direct frame-address change also passes 40/40 AAP and 108/108 SIMH
+affected-source guard executions, with no measured O0-to-Os failures.
+The large memcpy workload has no verified AAP stack high-water; that
+pre-existing limitation is not a measured pass.
+
+The final six failures were saved-AC increases in string-opt-7.c,
+string-opt-10.c and string-opt-12.c.  Aligned builtins now use the
+fixed word address of a declared native-character stack array directly
+when optimizing for size, preserving the original C byte pointer if
+the result is needed.  The change avoids keeping both pointer
+representations live across returning calls.  The three tests save
+one peak stack word each, and 8, 2 and 19 resident words respectively
+versus the previous Os compiler.  All three also become faster.
+
+Earlier Os repairs extend the call-local DF handling, keep short-lived
+direct word loads local to their call arguments, and eliminate an
+increment/deposit/branch sequence in the packed-bit size loop.  The
+packed-exact16 timing drops from 1648586 to 1488786 logical ticks
+(O0: 1600481), at the cost of one additional Os static code word.
+
+The focused qualified compiler cc1 SHA-256 is
+2072a87514e26420cf2f9d8ae6302a0f1f5b0beed055f49ace9526f241808da4.
+Comparing 24044 distinct archived positive O0/O1/Os compilation
+commands against this compiler identifies 1846 changed results across
+409 sources and no errors.  The cumulative affected-source replays
+give 1087/1087 AAP functional passes.  Matching the original
+archive with all changed-source AAP replays gives zero measured
+O0-to-Os and O0-to-O1 failures (2308 object, resident and timing
+comparisons each, and 2291 measured stack comparisons per transition).
+The cumulative SIMH replay finished 4606/4606, with zero measured
+O0-to-O1 or O0-to-Os object/resident failures in 5433 comparisons
+per metric per transition. Evidence remains in pdp10-testkit
+workdir/os-recheck.
+
+## O1 to Os: independent call-live bit carriers
+
+The O1-to-Os policy now gates object words, linked resident words and
+peak stack; timing remains diagnostic. With the biased GIV size-cost
+repair included, the differential AAP baseline has 330 stack, 106
+object and 106 resident failures. SIMH has 286 object and 286 resident
+failures (stack is not measured by this size-only audit).
+
+On the early machine, retaining a one-bit argument across a returning
+call can prevent direct TRNE/TRNN selection and force another saved
+AC. CSE now expires the originally dead low-half single-bit argument
+carrier at the call using the existing equivalence and usage lists.
+GCSE also recognizes immediate local argument/branch consumers in
+its profitability filter. This does not disable GCSE or change its
+availability proof.
+
+The final candidate changes 11 of 8061 archived positive Os compiler
+commands, covering seven sources, with no compiler errors. All 24 AAP
+and 66 SIMH affected-source replays pass. The differential AAP audit
+clears two peak stack and four size/resident failures; no new policy
+failures occur. Guarded returning calls improve from 9 to 7 peak
+stack words, terminal fan-in from 12 to 9, and the return-chain switch
+from 15 to 14 (the O1 baseline). The latter clears both AAP profiles.
+The guarded returning-call object size improves from 125 to 122
+words. SIMH clears four size/resident failures.
+
+Remaining O1-to-Os measured failures: AAP 328 stack, 104 object, 104
+resident; SIMH 284 object and 284 resident. Thirteen AAP stack
+comparisons remain unverified. O2 work is deferred. This is a
+differential archive re-audit, not a new complete sweep. The compiler
+commit is 3497dcd2 and the policy commit is 96c4c360. The candidate
+cc1 SHA-256 is e47be1acd7a185c1fc2ab2cdc250399b928aec35864c890b7c9e6dbe2152059d.
+The testkit retains the original sweep archives and new replay evidence.
