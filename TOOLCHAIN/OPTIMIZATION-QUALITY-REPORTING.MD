@@ -17,8 +17,12 @@ The output directory must not already exist. Existing auditor options
 Comparisons vary only the main optimization mode for the same source,
 compiler, CPU, family and run. Companion profiles, runtime library,
 successful oracle, timing schema and clock model must match as required
-by the existing auditor. KCC compares noopt/opt; GCC compares O0/O1,
-O1/O2, Os/O2 and O0/Os. It does not compare unlike ABIs or unrelated
+by the existing auditor. KCC compares noopt to opt. GCC has five
+size gates: O0 to O1, O0 to Os, O1 to Os, O1 to O2, and O2 to Os.
+Os must therefore be no larger than every other profile, with equality
+allowed for ordinary workloads. The O2/Os timing direction is instead
+Os to O2; O1-to-Os timing is diagnostic. Peak stack retains its existing
+independent gates. The auditor does not compare unlike ABIs or unrelated
 tests, or reinterpret unverified timings as zero.
 
 The report contains separate TSV tables for Policy failures, failed
@@ -33,6 +37,22 @@ flagged pair when the archived text differs; identical text and missing
 assembly are explicitly distinguished. Diffs are literal, not a proof of
 machine-code equivalence. The exit status is 1 for reported failures,
 2 for incomplete required evidence, 0 otherwise.
+
+## Source-only sweep triage
+
+    python3 tools/report-source-optimization.py --run-dir "$RUN" \
+        --out-dir "$REPORT" --jobs 4
+
+This is an offline assembly measurement for PDP-6 and KA10. It does
+not recompile C or run guests. DOBJ text, data and BSS, including fixed
+companions, are summed in 36-bit words. Its size comparisons use the
+same five GCC directions and KCC direction as the runtime auditor.
+A direct O0-to-O2 comparison is supplementary, not an additional gate.
+Profile-conditioned sources in OPTIMIZATION_PROFILE_SEMANTIC_ONLY.tsv
+are excluded from equivalent-work resource comparisons. A separate
+source-only result cannot establish correctness, linked resident RAM,
+peak stack or guest timing, so object-word increases are triage
+candidates, not accepted runtime Policy failures.
 
 ## Qualification (2026-12-19)
 
