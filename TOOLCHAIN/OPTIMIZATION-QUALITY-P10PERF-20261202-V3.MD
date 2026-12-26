@@ -69,10 +69,13 @@ in that comparison is unverified unless --size-only is requested.
 For Os/O2, size is compared from O2 to Os (object words, linked resident
 words and diagnostic text words), while execution ticks and measured stack
 retain the Os to O2 comparison. In particular, Os must be no larger
-than O0, O1 or O2 for each comparable workload. The size directions
-are O0 to O1, O0 to Os, O1 to Os, O1 to O2, and O2 to Os.
-The source-only reporting tool uses these same size directions. A direct
-O0-to-O2 size comparison is diagnostic only. Required object size, linked size,
+than O0, O1 or O2 for each comparable workload. The required size
+directions are O0 to O1, O0 to Os, O1 to Os, and O2 to Os.
+O1-to-O2 object and resident size are diagnostic only because O2 may
+trade size for speed; the O1-to-O2 correctness, timing and independent
+peak-stack rules are unchanged. The source-only reporting tool uses
+these same size gates. O0-to-O2 and O1-to-O2 size comparisons are
+supplementary diagnostics, not required size gates. Required object size, linked size,
 stack and logical ticks must not increase in their respective
 comparison directions. Equality is allowed for general workloads. --strict-size requires object shrinkage for the
 principal noopt/opt and O0/Os comparisons. The explicit option

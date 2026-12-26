@@ -17,12 +17,14 @@ The output directory must not already exist. Existing auditor options
 Comparisons vary only the main optimization mode for the same source,
 compiler, CPU, family and run. Companion profiles, runtime library,
 successful oracle, timing schema and clock model must match as required
-by the existing auditor. KCC compares noopt to opt. GCC has five
-size gates: O0 to O1, O0 to Os, O1 to Os, O1 to O2, and O2 to Os.
+by the existing auditor. KCC compares noopt to opt. GCC has four
+size gates: O0 to O1, O0 to Os, O1 to Os, and O2 to Os.
 Os must therefore be no larger than every other profile, with equality
-allowed for ordinary workloads. The O2/Os timing direction is instead
-Os to O2; O1-to-Os timing is diagnostic. Peak stack retains its existing
-independent gates. The auditor does not compare unlike ABIs or unrelated
+allowed for ordinary workloads. O1-to-O2 object and resident size are
+diagnostic only: O2 may trade code size for execution speed. O1-to-O2
+timing remains a gate for matching measured timing evidence. The O2/Os
+timing direction is instead Os to O2; O1-to-Os timing is diagnostic.
+Peak stack retains its existing independent gates. The auditor does not compare unlike ABIs or unrelated
 tests, or reinterpret unverified timings as zero.
 
 The report contains separate TSV tables for Policy failures, failed
@@ -46,8 +48,10 @@ machine-code equivalence. The exit status is 1 for reported failures,
 This is an offline assembly measurement for PDP-6 and KA10. It does
 not recompile C or run guests. DOBJ text, data and BSS, including fixed
 companions, are summed in 36-bit words. Its size comparisons use the
-same five GCC directions and KCC direction as the runtime auditor.
-A direct O0-to-O2 comparison is supplementary, not an additional gate.
+same four GCC gates and KCC gate as the runtime auditor. O0-to-O2
+and O1-to-O2 size comparisons are supplementary, not additional gates.
+The full comparisons table retains these diagnostics; size-regressions.tsv
+(qualified by CPU) contains only size-gated regressions.
 Profile-conditioned sources in OPTIMIZATION_PROFILE_SEMANTIC_ONLY.tsv
 are excluded from equivalent-work resource comparisons. A separate
 source-only result cannot establish correctness, linked resident RAM,
