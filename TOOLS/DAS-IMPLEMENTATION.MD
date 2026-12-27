@@ -56,3 +56,13 @@ control, and static/dynamic packer pairs with seven negative cases pass.
 The dynamic fixture previously exported das_overlay_window but defined
 the old versioned label; the corrected label matches the current packer.
 No production assembler source, image or installed tool was changed.
+
+2026-12-27: Basilisk host DAS and DAS2 build with
+`-O2 -Wall -Wextra -Werror` after removal of unused host relocation
+scans and phase-specific helper scoping (DAS 1437334). Host phase
+transport, long identifiers, 36-bit words and BYTE expression checks
+pass. The BYTE test consumes the canonical three-word DXR header.
+The relative-layout forward case still executes correctly but does
+not reduce text size (10 words in either mode); do not claim that
+optimization is qualified. Native KCC overlay diagnostics remain
+outside the host warning-free result.
