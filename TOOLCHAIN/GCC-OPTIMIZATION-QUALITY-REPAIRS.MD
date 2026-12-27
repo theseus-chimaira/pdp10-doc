@@ -323,3 +323,60 @@ sweep archives were not modified. No RTL backend was used.
 This completes the archived O0-to-O1 and O0-to-Os size repair, not
 an entire new sweep or full optimization-policy qualification.
 Existing O1-to-Os and O2-to-Os size, stack and timing work remains.
+
+## O1 to Os: destructive aggregate-call BLT carriers (2026-12-27)
+
+The four ABI torture cases abi_call_torture_{04,08,12,16}.c
+each load and pass a three-word aggregate repeatedly. With the
+installed first-stage baseline (63242281), each of the 20 early
+target/family combinations measures 140 object words at O1 and 147
+at Os, with seven additional linked resident words. AAP also
+reproduces the O1-to-Os and O1-to-O2 peak stack regressions.
+
+BLT's effective end address is now retained directly where valid
+in local addressing, including an indexed frame address. Both
+block copy and clear share the lowering helper; the existing
+fallback remains for addresses that cannot be represented directly.
+The destructive two-instruction BLT control-word preparation has
+also been priced consistently by classic GCSE and PRE. Reusing
+short groups of such controls across calls requires copies plus
+a live saved accumulator; the local sequences cost no more for
+up to four immediate destructive uses. This applies to early
+PDP-6 and KA10 size and speed profiles, without altering legality,
+volatile operations or memory aliasing rules.
+
+The qualified result for the four ABI cases at PDP-6 native
+O0/O1/O2/Os is 206/140/141/140 object words. O1 and Os both use
+665 resident words and 23 peak stack words. Across the four
+cases, all 40 O1-to-Os object/resident failures and all 16
+O1-to-Os/O1-to-O2 stack failures are resolved. AAP retained 16
+inherited O2 timing failures: both O1-to-O2 and Os-to-O2 timing
+deltas improved, with approximately 4,585 additional logical
+ticks remaining. No valid policy rule was weakened.
+
+All 80 SIMH, 32 AAP and 48 PCjs ABI executions passed. A further
+780 source-only cells covered the previous repair groups and
+23 existing copy/clear-related sources. The previous 472
+assembly files were byte-identical. Of the 308 additional
+BLT guard cells, 49 changed, all becoming smaller. The 14
+affected sources were replayed at every supported profile:
+180/180 SIMH and 80/80 AAP passed. Their existing size failures
+did not increase, and one additional inherited AAP stack
+failure (gcc-blt-memory-effects-v59y.c, gcc-base PDP-6, Os-to-O2)
+was removed. Therefore 57 distinct archived required metric
+rows are resolved by this group, in addition to the prior 43.
+The remaining inherited failures are not a fresh global count.
+
+Qualified GCC master: c957bb2af67b504c964b684886a29970c2b2b94f.
+The installed DevSpace2 cc1 SHA-256 is
+f81280dd57257b1e3ef5d125a6880521287149fceb079cac26d92fd4409ae9a5.
+Of the 197 paths in the verified installation manifest,
+only cc1 changed; every libgcc archive, freestanding KCC
+runtime file and header retained its digest. Installed smoke
+re-executed one ABI case across all 20 SIMH, 8 AAP and 12 PCjs
+cells, and exactly reproduced all 300 qualified Policy
+comparison rows. The pre-install backup, all candidate builds,
+warnings, test logs and audits are retained under
+$HOME/tmp/optimization-baseline.AMcFRx/os-repair on DevSpace2.
+The original sweep archives are untouched. No RTL was used.
+This is a targeted repair, not full-sweep qualification.
