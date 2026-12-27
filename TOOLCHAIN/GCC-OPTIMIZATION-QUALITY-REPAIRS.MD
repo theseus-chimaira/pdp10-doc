@@ -260,3 +260,66 @@ logs and a source/status/warning-line index in
 $HOME/tmp/gcc-terminal-warnings. The logs distinguish the original
 build diagnostics from the supplementary warning replay. They are
 not counts of distinct defects.
+
+## O0 to O1: early-target size repair (2026-12-27)
+
+The archived PDP-6/KA10 source-only sweep contained 19 O0-to-O1,
+19 O0-to-Os and five O2-to-Os object-size violations in five
+sources. The historical installed compiler and a rebuilt source
+baseline (7486fd6d) reproduced all 43. The qualified GCC changes
+address the causes rather than relax optimization policy:
+
+- Limit optional expansion of large public function bodies that
+  must also be emitted out of line, including cumulative sibling
+  inline expansions, in RAM-first profiles.
+- Preserve explicitly declared GNU labels, but allocate nonlocal
+  goto state only for labels actually targeted from a nested function.
+- Price a complete division/remainder sequence when considering
+  loop header copying. Avoid duplicating it on early machines even
+  at O2: duplicated register pairs can introduce recurring copies.
+- Shorten call-crossing register lifetimes by moving existing pure
+  reductions of independent, single-use word arguments before a
+  call, with the original arithmetic ordering and control-flow
+  checks intact.
+- Permit a single-use invariant sign-bit bias of an unsigned word
+  comparison to move out of a call-free, nonnested loop at Os,
+  only where the original operand does not need a competing live
+  register.
+
+All 84 selected code-generation cells pass the existing object-size
+comparisons: all 43 original failure rows are resolved. O1/O2 size
+rank remains diagnostic. For parms.c, the original PDP-6 O0/O1/O2/Os
+word counts 46/48/68/48 become 46/42/68/40.
+
+Qualification used a verified source baseline with the correct
+freestanding prefix, separate revision-specific output directories,
+unchanged policy, and the original semantic oracles. The 388-cell
+SIMH guard passed all executions. Subsequent narrow fixes changed
+five Os and five O2 cells of the division-loop fixture; their
+re-execution passed, and the other assembly outputs were identical.
+The final reviewed compiler reproduced all 472 codegen and semantic
+assembly outputs of the qualified candidate byte for byte. The two
+new division and call-lifetime fixtures have zero object/resident
+size failures across all 40 PDP-6/KA10 SIMH cells.
+
+The final installed smoke checks reproduced the qualified Policy
+comparisons exactly: 40/40 SIMH, 36/36 profiled AAP and 52/52 KA10 PCjs
+semantic executions. AAP had 36/36 stack measurements and no
+unverified comparisons; its 30 baseline metric failures fell to 12,
+with no new or worsened rows. The division-loop fixture measures
+1,443,522 AAP logical ticks at O1, O2 and Os in both PDP-6 families.
+The 20 KCC compatibility smoke cells also passed. All four libgcc
+multilib archives and the shared native KCC freestanding runtime
+retained their previous SHA-256 digests.
+
+Qualified GCC master: 63242281; testkit main: df7b8e97. Installed
+cc1 SHA-256 on DevSpace2:
+40d7dc027c6dfe25fd89641c9d44cfa9ddbb823e7279dc7e5d509cc8db7188c3.
+The old installed compiler, installation manifest, build/warning
+logs, and targeted evidence are retained under
+$HOME/tmp/optimization-baseline.AMcFRx on DevSpace2. The historical
+sweep archives were not modified. No RTL backend was used.
+
+This completes the archived O0-to-O1 and O0-to-Os size repair, not
+an entire new sweep or full optimization-policy qualification.
+Existing O1-to-Os and O2-to-Os size, stack and timing work remains.
