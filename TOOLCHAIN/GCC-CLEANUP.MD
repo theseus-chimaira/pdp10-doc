@@ -2032,3 +2032,13 @@ two existing GCC string comparison helper-symbol assertions.
 Private evidence: Charybdis HOME/tmp/gcc-policy-check.ohBii6wB and
 Basilisk HOME/tmp/gcc-policy-repair.IT0oPd2g. The active sweep,
 installed toolchain and archived results were not changed.
+
+## Stable parser generation
+
+The C, traditional preprocessor, Objective-C and C++ parser rules use
+`gcc/generate-parser.sh` to generate canonical filenames in an isolated
+`$TMPDIR` directory before publishing successful output. This avoids
+process-specific generated line directives. C and traditional parser
+output matched direct canonical Bison 3.8.2 output byte for byte; failed
+generation preserved existing output. The legacy Objective-C and C++
+grammars retain their pre-existing modern Bison type errors.
