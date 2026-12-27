@@ -25,7 +25,9 @@ diagnostic only: O2 may trade code size for execution speed. O1-to-O2
 timing remains a gate for matching measured timing evidence. The O2/Os
 timing direction is instead Os to O2; O1-to-Os timing is diagnostic.
 Peak stack retains its existing independent gates. The auditor does not compare unlike ABIs or unrelated
-tests, or reinterpret unverified timings as zero.
+tests, or reinterpret unverified timings as zero. Saved command and
+companion records are decoded strictly; arbitrary non-UTF-8 compiler
+diagnostics elsewhere in a cell log do not invalidate runtime evidence.
 
 The report contains separate TSV tables for Policy failures, failed
 checkpoints, unverified comparisons and equal/near results, plus the
