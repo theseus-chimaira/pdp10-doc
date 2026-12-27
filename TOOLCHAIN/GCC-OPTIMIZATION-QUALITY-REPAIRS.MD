@@ -380,3 +380,71 @@ warnings, test logs and audits are retained under
 $HOME/tmp/optimization-baseline.AMcFRx/os-repair on DevSpace2.
 The original sweep archives are untouched. No RTL was used.
 This is a targeted repair, not full-sweep qualification.
+
+## O1 to Os: indexed-load register pressure (2026-12-27)
+
+The 4096-comparison upstream 20001226-1.c source reproduces all
+ten archived O1-to-Os and O2-to-Os object-size violations on the
+verified c957bb2a installed compiler. Classic GCSE extends 64
+indexed word loads across long control-flow regions, despite
+only 14 allocatable accumulators. The subsequent size PRE pass
+can recreate the same carriers even when classic GCSE rejects
+them. O2 PRE has a related pressure problem.
+
+The new shared profitability check estimates overlapping ranges
+of available and anticipatable ordinary indexed SImode loads,
+using the target's actual fixed-register set. A direct load and a
+register copy both cost one MOVE; if the candidate carriers alone
+exceed the entire allocatable register set, retaining all of them
+can introduce stores, reloads and stack slots. The check applies
+to classic GCSE and fully redundant PRE, ignoring expressions
+already rejected or requiring edge insertion. It does not change
+dataflow legality or aliasing and does not disable GCSE globally.
+
+Original and qualified object sizes (PDP-6 native):
+
+| Profile | Baseline | Qualified |
+| --- | ---: | ---: |
+| O0 | 40725 | 40725 |
+| O1 | 17577 | 17577 |
+| O2 | 19638 | 18972 |
+| Os | 19746 | 17408 |
+
+All twenty original source-only cells compile and assemble, with
+zero required size regressions across the five PDP-6/KA10
+compiler families. The KA10 native and PDP-10 families emit
+17422 Os words, previously 19748. The maximum saving in the
+original source is 2338 words. All 430 O2/Os guard outputs of
+the earlier repairs are byte-identical; the 585 cells for 51
+other archived O1-to-Os size-failure sources are also unchanged.
+All 185 inherited size-failure rows in that latter scope are
+unchanged; no new or worsened required size rule was measured.
+
+The new GCC indexed-load-pressure fixture checks equal, greater,
+less, late-group, signed and aliasing outcomes. It passes 20/20
+SIMH, 8/8 AAP and 12/12 PCjs cases. Its baseline O2-to-Os
+object/resident failures fall from ten to zero on SIMH. The
+PDP-6 native O1/O2/Os object counts become 8313/6786/6525.
+AAP Os peak stack falls from 33 to 5 words and O2 from 51 or 57
+to 6; O1 remains 3. Twelve inherited AAP required failures
+fall to six, with no new or worsened rows. These residual
+stack differences remain open for the stack-repair phase.
+
+Qualified GCC master: 8494f8fc36272756851e7adf4b8a26a219ab6050.
+Testkit main: 40794ea33ea0b0fc11471b072780f677a013ed15.
+Installed DevSpace2 cc1 SHA-256:
+164da6bad4d65325548634f1c67143b1585847d65f5924475be23daf11daee51.
+Only cc1 changed in the verified 197-path installation manifest;
+the runtime libraries and headers remained byte-identical.
+The installed original comparison-chain source-only run matched
+all twenty qualified assembly and object outputs. Installed
+fixture SIMH, AAP and PCjs repeated all forty semantic cells
+and exactly matched all 300 qualified Policy comparison rows.
+The backup, warning logs and targeted archives are retained in
+$HOME/tmp/optimization-baseline.AMcFRx/compare-chain-analysis.
+
+The three December 27 groups resolve 110 distinct required rows
+in the original handoff. This is scoped qualification, not a
+fresh full-sweep remaining-failure count. Remaining O1-to-Os
+and O2-to-Os size, stack and timing causes are open. Original
+archives were preserved and RTL was excluded.
