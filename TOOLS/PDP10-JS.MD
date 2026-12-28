@@ -321,3 +321,28 @@ in addition to SUBRTN, DIAMON and KLDDT still reproduced DBKAH's user
 mode illegal instruction at PC 030707 before the clock fix. User-mode
 qualification and DBKAI/DBKDA investigation remain open. The standalone
 result does not establish full DEC diagnostic acceptance.
+
+### DBKDA long floating-point multiplication correction (2026-12-28)
+
+Standalone DBKDA exposed an erroneous nonzero second result word at
+032124 (FMPL 1,3): AC1=744124202161 and E=730436507430 produce
+301570431576,000000000000 (octal). Both the DEC self-check and SIMH
+KI10 agree. The shared long-result writer must determine the low
+exponent (high exponent minus 27) before wrapping the high exponent
+into its eight-bit field. The low word is zero when its exponent
+cannot be represented; the high-word fraction and overflow/underflow
+flags remain intact. This also applies to FADL and FSBL through the
+shared writer.
+
+The host regression reproduces the original failure and then passes
+17 SIMH-derived FMPL vectors covering the original operands, both
+signs and exponent boundaries (both words and arithmetic flags).
+Runtime syntax checks, host/CGI regressions and real TOPS-10 boot,
+login and SYSTAT passed. Standalone DBKDA replay advances to
+032125 (FDVL 1,3), where AC1=670332322361, AC2=040771076556 and
+E=164205366111 must trigger divide check without modifying either
+accumulator. The independent SIMH run confirms this next defect.
+DBKDA is not yet a diagnostic pass. DBKAI reached its banner but
+completion was not established. The DBKAH user-mode trace identifies
+DATAI APR,1 at 030707 with USR set and IOT clear; this requires
+startup-contract investigation rather than relaxing I/O privilege.
