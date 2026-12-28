@@ -271,3 +271,26 @@ callbacks. The RP03 completion callback spelling is corrected.
 Focused restart tests pass, as does real TOPS-10 6.03A boot, login
 and SYSTAT on Charybdis. Interactive browser reboot and full hardware
 reset semantics remain unqualified.
+
+### Fatal emulator shutdown
+
+The shared panic() handler stops instruction execution immediately and
+unwinds the failing operation. Both writable hosts already fsync each
+completed write before reporting success, so no additional write-back
+cache flush is needed. An interrupted DMA range is not committed from
+an inconsistent cache. Guest filesystem buffers and unacknowledged
+writes are not guaranteed durable; this is not a guest OS shutdown.
+
+Node cancels timers, ignores outstanding read completions, releases
+image locks and restores the terminal in CLI mode (exit status 1).
+Browser panic stops the CPU and clock, releases the writable session
+through the existing CGI, reports the error and requires a page reload
+to restart. A failed release is reported and may be retried with Close
+writable session. No guest media are changed in read-only mode.
+
+Charybdis: host regression includes a forced bounds panic after durable
+DMA, release/reacquisition of image locks and prevention of restart.
+The browser test uses the classic scripts with a mocked CGI transport,
+including release failure/retry. Real TOPS-10 6.03A boot, login and
+SYSTAT pass. Live browser panic and native CLI exit status have not
+been independently exercised; existing CGI storage regressions pass.
