@@ -261,5 +261,13 @@ pass on OpenBSD (Alekto). Source bbb3ca5 and testkit 0d7c6a37.
 Failed session acquisition cancels clock timers; unauthorized CGI
 release returns 403. Failed synchronization reports an error but does
 not roll back written bytes. CGI tests invoke the executable directly;
-full httpd/slowcgi integration was not automated. Node was unavailable
-on Alekto, so native Node qualification there remains outstanding.
+full httpd/slowcgi integration was not automated.
+
+Node.js 24.24.0 is installed on Alekto. The complete native Node and
+CGI host regression passes on Linux and OpenBSD with emulator 38ff640
+and testkit 3a96e4d5. Browser REBOOT now reloads the bootstrap after
+CPU reset, rejects active RP03 transfers and guards pending main
+callbacks. The RP03 completion callback spelling is corrected.
+Focused restart tests pass, as does real TOPS-10 6.03A boot, login
+and SYSTAT on Charybdis. Interactive browser reboot and full hardware
+reset semantics remain unqualified.
