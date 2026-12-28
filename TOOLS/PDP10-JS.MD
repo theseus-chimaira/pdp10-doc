@@ -294,3 +294,30 @@ The browser test uses the classic scripts with a mocked CGI transport,
 including release failure/retry. Real TOPS-10 6.03A boot, login and
 SYSTAT pass. Live browser panic and native CLI exit status have not
 been independently exercised; existing CGI storage regressions pass.
+
+### DBKAH clock/PI correction (2026-12-28)
+
+The original DBKAH manual and source describe a standalone PI test
+that repeatedly dismisses clock interrupts while executing an indirect
+jump loop. See the KLAD archive dbkah.txt and dbkahm.mac (INDPI macro)
+and the independent SIMH KI10 implementation (dev_apr, check_irq_level).
+The clock flag plus enable and nonzero PIA constitute a level request.
+Previously the JS interrupt queue consumed it after the first delivery,
+leaving DBKAH spinning at 036416 with APR 003001 and an empty queue.
+The shared PI selector now samples the asserted clock request directly;
+APR CONO clears the clock flag only when commanded, and disabling the
+interrupt does not clear the flag. JEN releases the held PI level but
+does not acknowledge the device request.
+
+The focused host regression failed before the change (one delivery
+rather than three), then passed including disable, re-enable and clear.
+Bundled standalone DBKAH at its documented entry 030000 completed
+three iterations through the end branch at 041111 back to 030057
+without HALT, in 73586 observed instructions (Charybdis, exploratory
+run). Host/CGI regression and real TOPS-10 boot/login/SYSTAT pass.
+The earlier DIAMON transcript returned for DBKAA, DBKAB and DBKAD-DBKAG;
+DBKAC was not found and must not be counted as a pass. Restoring SUBUSR
+in addition to SUBRTN, DIAMON and KLDDT still reproduced DBKAH's user
+mode illegal instruction at PC 030707 before the clock fix. User-mode
+qualification and DBKAI/DBKDA investigation remain open. The standalone
+result does not establish full DEC diagnostic acceptance.
