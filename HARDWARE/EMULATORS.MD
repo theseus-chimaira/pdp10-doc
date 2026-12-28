@@ -394,3 +394,16 @@ No Kerberos binaries were changed, and KLH10 was not built there.
 No new CPU or guest-OS qualification is implied.
 Evidence: HOME/tmp/kx-kl-deploy.BYyxFN5M on Charybdis; remote
 work paths and prior-file backups are recorded there.
+
+## KX10 OpenBSD errno portability (2026-12-28)
+
+KX10 master da090ef94f741fb5991b9207c852c165013c62e3 fixes the
+Kerberos linker failure in console.c: include standard <errno.h>
+and remove the obsolete external global errno declaration. The
+OpenBSD/MIPS64 object now references __errno rather than errno.
+Clean native compilation and installation succeeded on Kerberos,
+Charybdis, Phoinix and DevSpace2 (Termux). All four installed
+executables match their local .build/kx10 and return the expected
+usage status 1 for an invalid option. Existing legacy source
+warnings remain; no new CPU or guest-OS qualification is implied.
+Basilisk was unreachable; Alekto and Medousa were offline.

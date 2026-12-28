@@ -2042,3 +2042,19 @@ process-specific generated line directives. C and traditional parser
 output matched direct canonical Bison 3.8.2 output byte for byte; failed
 generation preserved existing output. The legacy Objective-C and C++
 grammars retain their pre-existing modern Bison type errors.
+
+## Fresh host reconfiguration (2026-12-28)
+
+GCC master e2bff2149a5a03057302a33d6356ac943da2d3e3 was rebuilt
+and installed natively on Kerberos, Phoinix and DevSpace2 (Termux).
+Reuse of old build directories failed because of changed settings
+or inconsistent Autoconf cache variables. Fresh external BUILD_DIR
+configurations resolved these failures without source workarounds.
+The superseded default build directories were removed. All three
+installed cc1 files match their respective new build artifacts,
+and a simple installed GCC -O2 assembly-generation smoke test passes.
+Charybdis's active GCC/testkit optimization working trees and retained
+sweep evidence were intentionally not replaced. This is native host
+installation evidence, not a new full compiler or guest qualification.
+Evidence on each rebuilt host: HOME/tmp/gcc-reconfigure.log and
+HOME/tmp/gcc-reconfigure.dir.

@@ -106,3 +106,22 @@ of the eight runtime archives is identical across all four hosts.
 The host compiler executables are native to their respective OS/CPU.
 Basilisk was unreachable, and the already-offline Alekto and Medousa
 were not included.
+
+### Unix-host Make portability (2026-12-28)
+
+KCC main 533073cdf9d9e30a2d6ba2da2893a5282afd497b makes the
+Unix-host cross.mk and native.mk recipes independent of GNU Make's
+$^, explicit-rule $< and filter-out expansion. Input order is retained;
+the DAIMOS-native daimos.mk and build.sh are unchanged. The OpenBSD
+native make previously linked without object arguments. The ordinary
+build.sh now completes on Kerberos with native Make, including all
+eight freestanding archives. The installed binary and all eight
+archives match the build artifacts, and an installed KCC PDP-6
+assembly-generation smoke test passes. Charybdis, Phoinix and
+DevSpace2 pulled the Makefile-only commit and their focused dry runs
+passed; their installed KCC also passes the compilation smoke test on
+Phoinix and DevSpace2. No KCC rebuild was requested on these other
+hosts for the Makefile-only change. The native DAIMOS bootstrap and
+full compiler matrix are not requalified by these checks.
+Evidence: Kerberos HOME/tmp/kcc-bsd-repair.log and the corresponding
+build directory named in that log.
