@@ -254,5 +254,12 @@ media. Log out of TOPS-10 before closing the writable session. Browser
 Close writable session releases locks; Node Ctrl-] exits the host.
 On 2026-12-28 the user confirmed BASIC save, session close, restart
 and program reload under TOPS-10 6.03A. JavaScript syntax and C99 CGI
-syntax checks passed. Automated writable-mode and error-path
-qualification remains outstanding.
+syntax checks passed. Automated host qualification passes on Linux (Charybdis), including
+DMA across cache blocks, restart, exclusive locks, bounds and injected
+write/fsync failures. The CGI protocol and fault-injection tests also
+pass on OpenBSD (Alekto). Source bbb3ca5 and testkit 0d7c6a37.
+Failed session acquisition cancels clock timers; unauthorized CGI
+release returns 403. Failed synchronization reports an error but does
+not roll back written bytes. CGI tests invoke the executable directly;
+full httpd/slowcgi integration was not automated. Node was unavailable
+on Alekto, so native Node qualification there remains outstanding.
