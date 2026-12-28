@@ -346,3 +346,27 @@ DBKDA is not yet a diagnostic pass. DBKAI reached its banner but
 completion was not established. The DBKAH user-mode trace identifies
 DATAI APR,1 at 030707 with USR set and IOT clear; this requires
 startup-contract investigation rather than relaxing I/O privilege.
+
+### DBKDA long floating-point division correction (2026-12-28)
+
+FDVL at 032125 must leave both accumulators unchanged and set divide
+check when the unsigned dividend fraction is at least twice the
+divisor fraction, including a zero divisor. The previous implementation
+used double-precision operand decoding and a quotient-based check
+that could miss this boundary. FDVL instead consumes the two 27-bit
+fraction fields; AC+1's sign and exponent are ignored. The new
+implementation divides using two exact integer limbs, produces a
+normalized quotient and an unnormalized remainder with independent
+exponents, and does not allocate arbitrary-precision integers.
+The remainder retains the dividend sign.
+
+The host regression fails before the correction and passes afterward:
+44 SIMH KI10 reference vectors cover the DBKDA operands, divide-check
+boundaries, non-normalized input, signs, quotient/remainder and flags.
+An additional deterministic sample of 2000 arbitrary 36-bit operand
+triples agrees with SIMH for both accumulators and arithmetic flags.
+Runtime syntax, host/CGI regressions and real TOPS-10 boot, login and
+SYSTAT passed. Standalone DBKDA advances to FADL at 032130 (AC1=737706164201,
+AC2=440044733306, E=665463046004). DEC and SIMH both expect
+666146114007,056777776143; JS produces 666146114007,056777776144.
+This is the next unresolved defect, not a full diagnostic pass.
