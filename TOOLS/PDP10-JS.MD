@@ -13,7 +13,7 @@ and VT52 display; the Node host does not provide a remote panel server.
 
 Install from the checkout with PDP10_PREFIX set:
 
-    PDP10_PREFIX="$HOME/cross" ./build.sh
+    PDP10_PREFIX="$HOME/cross" make install
     pdp10-js --media-dir /path/to/images
 
 Alternatively run node node.js --media-dir /path/to/images from the
@@ -22,9 +22,9 @@ The boot monitor starts automatically. Enter HELP or BOOT DPA0.
 Ctrl-] exits an interactive Node session; Ctrl-C is sent to the guest.
 The Node CTY is a raw seven-bit stream, not a VT52 renderer.
 
-The build script checks all six runtime scripts and all 22 bundled
-diagnostic scripts, stages the source snapshot without privilege and
-uses the shared daimos-tools installation-only privilege functions.
+The Makefile checks the runtime scripts and all 30 bundled diagnostic
+images, stages the source snapshot without privilege and uses privilege
+only for installation if the prefix is not writable.
 It requires Node.js, Python 3 and Git. The share/pdp10-js symlink selects
 the installed snapshot; bin/pdp10-js launches the adjacent node.js or,
 with --batch REQUEST, the canonical daimos-tools p10run-js adapter.
@@ -82,7 +82,7 @@ in this qualification.
 
 ### Original disk media
 
-Local installation: $HOME/pdp10-images/tops10-603a-ki10-v1/
+Local installation: $HOME/pdp10-images/tops10-603a-ki10/
 
 | Image | Bytes | 36-bit words |
 | --- | ---: | ---: |
@@ -96,9 +96,9 @@ All 40956416 stored words were scanned for valid 36-bit values in
 eight-byte little-endian containers. SHA256SUMS is alongside the images.
 Images are shorter than the controller's nominal full geometry; the
 current cache zero-pads reads at EOF. Source media remain read-only.
-Guest writes are volatile. No magnetic tape image has been validated.
+Guest writes are volatile.
 
-    node node.js --media-dir "$HOME/pdp10-images/tops10-603a-ki10-v1"
+    node node.js --media-dir "$HOME/pdp10-images/tops10-603a-ki10"
 
 At the boot prompt enter boot dpa0, press RETURN when prompted,
 and follow the historical startup/login example in README.md.
@@ -110,10 +110,38 @@ daimos-testkit (no historical branch required):
 
     node tests/host/pdp10-js-node.cjs "$HOME/git/pdp10-js"
     node tests/host/pdp10-js-boot.cjs "$HOME/git/pdp10-js" \
-        "$HOME/pdp10-images/tops10-603a-ki10-v1"
+        "$HOME/pdp10-images/tops10-603a-ki10"
 
 The second test optionally accepts historical diagnostic program names
 after the media path; those require DIAMON.SAV in the guest search path.
+The daimos-testkit Makefile also provides pdp10-js-host-tests,
+pdp10-js-boot-tests, pdp10-js-diagnostic-tests (exploratory standalone
+runs, not acceptance), and pdp10-js-daimos-boot-tests (SKIP until DAIMOS
+supports KI10).
+
+### KLAD tape restore (2026-12-28)
+
+Recover the original BACKUP archive from
+https://pdp-10.trailing-edge.com/tapes/klad_sources.tap.bz2 and mount the
+decompressed tape as mta0.tap in the media directory. After TOPS-10 boot
+and LOGIN 1,2, enter the following guest commands:
+
+```text
+R BACKUP
+TAPE MTA0:
+REWIND
+RESTORE DSK:DIAMON.SAV[1,2]=ALL:DIAMON.SAV[*,*],DSK:SUBRTN.SAV[1,2]=ALL:SUBRTN.SAV[*,*],DSK:DBK*.SAV[1,2]=ALL:DBK*.SAV[*,*],DSK:KLDDT.SAV[1,2]=ALL:KLDDT.SAV[*,*]
+EXIT
+RUN DIAMON
+```
+
+On Charybdis, BACKUP reported Done and DIAMON 0.14 reached its command
+prompt without a missing-KLDDT warning. No direct disk-image injection
+was needed; restored guest files are volatile, so repeat the restore for
+new sessions. The restore and monitor startup have been verified, but
+individual diagnostic results and automated guest restore remain open.
+The recovered DBKAA-DBKAG and KLDDT SAV-to-JavaScript conversions are
+recorded in pdp10-js/diags/README.md. DBKCB remains missing.
 
 The independent shift-count oracle lives in pdp10-testkit:
 
@@ -126,7 +154,8 @@ The independent shift-count oracle lives in pdp10-testkit:
 | Original RP03 BOOTS, TOPS-10 startup, login, SYSTAT | PASS |
 | KI10 shift count decoding, indexed forms and accumulator wrap | PASS (92163 actual XCT cases) |
 | Full DEC diagnostics, graphical browser execution | Not established |
-| Guest printer I/O, real tape, persistent writes, remote panel | Not qualified |
+| Original KLAD BACKUP tape restore and DIAMON startup | PASS |
+| Guest printer I/O, persistent writes, remote panel | Not qualified |
 
 The 2026-12-15 consolidation replay passed the host and original-media
 boot tests both before and after the build-script changes; the shift
@@ -206,7 +235,8 @@ current controller.
 
 TM10B models record/file spacing, read and compare commands, rewind
 and core-dump packing. Controller status, concurrency, unload and
-error behavior need verification. No real tape acceptance test yet.
+error behavior need verification. Original KLAD BACKUP tape restore
+passes; other tape operations remain unqualified.
 
 Not implemented: DECtape, Type 340 and Type 30 displays, drum
 storage/controllers, card reader, multiple terminal lines / DC10,
