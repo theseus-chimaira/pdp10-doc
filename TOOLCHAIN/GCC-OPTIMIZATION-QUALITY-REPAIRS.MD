@@ -448,3 +448,71 @@ in the original handoff. This is scoped qualification, not a
 fresh full-sweep remaining-failure count. Remaining O1-to-Os
 and O2-to-Os size, stack and timing causes are open. Original
 archives were preserved and RTL was excluded.
+
+## O1 to Os: local byte-pointer accumulator ties (2026-12-28)
+
+The upstream charp-conversion.c code-generation test reproduces
+six archived O1-to-Os and O2-to-Os object-size violations on
+PDP-6/KA10 local addressing. Its size optimization was losing
+destructive accumulator ties in two independent RTL passes.
+Classic GCSE propagated only the input of an in-place pointer
+addition immediately followed by the descriptor merge, keeping
+the original pointer live across the residual advance. Backward
+regmove discarded a tied local byte-index quotient when merging
+its result into a nonlocal pointer accumulator.
+
+GCSE now preserves the tied pointer addition when the adjacent
+recognized descriptor merge consumes both the destination and
+the carrier. Regmove preserves an in-place native shift whose
+local result dies at the addition and whose reaching definition
+is an incoming argument accumulator. Both profitability checks
+are restricted to nonextended PDP-6/KA10 addressing at Os and
+O2 or higher. They retain the existing dataflow and aliasing
+rules and do not disable either optimization pass.
+
+Object size in target words, before and after qualification:
+
+| Target/family | O1 | Old O2 | New O2 | Old Os | New Os |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| PDP-6 base | 6334 | 6418 | 6374 | 6442 | 6324 |
+| KA10 base | 6334 | 6418 | 6374 | 6442 | 6324 |
+| KA10 PDP-10 | 6315 | 6400 | 6372 | 6424 | 6306 |
+
+All 12 final source-only cells compile and assemble. All six
+original size violations are removed, saving 118 words in
+each Os cell. O0 and O1 sizes are unchanged. The new GCC
+pointer-accumulator-coalescing regression checks constant
+6-bit-byte residuals, signed dynamic 9-bit-byte advances,
+reads, writes, zero offsets and unaffected adjacent bytes.
+It passes 20/20 SIMH, 8/8 AAP and 12/12 PCjs cases. The eight
+baseline object/resident violations in the SIMH and PCjs
+fixture audits fall to zero in both. The AAP full audit also
+has zero failures or unverified required metrics; base and
+native PDP-6 O2 ticks fall from 1601685 to 1586965 and Os
+from 1633800 to 1591460, with peak stack unchanged at four
+words. Thus the speed ordering is preserved as well as size.
+
+The wider guard compiles and assembles 74 Os and 74 O2 cells
+per compiler, with additional O0/O1 measurements for the
+five initially changed code-generation sources. Thirteen Os
+assembly outputs changed (12 smaller, one equal); 11 O2
+outputs changed (seven smaller, four equal). No executable
+semantic regression guard assembly changed in either profile.
+Of the 18 inherited structural size-rule deviations in this
+scope, three have smaller deltas and none is new or worsened.
+The four December 27-28 groups therefore resolve 116 distinct
+required rows of the original handoff, not a global new count.
+
+Qualified GCC master: 6b0626a620bb8256ff781a0c000c716146cb79de.
+Testkit main: 659f98a31f97bef11fc90fe20efe79422994e428.
+Staged Charybdis cc1 SHA-256:
+5c50f20f1bb57b1d4eb8c69f3101ae0dc53c1b001fc27d4790b998b0d8fbe08f.
+Baseline and candidate used identical runtime archives and
+emulator backends. The missing AAP batch backend was built
+from the existing daimos-tools/PDP-6 sources into both staging
+prefixes. The live compiler was not replaced. The complete
+targeted evidence, builds and logs reside under
+$HOME/tmp/gcc-pointer-size.OI96SK on Charybdis. Original
+sweep archives remain untouched; RTL was not run and KA10
+timing remains unverified. This is targeted qualification,
+not approval of a full sweep or fleet installation.
