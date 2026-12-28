@@ -33,7 +33,7 @@ source. Previous installed snapshots are retained for rollback.
 
 RP03 images are dpa0.dsk through dpa3.dsk; TM10B tape filenames are
 mta0.tap through mta2.tap. The default media directory is the current
-working directory. Local media are opened read-only; guest disk writes
+working directory. By default local media are opened read-only; guest disk writes
 remain in the RAM cache and are discarded on exit. Each cache miss
 reads at most one 1 MiB block; a partial final block is zero padded.
 Disk words use the existing SIMH little-endian eight-byte container.
@@ -96,7 +96,7 @@ All 40956416 stored words were scanned for valid 36-bit values in
 eight-byte little-endian containers. SHA256SUMS is alongside the images.
 Images are shorter than the controller's nominal full geometry; the
 current cache zero-pads reads at EOF. Source media remain read-only.
-Guest writes are volatile.
+Guest writes are volatile by default.
 
     node node.js --media-dir "$HOME/pdp10-images/tops10-603a-ki10"
 
@@ -229,7 +229,7 @@ do not introduce later processor instructions as KI10 workarounds.
 RP03 nominal geometry: 406 cylinders, 20 surfaces, 10 sectors per
 track, 128 words per sector = 81200 sectors and 10393600 words per
 drive. DMA control words support 18/22-bit addressing. Ordinary writes
-modify the RAM cache; controller read-verify and write-header commands
+modify the RAM cache and, in writable mode, synchronously update the image; controller read-verify and write-header commands
 are incomplete. Only dpa0.dsk through dpa3.dsk are online in the
 current controller.
 
@@ -243,3 +243,16 @@ storage/controllers, card reader, multiple terminal lines / DC10,
 RH10/RH20 Massbus and RP04/RP06, networking, KA10/KL10/KS10 variants,
 multiprocessor operation. These are inventory gaps, not commitments
 to implement every device.
+
+## Persistent RP03 sessions
+
+Source c6f9e05 adds opt-in Node --writable and browser ?writable
+with the OpenBSD httpd/slowcgi disk CGI. Modified byte ranges are
+written synchronously and fsync completes before success. Exclusive
+session locks protect writable images. Use private copies of reference
+media. Log out of TOPS-10 before closing the writable session. Browser
+Close writable session releases locks; Node Ctrl-] exits the host.
+On 2026-12-28 the user confirmed BASIC save, session close, restart
+and program reload under TOPS-10 6.03A. JavaScript syntax and C99 CGI
+syntax checks passed. Automated writable-mode and error-path
+qualification remains outstanding.
