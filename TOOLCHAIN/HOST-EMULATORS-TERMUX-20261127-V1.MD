@@ -53,3 +53,13 @@ klh-kx-v1 (b7b2837f52768cc2a701dfed41200770780bdfaae9b5d655bc66ce1da7d99c9e),
 ts10-v3 (7424a8df4b7376030a64234daf2f76973fd8cc35de408c6b58e02aef2b502eef).
 Existing local source edits were preserved; only new repair hunks
 were committed. No DAIMOS kernel/compiler changes.
+
+## Shared-memory dependency detection (2026-12-28)
+
+KLH10 45264c5 probes the public System V shared-memory API using
+system headers and a link-only test. Native Linux and OpenBSD need
+no extra library; Termux requires libandroid-shmem in common LIBS.
+The canonical root Makefile builds and installs all three CPU variants
+and auxiliary programs on Termux without manual library overrides.
+Configure checks passed on Charybdis, Phoinix and Kerberos; full native
+rebuilds and runtime startup tests remain unverified.
