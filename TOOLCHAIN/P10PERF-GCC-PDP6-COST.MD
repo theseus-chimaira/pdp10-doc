@@ -2812,3 +2812,26 @@ reachability audit and comprehensive clean-source deployment gate remain
 open. Pending native arithmetic edits are unchanged, no DAIMOS source
 modification, physical hardware test, production installation or push.
 Deployment NOT READY.
+
+## Current overlap-copy and minus-one multiply selection (2026-12-28)
+
+The historical copy policy above is superseded for optimized early
+local CPUs: the native non-size Type 166 snapshot limit remains six;
+generic early local optimized profiles use five; size-optimized
+Type 166 and KA10 profiles can use six. The six-word case may still
+save a callee-preserved AC. The seven-word and larger fallback uses
+one unsigned modular address difference test rather than two unsigned
+address comparisons. For valid non-wrapping source ranges, the
+backward loop is safe when that difference is below the block's word
+count, including equality of the two addresses. The disjoint or
+lower-destination case uses forward BLT. No extra storage or guest
+helper is involved.
+
+The word multiply expander recognizes the canonical integer minus one
+as NEG; the existing MOVN instruction is valid for the modular 36-bit
+result, including the unsigned high-bit edge. This does not substitute
+IMUL for the full-width modular multiplier on arbitrary operands.
+The existing semantic low-product vectors and structure return guards
+were replayed with matching profiles. Detailed measured before/after
+results, remaining Policy gaps and qualification scope are recorded
+in GCC-OPTIMIZATION-QUALITY-REPAIRS.MD.

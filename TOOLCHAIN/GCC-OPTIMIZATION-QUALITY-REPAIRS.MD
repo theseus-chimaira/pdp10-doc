@@ -589,3 +589,87 @@ Original installed compiler and sweep archives remain untouched.
 Baseline, rejected experiments, final builds, archived runs and
 Policy reports are retained under
 $HOME/tmp/gcc-subtraction-qualification.eGdsFq on Charybdis.
+
+## O1/O2 to Os: overlap-safe aggregate returns (2026-12-28)
+
+The constant whole-word indirect structure-return expander now uses
+an unsigned modular destination-minus-source difference to select the
+backward copy when the destination begins inside the source range.
+For valid non-wrapping word ranges, a difference at least as large
+as the block length selects forward BLT. A zero difference safely
+selects the backward loop as well. This replaces two unsigned address
+comparisons and the source-end temporary. The existing native Type
+166 non-size snapshot of up to six words remains unchanged; optimized
+early local generic profiles snapshot up to five words, and size
+profiles may snapshot six. All loads precede all stores.
+
+The first six-word generic speed experiment increased peak stack and
+was rejected. The final threshold retains the bounded-register path
+for generic speed profiles at six words. The backend also lowers a
+word multiplication by minus one directly to modular NEG/MOVN, rather
+than an unnecessary MUL pair and low-word sign correction when
+host-width restrictions exclude generic constant synthesis. Neither
+change adds a guest helper, static storage, or ABI dependency.
+
+PDP-6 native overlap-return fixture measurements (36-bit words, AAP
+V3 logical ticks, instruction-boundary peak stack words):
+
+| Profile | Object before/after | Resident before/after | Ticks before/after | Peak stack before/after |
+| --- | ---: | ---: | ---: | ---: |
+| O0 | 332 / 322 | 857 / 847 | 543919330 / 543856574 | 24 / 23 |
+| O1 | 224 / 217 | 749 / 742 | 242607988 / 242332338 | 12 / 12 |
+| O2 | 226 / 215 | 751 / 740 | 236516443 / 236285445 | 16 / 15 |
+| Os | 259 / 214 | 784 / 739 | 260644566 / 258974116 | 15 / 14 |
+
+Base PDP-6 object sizes fall from 402/255/253/259 to
+374/225/219/214 for O0/O1/O2/Os. The fixture's eight required
+object/resident comparisons are cleared. Five inherited stack
+violations remain; none has a larger delta. The existing hidden-result
+ABI test checks both overlap directions, identical ranges, disjoint
+ends, ordinary C returns, and adjacent guards. Its structural test now
+checks the snapshot ordering in both native O2 and Os and the fallback
+at seven words. The existing low-product fixture checks multiplier
+minus one against 17 independent 36-bit inputs, including the minimum
+signed value and all-one word.
+
+Qualification used matching staged compilers and runtime archives:
+
+| Replay | Candidate successful cells | Baseline required failures | Final required failures | New/worsened |
+| --- | ---: | ---: | ---: | ---: |
+| PDP-6/KA10 SIMH semantic, size only | 456/456 | 56 | 48 | 0/0 |
+| PDP-6 AAP semantic, full size/timing/stack | 202/202 | 108 | 100 | 0/1 |
+| KA10 PCjs large structure return, size only | 8/8 | 4 | 4 | 0/0 |
+| KI10/KS10 SIMH semantic smoke | 56/56 | unmeasured | unmeasured | unmeasured |
+| PDP-6/KA10 codegen source-only, structural size | 102/102 | 3 | 3 | 0/0 |
+
+The baseline also passed all selected semantic cells. All 102 source
+objects are byte-for-byte identical to the preceding compiler. The
+SIMH size audit has 30 improved object/resident cells and none larger;
+PCjs has eight improved cells and none larger. The AAP audit has 20
+improved object, resident and tick cells, six reduced stack peaks,
+no increases in any absolute measure, complete required-metric
+coverage, and matching model, schema, oracle and library identities.
+The paired later-CPU smoke used identical copies of the installed
+KI10 and KS10 emulators after the initial private prefix lacked those
+backends. No later-CPU timing or stack qualification is claimed.
+
+One existing relative timing violation actually widens despite both
+profiles becoming faster: gcc-pdp6-mul-low-v1438.c, base O1 to O2,
+29192 to 38492 ticks. O1 improves from 42345129 to 41847623 ticks
+and O2 from 42374321 to 41886115 ticks; their multiplier-minus-one
+function has the same six-to-one instruction change in both profiles.
+Retain this absolute memory and speed improvement rather than degrade
+O1 to manufacture a passing relative comparison. The gap is still a
+Policy failure and is not waived. The remaining inherited rows are
+not closed; the eight cleared rows in the overlapping SIMH and AAP
+scopes must not be added as distinct global violations.
+
+Qualified GCC master: 4e44b2ffa4595f879eb2f797c11ee88d1b5ff68a.
+Testkit main: 9970252f32a6c7276fe7ae68808555a72fa34734.
+Staged Charybdis cc1 SHA-256:
+b43fdd2662eeaf3be51c077b60c6c3b57039acf5e5baa8534c6370b46424c9d2.
+The original sweep archives and installed compiler are untouched.
+Paired qualification, rejected experiments, private prefixes and
+reports remain under $HOME/tmp/gcc-sret-cost.dbx7ZR on Charybdis.
+No full sweep, RTL or fleet installation was performed. KA10 timing
+was not qualified.
