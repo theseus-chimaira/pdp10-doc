@@ -516,3 +516,76 @@ $HOME/tmp/gcc-pointer-size.OI96SK on Charybdis. Original
 sweep archives remain untouched; RTL was not run and KA10
 timing remains unverified. This is targeted qualification,
 not approval of a full sweep or fleet installation.
+
+## O1 to Os and O1 to O2: destructive pointer subtraction (2026-12-28)
+
+Variable byte-pointer subtraction suffered the same split accumulator
+lifetime as dynamic addition, with an additional NEG definition before
+the quotient shift. Extend the existing local quotient profitability
+check through one complete, dead-input negation and preserve the
+adjacent destructive pointer addition/descriptor merge even when the
+copy's source lacks the optional REG_POINTER annotation. These changes
+leave ordinary copy propagation and register allocation enabled.
+
+For speed-optimized native narrow bytes, retain the actual DIV
+remainder only when the index's immediately preceding complete RTL
+definition is a register negation and no selector/coordinate or carry
+proof already applies. The floor correction remains explicit RTL;
+unprofiled block reordering preserves its contiguous two-update
+rejoining diamond instead of introducing a compensation JRST. The
+first broader remainder-tie experiment was rejected: it introduced
+one new and worsened one inherited timing gate in the indexed-byte
+pointer regression. The final restriction restores that regression's
+O2 assembly byte-for-byte, without assuming the index's runtime sign.
+Measured branch profiles are unaffected by the layout rule.
+
+The registered gcc-pointer-subtract-coalescing.c regression exercises
+positive, negative, zero and word-aligned offsets, mutable cursors,
+pointer differences, six- and nine-bit reads/writes and neighboring
+bytes. It passes 20/20 SIMH, 8/8 profiled AAP and 12/12 PCjs cells.
+All of its required measured resource comparisons pass.
+
+PDP-6 base/native fixture measurements (object and resident 36-bit
+words; AAP V3 logical ticks; instruction-boundary peak stack words):
+
+| Profile | Object before/after | Resident before/after | Ticks before/after | Peak stack before/after |
+| --- | ---: | ---: | ---: | ---: |
+| O0 | 464 / 464 | 990 / 990 | 7187784 / 7187784 | 17 / 17 |
+| O1 | 286 / 286 | 812 / 812 | 2676857 / 2676857 | 6 / 6 |
+| O2 | 291 / 281 | 817 / 807 | 2777655 / 2663800 | 5 / 5 |
+| Os | 291 / 279 | 817 / 805 | 2836315 / 2667475 | 5 / 5 |
+
+Broader qualification used 27 selected sources and the existing Policy
+and source-only auditors, on matching staged runtime libraries:
+
+| Replay | Candidate successful cells | Baseline required failures | Final required failures | New/worsened |
+| --- | ---: | ---: | ---: | ---: |
+| PDP-6/KA10 SIMH semantic, size only | 300/300 | 42 | 28 | 0/0 |
+| PDP-6 AAP semantic, full size/timing/stack | 126/126 | 71 | 65 | 0/0 |
+| KA10 PCjs fixture, size only | 12/12 | 10 | 0 | 0/0 |
+| PDP-6/KA10 codegen source-only, structural size | 102/102 | 8 | 3 | 0/0 |
+
+The baseline also completed every selected cell. All runtime audits
+have zero unverified required metrics in their stated scopes; AAP
+stack coverage is 126/126. Absolute object/resident words improve in
+10 SIMH cells and four AAP cells, with no increases. AAP logical ticks
+improve in four cells, all other ticks and every peak stack unchanged.
+The codegen guard has 20 smaller and 82 unchanged object sizes; its
+five removed structural deviations are not runtime Policy evidence.
+The KA10 PDP-10 decrement fixture's Os size falls 10920 to 10673
+words, and the increment fixture 10226 to 10033; the native KA10
+local-idempotent-cleanup decrement fixture likewise saves 247 words.
+Existing required failures remain open; the replay scopes overlap
+and must not be added as distinct global violations. No full sweep,
+RTL or fleet installation was performed. KA10 timing was not qualified.
+
+Qualified GCC master: a97f636c1a083f92ab63574f94c7cd4920e68889.
+Testkit main: 1e92aa0340b482d92e0cd76aff3be86978be3817.
+Staged Charybdis cc1 SHA-256:
+f447cab6c390ca60bbe93356b1bfe551f3a98921b63ac0a0067495ef361e5e3b.
+The traditional parser regeneration (07cde7f602ec71c32767895cbe3a34a96699ae14)
+changes only canonical #line filenames and tradcif.o compiles.
+Original installed compiler and sweep archives remain untouched.
+Baseline, rejected experiments, final builds, archived runs and
+Policy reports are retained under
+$HOME/tmp/gcc-subtraction-qualification.eGdsFq on Charybdis.
