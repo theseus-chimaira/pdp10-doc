@@ -673,3 +673,69 @@ Paired qualification, rejected experiments, private prefixes and
 reports remain under $HOME/tmp/gcc-sret-cost.dbx7ZR on Charybdis.
 No full sweep, RTL or fleet installation was performed. KA10 timing
 was not qualified.
+
+## O2 to Os: local constant right-shift extraction (2026-12-28)
+
+The legacy variadic cursor uses unsigned fields in its packed register
+descriptor. The word-right-shift RTL stores the hardware count inside
+a NEG expression. With expensive transformations disabled at Os, the
+combiner did not simplify that constant before substituting the shift
+into a mask. O2 already produced ZERO_EXTRACT. Permit the existing
+local simplification for constant word logical right shifts at Os;
+existing combine legality and extraction recognition remain unchanged.
+Do not enable expensive optimizations globally or change variable
+shift counts or extended-addressing profiles.
+
+The native KA10 variadic fixture replaces 38 shifts and 38 masks
+with 37 LDB instructions, with fewer accumulator copies. A local
+LDB plus its shareable literal costs no more than a shift and mask.
+Measured object/resident sizes for the fixture are:
+
+| Target/family | O2 object | Os object before/after | Os resident before/after |
+| --- | ---: | ---: | ---: |
+| PDP-6 native/base and KA10 base | 922 | 965 / 902 | 1506 / 1443 |
+| KA10 native/PDP-10 | 924 | 986 / 922 | 1527 / 1463 |
+
+The existing cursor oracle passes 20/20 SIMH, 8/8 AAP and 12/12
+PCjs cells. SIMH's ten required size failures and PCjs's six matching
+failures fall to zero, with no unverified required size comparisons.
+The full PDP-6 AAP audit falls from 12 to eight required failures:
+four size rows clear, six stack and two relative tick rows remain.
+Os improves from 18418424 to 17930257 logical ticks in both PDP-6
+families, with its peak stack unchanged at 25 words. O1 and O2 are
+unchanged. The Os-to-O2 timing deltas widen from 121995/120485 to
+610162/608652 ticks because Os becomes faster, not because O2 slows.
+Retain the absolute RAM and speed benefit; do not waive these two
+existing speed gates or degrade Os to pass them.
+
+The seven-source semantic guard passes 78/78 SIMH cells per revision;
+all 78 assembly outputs and absolute object/resident sizes are identical,
+and the ten inherited size-policy rows are unchanged. The eight-source
+source-only guard compiles and assembles 72/72 cells per revision: nine
+Os objects shrink, 63 remain unchanged, and all six inherited structural
+size deviations clear. In particular:
+
+| Source/family | O2 words | Os before/after |
+| --- | ---: | ---: |
+| varargs.c, PDP-6/KA10 base | 2356 | 2552 / 2325 |
+| varargs.c, KA10 PDP-10 | 2374 | 2557 / 2330 |
+| stackvar-pointers.c, PDP-6/KA10 base | 10188 | 10245 / 10174 |
+| convert-pointer.c, KA10 PDP-10 | 7331 | 7345 / 7329 |
+
+These source-only comparisons do not establish guest correctness or
+timing. KI10/KS10 SIMH cursor smoke passes 12/12 cells per revision.
+No later-CPU timing or stack qualification is claimed. The candidate
+uses the existing test cases and canonical Policy; there is no new
+verification mechanism. Do not add overlapping emulator counts as
+distinct global repairs.
+
+Qualified GCC master: 8b1d1e77eb98a09ca6ef2296793d0fa8ba6a778b.
+Testkit checkout on Phoinix: 659f98a3. Staged candidate cc1 SHA-256:
+a9558ef0e4adf5fdec8f44f62ebe65c36a55c78437a30873021aedb9ba5e0f31.
+Baseline cc1 SHA-256: ff0ea64830de5a4fbbfa0e327e45343fc25c367be8bff603ef0d83a2d37c9926.
+Both use the same freestanding runtime library digest
+e4eeeeedde14fb68016c351e2992e2cd9c83ed7f7c12fcaf015f52da8e9a5c61.
+Evidence, separate prefixes, compiler dumps, source and semantic
+archives and Policy reports: $HOME/tmp/gcc-byte-extract.aCzQhq on
+Phoinix. The installed compilers and active full sweep on Charybdis
+remain untouched; no RTL or fleet installation was performed.
