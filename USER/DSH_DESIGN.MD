@@ -643,7 +643,17 @@ Globbing is performed after variable expansion and after quote processing has
 identified literal wildcard characters.  If a pattern has no matches, the
 original pattern is left unchanged as one literal argument.
 
-The same bounded wildcard matcher should be reusable for CASE patterns.
+CASE and pathname components share the same bounded matcher. Its most
+recent unquoted star and retry position occupy the two halves of one
+native word; neither recursion nor a dynamic-programming table is needed
+for matching. A terminal unquoted star accepts the remaining value
+without retrying each character. Pathname enumeration retains one directory descriptor per
+active wildcard component. The component start and prefix rewind length
+occupy a single native word, and the existing transient directory record
+is reused after each entry is copied into the prefix. Each original
+argument consumes one quote mask regardless of its expansion count.
+Completed wildcard paths are checked for existence, including literal
+suffixes; an unmatched pattern retains its original literal argument.
 
 ## 12. Interactive input, history, and editing
 
