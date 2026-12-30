@@ -713,6 +713,17 @@ no redo. Native diagnostic25/25 CLEAN; standard initial19607 rejected,
 sampled21504. Bounded VI implementation complete; full release gates
 remain. See EDCORE-20261208-V169.MD V171 follow-up.
 
+The shared key dispatcher now validates the 18-bit capacity bound once,
+classifies packed characters directly, and retains the old length only
+within mutation and repaint paths. Insertion checks room before saving
+undo; a deletion cannot grow the buffer. Both SIXBIT and ASCII7 GCC
+PDP-6 dispatchers have zero register spills, with no change to the API,
+caller-owned buffers or transcript semantics. Measured PDP-6/KA10
+TEXT in words: SIXBIT 626/918 to 607/914; ASCII7 613/903 to 600/903.
+The canonical line-editor native regression has 220990 to 220734
+instructions on PDP-6 AAP with the same original fixture; the expanded
+fixtures cover full capacity, empty motion and blank-word transitions.
+
 History v5 is a discardable, variable-sized SIXBIT cache. It retains
 up to sixteen entries within a 512-word dynamic budget including
 allocator overhead and never grows the APR allocation. Required
