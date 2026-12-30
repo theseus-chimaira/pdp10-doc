@@ -9,6 +9,21 @@ the compact implementation. Historical image and observer identities
 remain unchanged. The current test targets are `test-cat`, `test-cmp`,
 `test-cat-native`, `test-cmp-native` and `test-cat-profile`.
 
+## Ordinary LIBC word transfers and DD
+
+The ordinary LIBC `u_write_words_count` returns the number of native
+36-bit words successfully written, advancing through positive partial
+writes and stopping on zero, error or an invalid returned count.
+`u_write_words_all` retains its complete-write status contract by
+checking that count. The compact CAT/CMP assembly implementation is
+unchanged. DD uses the counted helper for partial-transfer statistics,
+checked decimal operands and signed seek offsets, and a bounded
+32-word buffer independent of logical input/output block sizes.
+The DD manual defines the command interface. `test-dd` and
+`test-dd-native` cover the implementation. On 2026-12-30 the host
+DD/CAT/CMP suite passed 183 cases; native GCC/KCC DD passed 16 probes
+on each of PDP-6 DCS and KA10 CTY. Resource optimization remains open.
+
 ## Compact shared stream implementation
 
 Historical record: Compact CAT and CMP stream utilities (2026-12-12 V3).

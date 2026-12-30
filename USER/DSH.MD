@@ -6,6 +6,16 @@ results. All DSH development tasks are in DAIMOS TODO_USERSPACE.MD.
 USER/DSH_DESIGN.MD defines the language and ABI contract;
 DAIMOS PROJECT-STATE.MD and the versioned DSH reports retain test history.
 
+## Contextual compound depth
+
+Compound nesting is tracked by grammatical command entry and accepted
+closing keywords, not by every unquoted keyword token. Ordinary
+arguments such as `DD IF /CONFIG/A OF /TEMP/B` do not start multiline
+input. Unmatched compound terminators in command position are syntax
+errors. Existing contextual stop masks remain in force. The grammar
+and independent parser oracle pass in both profiles (2026-12-30),
+with native DD command execution confirmed on PDP-6 and KA10.
+
 ## Current focused host regressions
 
 2026-12-14: The canonical builtin-dispatch, diagnostics, packed-text,
