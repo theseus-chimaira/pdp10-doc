@@ -86,6 +86,20 @@ The following are dated, scoped results, not release claims.
   full-shell or physical execution time. Native history-enabled
   shell testing and KA10 are not qualified in this scope.
 
+- 2026-12-31: GCC PDP-6 standard-111 shares the packed history
+  path and S6REC reader stack storage after OPEN. One designator
+  flag replaces the two previously correlated search arguments;
+  disk lookup keeps the descriptor in the reader and reuses its
+  index after a match. Both remaining history spills are removed
+  (14 DSH spills total). Disk frame falls from 62 to 42 words,
+  append frame from 71 to 53; BSS is unchanged and initial VM falls
+  from 16942 to 16930 words, still 546 above the admission gate.
+  Host history cache, exact record, VI (21/21) and profile suites
+  pass, including packed path validation, initial and replay seek
+  failures, close refusal and literal/designator distinctions.
+  No native history-enabled shell or calibrated timing claim;
+  KA10 is deferred.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
