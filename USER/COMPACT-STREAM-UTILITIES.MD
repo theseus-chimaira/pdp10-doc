@@ -22,7 +22,21 @@ checked decimal operands and signed seek offsets, and a bounded
 The DD manual defines the command interface. `test-dd` and
 `test-dd-native` cover the implementation. On 2026-12-30 the host
 DD/CAT/CMP suite passed 183 cases; native GCC/KCC DD passed 16 probes
-on each of PDP-6 DCS and KA10 CTY. Resource optimization remains open.
+on each of PDP-6 DCS and KA10 CTY.
+
+The 2026-12-31 DD pressure review keeps input/output descriptors in
+the two halves of one word, and the diagnostic descriptor and ownership
+bits in another. Valid descriptors are bounded by SYS_RUN_FD_MAX.
+The transfer chunk is a signed integer bounded by the 32-word buffer;
+block sizes, remaining counts and transferred words retain full width.
+No change to the command interface, seek checks or partial-write
+accounting. GCC -Os PDP-6 DD has no compiler spill slots (formerly two),
+TEXT falls from 530 to 521 words, and its stack frame from 48 to 46
+words. KCC KA10 TEXT remains 738 words; its frame grows by one word.
+Ten host DD cases cover transfers, errors, upper descriptor indices
+and owned/borrowed close behavior. Native acceptance on PDP-6 and KA10
+again passed 16 DD probes per machine with GCC and KCC executables.
+Execution time has not yet been measured against the old implementation.
 
 ## Compact shared stream implementation
 

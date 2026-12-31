@@ -16,6 +16,26 @@ errors. Existing contextual stop masks remain in force. The grammar
 and independent parser oracle pass in both profiles (2026-12-30),
 with native DD command execution confirmed on PDP-6 and KA10.
 
+## Lexer, parser and option-scanner register pressure
+
+The quoted escape reader advances its existing source cursor before
+fetching the next character, rather than retaining both old and next
+indices across the call. The simple-command parser keeps the bounded
+start index in the unpublished header's span field and returns the
+finished header index from its private finish helper. The span is
+replaced with the actual extent before publication; argument and
+redirection layout are unchanged. The joined substitution length
+also serves as the nonempty-part test. GETOPTS initializes its partial
+option offset immediately after the OPTIND lookup so the borrowed
+view need not remain live through scanner setup.
+
+These four GCC -Os PDP-6 spills are eliminated. Lexer, parser and
+executor TEXT respectively change from 273 to 269, 1203 to 1201 and
+6612 to 6611 words; KCC KA10 TEXT changes from 328 to 325, 1666 to
+1642 and 9104 to 9104. Public ABI and language contracts are unchanged.
+Host grammar and parser oracle pass in both profiles. Timing and the
+full release sweep remain separate qualification tasks.
+
 ## Current focused host regressions
 
 2026-12-14: The canonical builtin-dispatch, diagnostics, packed-text,
