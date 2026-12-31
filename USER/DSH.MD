@@ -36,6 +36,18 @@ executor TEXT respectively change from 273 to 269, 1203 to 1201 and
 Host grammar and parser oracle pass in both profiles. Timing and the
 full release sweep remain separate qualification tasks.
 
+## Simple-command cleanup register pressure
+
+The simple-command executor snapshots the three saved pipe bits at the
+redirection boundary. A private fourth bit records ownership of the
+attached text sink; only the three pipe bits are restored. Attach failure,
+non-owning attach and external dispatch preserve the existing cleanup
+paths. This removes two verified GCC -Os PDP-6 spill slots; executor TEXT
+remains 6611 words (KCC KA10 9104 to 9105). Both host executor profiles
+and the semantic fixture pass. The latter was previously blocked by a
+shared host SIXMD word-type mismatch, now corrected. The refreshed
+2026-12-31 census is 23 DSH spills and 70 in all userland.
+
 ## Current focused host regressions
 
 2026-12-14: The canonical builtin-dispatch, diagnostics, packed-text,
