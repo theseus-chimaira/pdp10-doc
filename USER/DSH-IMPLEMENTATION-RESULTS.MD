@@ -72,6 +72,20 @@ The following are dated, scoped results, not release claims.
   limit, stack reserve, or profile default was changed; native history
   qualification remains blocked by memory admission.
 
+- 2026-12-31: GCC PDP-6 standard-111 uses the reusable bounded raw
+  SIXBIT libc matcher for both cache and disk history search. The
+  matching wrapper frame drops from 13 to one word and has no spills;
+  DSH total falls from 20 to 16. The 24-word native library leaf uses
+  only volatile byte-pointer cursors and no scratch storage. Linked
+  initial VM falls by 15 words to 16942 (558 above the 16KW gate).
+  History-off links remain unchanged. The native GCC PDP-6 range
+  tests pass under SIMH and AAP, and the history cache, exact record,
+  VI and profile host tests pass. The unrelated GCC libc archive link
+  is byte-identical. Matched AAP range tests against the portable C
+  reference take 21.13% fewer modeled logical ticks; this is not
+  full-shell or physical execution time. Native history-enabled
+  shell testing and KA10 are not qualified in this scope.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.

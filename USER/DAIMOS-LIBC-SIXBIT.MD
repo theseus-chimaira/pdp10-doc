@@ -2,6 +2,31 @@
 
 Historical DAIMOS libc implementation and qualification reports. Original measurements, source identities and experimental scope are retained. The historical DSH candidate sizes and archived source names are not current production claims.
 
+## Bounded SIXBIT matching
+
+Current libc interface (2026-12-31):
+
+    int u_s6_match(const kword_t *src, unsigned int last,
+        const kword_t *pattern, unsigned int first, unsigned int count);
+
+Return 1 if the `count` raw SIXBIT digits beginning at `pattern[first]`
+match at any source position from zero through `last` inclusive; return
+0 otherwise. Positions and counts are character indices, not word
+offsets. The caller admits `last+count` and `first+count` within the
+respective payloads, with each extent at most 0777777 characters.
+Zero count always matches and reads neither payload. The comparison
+does not depend on zero-padding, allocate memory or modify inputs.
+For prefix matching pass `last=0`.
+
+The 24-word `userland/libc/s6_match.s` native leaf uses only volatile
+accumulators. The first four arguments are in AC1..4 and `count` is
+at -1(SP). It is separately archived; an unrelated GCC PDP-6 image
+is byte-identical with and without the archive. GCC PDP-6 native
+range tests cover unaligned starts, overlapping candidates, partial
+matches and dirty tails on SIMH and AAP. The history-enabled DSH
+wrapper retains its own bounds and null-pattern policy. See
+DSH-IMPLEMENTATION-RESULTS.MD for linked DSH measurements and scope.
+
 <a id="join"></a>
 
 ## DAIMOS libc SIXBIT join and DSH integration (V66)
