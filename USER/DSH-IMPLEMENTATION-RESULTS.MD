@@ -100,6 +100,26 @@ The following are dated, scoped results, not release claims.
   No native history-enabled shell or calibrated timing claim;
   KA10 is deferred.
 
+- 2026-12-31: GCC PDP-6 standard-111 pipeline launch uses the native
+  private descriptor pair and writes RUN's PID directly into the
+  owned child vector. Scoped WAIT visits accepted cancellation children
+  before refused children using the exact two masks. Both functions
+  now have zero classified spills; stack frames fall from 32 to 27
+  and 10 to 8 words. Executor TEXT falls 6608 to 6588, BSS unchanged.
+  Fresh 18-unit history-enabled census: eight remaining spills
+  (validator four, expanded command dispatch two, snapshot two).
+  Initial VM falls to 16910 words (526 over the unchanged 16KW gate);
+  history-off standard and minimal are 15748 and 11467 words.
+  Existing executor, FD and packed RUN/EXEC host fixtures pass, and
+  the scoped WAIT fixture covers all 511 cancellation masks for zero
+  through eight children, plus its existing 16 cases per profile.
+  PDP-6 GCC 96KW DCS same-profile kernel fixtures with new shell
+  overrides pass 39/39 standard history-off and 28/28 minimal probes,
+  including three-stage pipelines, last-stage exit status and
+  partial launch failure. Both post-HALT D6FS checks are CLEAN.
+  No native history-on, fresh kernel, calibrated timing or stack
+  high-water qualification; KA10 remains deferred.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
