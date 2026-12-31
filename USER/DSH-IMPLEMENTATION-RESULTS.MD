@@ -47,6 +47,20 @@ The following are dated, scoped results, not release claims.
   VM requirement is 15776 to 15768 words; observed rounded VM remains
   16384. No calibrated execution-time or release qualification claim.
 
+- 2026-12-31: The postfix worker validator traverses admitted child
+  spans using a single root cursor and maintains both bounded budgets
+  in one guarded word. GCC PDP-6 recursive stack frames shrink from
+  13 to 11 words; DSH retains 14 spills (61 userspace-wide). Executor
+  TEXT is unchanged on GCC PDP-6 and decreases three words on KCC
+  KA10. The extended parser oracle passes 356362 negative checks per
+  profile, and grammar, profile, RUN/EXEC and FD host suites pass.
+  Fresh GCC PDP-6 standard and minimal DCS builds pass all 35 and 24
+  native probes, respectively, and shut down to clean D6FS media.
+  Standard initial VM stays at 15768 words; minimal grows three words
+  to 11487. Observed logical VM remains 16384/12288 words respectively;
+  peak memory and calibrated timing are not established. KCC was
+  compiled but not exercised natively in this scope.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
