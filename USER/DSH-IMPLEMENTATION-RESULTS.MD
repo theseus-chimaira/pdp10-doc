@@ -61,6 +61,17 @@ The following are dated, scoped results, not release claims.
   peak memory and calibrated timing are not established. KCC was
   compiled but not exercised natively in this scope.
 
+- 2026-12-31: Baseline for continuing spill work is standard-111
+  (editor, history and completion enabled). Fresh GCC -Os DSH censuses
+  find 20 PDP-6 and 30 KA10 spills, compared with 14 and 23 with history
+  disabled. The additional spills are in history matching (four on both
+  targets) and disk lookup (two and three respectively). The regular
+  admission gate rejects the history-enabled links at 16957 and 17129
+  initial VM words respectively; 573 and 745 words over 16KW. The
+  cache, exact record and VI history host suites pass. No admission
+  limit, stack reserve, or profile default was changed; native history
+  qualification remains blocked by memory admission.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
