@@ -36,6 +36,17 @@ The following are dated, scoped results, not release claims.
   not a new release gate. Retain the approved language and resource
   limits, measure native peak RAM and avoid redundant executors.
 
+- 2026-12-31: READ, external PATH lookup, loop execution and descriptor
+  completion retain their interfaces while eliminating eight GCC PDP-6
+  register spills. A complete current userland census reports 15 DSH
+  spills (62 total). Standard linked shell image decreases eight words
+  on PDP-6 GCC and five on KA10 KCC; BSS is unchanged. The PDP-6 minimal
+  baseline and candidate pass 24/24 live probes; standard builds pass
+  35/35, including descriptor option, option-argument, command and file
+  completion. Both pairs shut down to clean D6FS media. Standard initial
+  VM requirement is 15776 to 15768 words; observed rounded VM remains
+  16384. No calibrated execution-time or release qualification claim.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
