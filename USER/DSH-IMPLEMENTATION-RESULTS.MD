@@ -120,6 +120,40 @@ The following are dated, scoped results, not release claims.
   No native history-on, fresh kernel, calibrated timing or stack
   high-water qualification; KA10 remains deferred.
 
+- 2027-01-01: GCC PDP-6 standard-111 (history, editor and completion)
+  has zero classified register spill slots across 275 functions in all
+  18 DSH C compilation units. Eighteen unassigned RTL pseudo-register
+  candidates are not realized stack store/reload pairs. The postfix
+  validator shares an aggregate record budget, checks exact child
+  counts and tail-walks the final child. Expanded command dispatch
+  uses native halfword FD/group pairs and restores pipe provenance on
+  failure. The snapshot writer serializes shell state and argument/body
+  payload in consecutive calls without changing the wire representation;
+  its frame falls from nine to six words, payload frame is five,
+  expanded dispatch falls from 18 to 16, launch request from 17 to 16.
+  The frames are not whole-call-chain bounds.
+
+  The shared EDCORE SIXBIT bulk splice/expansion required by SED is
+  linked separately, not into interactive DSH. Its four expansion spills
+  are outside DSH; SED is not claimed spill-free. Both SED link and
+  EDCORE packed host/exhaustive, KCC and GCC PDP-6 tests pass.
+  Native heap declarations in u.h are separated from host headers.
+  The initial VM gate remains 16384 words including 1024 stack words;
+  history-enabled initial VM is 16959 (575 over), down from the
+  17317-word post-SED-merge intermediate but 49 words over the earlier
+  16910-word eight-spill result. Standard history-off and minimal build
+  at 15797 and 11517 words respectively (49 and 50 above the earlier
+  results). Both profiles pass host snapshot, executor, FD, RUN/EXEC,
+  scoped WAIT, and parser oracle, including six aggregate budget cases,
+  168550 inputs, 48704 relocated subtrees and 356362 negative checks.
+  History cache/record/VI and completion host checks pass. Native
+  PDP-6 GCC 96KW DCS history-off shell overrides with previously
+  qualified same-profile kernels pass 40/40 standard and 29/29 minimal
+  probes, both with CLEAN final D6FS checks. Native history-on admission,
+  a proved/observed maximum runtime stack and calibrated timing remain
+  open. No fresh kernel, KA10, or full-userland spill qualification.
+  Evidence: `$TMPDIR/dsh-validator-spills.GjHXIU/qualified`.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
