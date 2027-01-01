@@ -225,6 +225,27 @@ executables are separate remaining acceptance requirements. The older
 v1406 full-guest result predates this incompatible format cutover and
 must not be reported as a new v1464 test.
 
+## Historical post-cutover F07 acceptance (2026-11-10)
+
+Recovered from the November DAIMOS project-state stash `2938bde3`.
+The historical report records a successful original strict v1349 F07
+full-guest run on a fresh 256K KCC PDP-6 DSK/D6FS image after the
+block-codec cutover (v1466). It reports 32 swap-outs, 32 successful
+swap-ins, one MM allocation failure, one no-partner cooldown, zero
+exchanges and zero outstanding swap and BACKSTORE blocks at HALT.
+All six invalid MM-owner evidence mutations were rejected. Four
+prepared 8K-word extents were released after cooldown; the report
+records 24 admitted user processes and eight resident extents at OOM.
+
+The reported evidence archive is
+`daimos-block-v1466-acceptance-evidence-r1.tar.gz`, SHA256
+`0b99227ea11ffa1101876449251c290c56c6eae03d9fe43a37d0228ed8760369`.
+The archive was not found on devspace2 during consolidation, so these
+are recovered historical claims, not independently revalidated results
+or current-source acceptance. The earlier RAM measurements above
+remain unchanged. The separate 48K and Stage-1 tape gates are not
+closed by this report.
+
 ## Residual production qualification
 
 Original report: D6 block codec: residual qualification
