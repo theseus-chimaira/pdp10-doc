@@ -414,3 +414,16 @@ source still had its revision suffix. Renaming resolves that path
 error without changing any assertions. Native/profile shell syntax
 and Make target dry-runs pass. No fresh native boot or resource
 measurement was made in this naming pass.
+
+## GREP
+
+GREP compiles a counted SIXBIT pattern once into caller-owned REGSiX
+storage and searches packed S6REC records without character conversion.
+BRE is the default; ERE and fixed-string modes are selectable. The
+capture-free executor is linked from the shared archive. Named input
+files use the buffered text reader; inherited standard input uses the
+shared exact-record reader to avoid consuming subsequent records on
+quiet exit. Current record capacity is 258 SIXBIT characters; larger
+records are rejected rather than silently truncated. Exit status is
+0 for selection, 1 for no selection and 2 for errors, with quiet-match
+precedence. See the native GREP manual for option syntax.
