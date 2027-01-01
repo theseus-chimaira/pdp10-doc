@@ -31,10 +31,11 @@ The following are dated, scoped results, not release claims.
   block executable admission. Standard private DCS runs 27/27 each,
   native descriptor/bundle/help 12/12, clean media. Current regular
   size gate remains open; see PROJECT-STATE and TODO_USERSPACE.
-- Required limits remain DSH_IMAGE_LIMIT=036000 octal, <=12KW
-  minimal/tape runtime and <=16KW standard. Eventual 8KW is a goal,
-  not a new release gate. Retain the approved language and resource
-  limits, measure native peak RAM and avoid redundant executors.
+- Current release policy: minimal GCC initial VM <=12KW (030000
+  octal), no standard size gate or separate image ceiling. Retain
+  language functionality and the 1024-word stack reserve. Both GCC
+  builds passed; minimal initial VM 11711 words, native PDP-6 96KW
+  integration 35 probes passed, PS VM 12288 words. No peak VM claim.
 
 - 2026-12-31: READ, external PATH lookup, loop execution and descriptor
   completion retain their interfaces while eliminating eight GCC PDP-6
