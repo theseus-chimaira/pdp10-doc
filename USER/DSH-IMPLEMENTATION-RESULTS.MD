@@ -183,6 +183,24 @@ The following are dated, scoped results, not release claims.
   maximum stack and KA10 qualification remain open. Evidence:
   `$TMPDIR/dsh-regsix.0rujE4/asm-final`.
 
+- Current full REGSiX integration: bracket glob/CASE classes, standard
+  BRE/ERE REGEX builtin, captures and substitution, and VI BRE history
+  searches. The C glob matcher remains independent of the full engine.
+  Shared native SIXBIT helpers and SED replacement expansion avoid
+  duplicated implementations. The full GCC PDP-6 standard profile links
+  at 19187 initial VM words and is rejected by the unchanged 16384-word
+  gate (2803 over). Standard history-off also exceeds the gate at 18012
+  words. Minimal passes at 11711 words. KCC PDP-6 standard links; full
+  live admission has not been qualified. All existing targeted
+  DSH host fixtures and new regex cases pass; native REGSiX passes GCC
+  and KCC on PDP-6 and KA10. Packed editor and SIXMD decoder/lookup
+  fixtures pass on PDP-6 GCC/KCC with the tested emulators. SED and GREP
+  build with both PDP-6 compilers. The native SED suite and minimal
+  DSH bracket glob/CASE probes pass on the previously qualified 96KW
+  PDP-6 kernel, with CLEAN D6FS after HALT. Full standard guest qualification,
+  live stack and speed/RAM optimization remain open. No feature removal
+  or gate adjustment is authorized by these results.
+
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.

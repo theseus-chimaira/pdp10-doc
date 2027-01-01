@@ -636,8 +636,14 @@ The implemented wildcard operators are:
 
     *
     ?
+    [ABC]
+    [A-Z]
+    [!ABC]
 
-Only * and ? pattern operators are implemented.
+Classes match one character; ranges use native SIXBIT ordering. Leading
+unquoted ! negates a class; ] is literal as its first member. An
+unterminated class is literal. Quotation suppresses special meanings.
+Glob matching is independent of the regular expression compiler.
 
 Globbing is performed after variable expansion and after quote processing has
 identified literal wildcard characters.  If a pattern has no matches, the
@@ -654,6 +660,26 @@ is reused after each entry is copied into the prefix. Each original
 argument consumes one quote mask regardless of its expansion count.
 Completed wildcard paths are checked for existence, including literal
 suffixes; an unmatched pattern retains its original literal argument.
+
+### Regular expressions
+
+Standard DSH provides `REGEX [-E] [-C | -S] [--] PATTERN SUBJECT
+[REPLACEMENT]`. BRE is the default; -E selects ERE. Without -C/-S,
+matching is silent. -C reports numbered capture ranges with exclusive
+end offsets and text; -S replaces the first match, printing the result
+within the 180-character shell limit. Replacement uses & for group zero
+and backslash digits 1-9 for capture groups; unmatched groups insert
+nothing. Invalid capture references are errors. Status is 0 for a match,
+1 for no match, or 2 for invalid input/resource failure. Substitution
+prints the unchanged subject on no match. The minimal profile excludes
+this builtin. Pattern backreferences are not supported.
+
+Programs and workspace are transient heap allocations, not resident
+arenas. REGSiX replacement expansion is shared with SED. Native
+packed SIXBIT editing and descriptor decoding are shared library
+routines; globbing remains allocation-free. VI history / and ? use BRE
+with the literal substring fast path; n repeats without wraparound.
+Command designators retain literal matching.
 
 ## 12. Interactive input, history, and editing
 
@@ -1378,7 +1404,6 @@ The current frozen language does not require:
 -   associative arrays;
 -   arithmetic language beyond demonstrated need;
 -   advanced ksh pattern operators;
--   bracket glob expressions;
 -   process substitution;
 -   unbounded or expanded here-documents;
 -   full Bourne descriptor syntax;
