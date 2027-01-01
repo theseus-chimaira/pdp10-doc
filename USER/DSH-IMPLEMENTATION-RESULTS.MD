@@ -213,3 +213,13 @@ The following are dated, scoped results, not release claims.
 Original historical documents: local Git ref `archive/documentation-before-v15-20261209` in the
 corresponding repository. Browse that snapshot for exact original
 reports, provenance, measurements, commands and negative results.
+
+## REGSiX fragment and executor optimization
+
+The compiler checks fragment capacity once, copies class payloads without
+relocation, and adjusts packed branch fields directly. The executor shares
+bit-cursor advancement. Matched native REGSiX fixture links save 15
+initialized words with GCC and 34 with KCC on both PDP-6 and KA10; BSS
+is unchanged. Host REGSiX, DSH regex, history/VI and profile checks pass,
+as do all four native SIMH REGSiX compiler/CPU combinations. Full-shell
+size and calibrated timing were not remeasured.
