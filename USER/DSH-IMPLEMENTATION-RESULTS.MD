@@ -187,10 +187,19 @@ The following are dated, scoped results, not release claims.
   BRE/ERE REGEX builtin, captures and substitution, and VI BRE history
   searches. The C glob matcher remains independent of the full engine.
   Shared native SIXBIT helpers and SED replacement expansion avoid
-  duplicated implementations. The full GCC PDP-6 standard profile links
-  at 19187 initial VM words and is rejected by the unchanged 16384-word
-  gate (2803 over). Standard history-off also exceeds the gate at 18012
-  words. Minimal passes at 11711 words. KCC PDP-6 standard links; full
+  duplicated implementations. Flat GCC standard uses the minimal
+  allocator's checked BSS-end marker and the unused space below the
+  EXEC stack. KCC and experimental standard overlays retain the reserve.
+  Removing 904 BSS words costs 19 image words. Standard-111 falls from
+  19187 to 18302 initial VM words, still 1918 over the unchanged gate.
+  Its image is 041207 octal against 036000. History-off is 17127,
+  standard-000 is 15085 and minimal remains byte-identical at 11711.
+  Function sections separately yield 18278 for standard-111. Native
+  heap occupancy tests pass 12/12 GCC/KCC PDP-6 SIMH/AAP cells,
+  including the small 130-word GCC gap. Standard-000 ran REGEX, glob
+  and pipeline probes on the prebuilt 96KW PDP-6 kernel. D6FS was
+  CLEAN after HALT. PS sampled 15360 words. Peak VM depends on BRK.
+  KCC PDP-6 standard links; full
   live admission has not been qualified. All existing targeted
   DSH host fixtures and new regex cases pass; native REGSiX passes GCC
   and KCC on PDP-6 and KA10. Packed editor and SIXMD decoder/lookup
