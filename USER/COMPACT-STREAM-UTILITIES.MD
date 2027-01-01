@@ -427,3 +427,33 @@ quiet exit. Current record capacity is 258 SIXBIT characters; larger
 records are rejected rather than silently truncated. Exit status is
 0 for selection, 1 for no selection and 2 for errors, with quiet-match
 precedence. See the native GREP manual for option syntax.
+
+## HEAD and REALPATH shared parsing
+
+HEAD accepts record counts (-N), full-width native logical SIXBIT
+character counts (-C), the existing leading positional record count,
+standard input and multiple named inputs. The general packed short option
+parser borrows its argument view; the numeric helper handles both counted
+arguments and packed slices without conversion or allocation. The exact
+record-prefix helper reads a header and bounded 16-word chunks without
+read-ahead. Logical character mode counts one boundary per complete
+record, zero-pads partial payload words, and emits valid S6REC records for
+file and pipe output. Terminal output emits the selected characters.
+REALPATH shares the flag-only parser for -Q and --.
+
+## SED
+
+SED operates on bounded packed pattern space with the shared REGSiX
+compiler, executor and capture support. A positive numeric substitution
+flag skips preceding matches without editing the record, then replaces
+only the selected occurrence; it cannot be combined with G. The =
+command emits the current input record number, including under -N.
+The native manuals define the interfaces and status codes.
+
+On 2027-01-01 GCC and KCC PDP-6 native SED, HEAD and REALPATH command
+probes passed 80/80, 18/18 and 24/24 respectively. Each session also
+passed 14 shell/system probes and final D6FS checks were CLEAN. SED used
+a fresh GCC PDP-6 96KW kernel and minimal DSH; HEAD and REALPATH reused
+that validated fixture with private repacked media. No KA10, full release
+or calibrated timing qualification is claimed. Evidence:
+`$HOME/tmp/dsh-consolidation.1zKEgofH` on DevSpace2.
