@@ -517,14 +517,15 @@ Worker validates the entire packet before evaluating. Ordinary child
 commands inherit its group. Jobs, traps and local restoration frames
 are not inherited. V146 nested foreground pipelines inherit the worker
 group, wait by exact direct PID, and cancel only started direct children
-on partial launch failure. V167 integrates scoped RUN lifetimes and
-local background supervisors. Each local background tree uses one
-supervisor in the inherited outer process group. Its atomic snapshot
-uses command-count zero followed by a bounded validated postfix body;
-regular AST lowering and compact postfix agree. Each has its own local
-job table, exact supervisor PID WAIT, JOBS and %slot; FG/BG return126
-inside workers. Explicit WAIT permits completion; otherwise worker EXIT
-cancels outstanding descendants. No inherited jobs/traps/restore frames.
+on partial launch failure. V167 integrated scoped RUN lifetimes.
+Since 2027-01-02 both profiles refuse background jobs inside pipeline
+workers and streamed background group workers with status 126, before
+launching any child. The former local background supervisor and
+zero-command-count subtree snapshot form are retired. Pipeline snapshots
+carry a nonempty counted command vector. Top-level background jobs and
+background groups remain supported, as do nested foreground pipelines.
+FG/BG still return 126 inside pipeline workers. Jobs, traps and restore
+frames are not inherited.
 All pipeline stage RUNs and explicit background group workers opt into
 SYS_RUN_SCOPED; descendants inherit irreversibly across EXEC and domain
 or credential changes. Unmarked ordinary foreground RUN remains as
@@ -817,9 +818,10 @@ DSH work is tracked in TODO_USERSPACE.MD.
 
 One source tree provides standard and minimal profiles. The V195
 profile contract supersedes the earlier identical-language rule:
-minimal omits editor, history, completion, dynamic prompts, here
-documents and nested background jobs within group or pipeline workers.
-It retains functions, LOCAL, TRAP, aliases, GETOPTS, simple parameter
+minimal omits editor, history, completion, dynamic prompts and here
+documents. Both profiles now reject nested background jobs within group
+or pipeline workers (status 126). Minimal retains functions, LOCAL,
+TRAP, aliases, GETOPTS, simple parameter
 expansion, substitution, ordinary job control, top-level background
 groups, and builtin/function pipelines. Since V206, extended
 parameter operators are standard-only and SET is removed in both
@@ -890,6 +892,12 @@ path to the syscall; decimal and octal parsing share u_s6_uint with
 the existing admission bounds. JOBS does not receive unused argv.
 Variable and alias operations materialize only necessary operands in
 a separate fixed-object helper; no command-name copy is required.
+WHENCE, TRAP and initial alias lookup also borrow admitted plain
+counted argv records. The wildcard scan borrows each argument; only an
+active wildcard needs a private pattern copy before its vector owner
+is removed. These views never outlive their owners and never interpret
+a typed lexer header as a plain count. PATH lookup uses the used words
+of an immutable counted literal, not a padded fixed-size object.
 No stack reserve or worker ABI change.
 
 Since V202 ordinary RUN and opaque pipeline-worker RUN share one

@@ -6,6 +6,44 @@ results. All DSH development tasks are in DAIMOS TODO_USERSPACE.MD.
 USER/DSH_DESIGN.MD defines the language and ABI contract;
 DAIMOS PROJECT-STATE.MD and the versioned DSH reports retain test history.
 
+## Common background worker contract (2027-01-02)
+
+Standard and minimal DSH now reject background jobs within pipeline
+and streamed group workers with status 126 before launch. The obsolete
+local background supervisor, zero-command-count subtree sender and
+worker-only background publication sink handling are removed. Admitted
+nonempty RUN snapshots and streamed top-level group framing are unchanged.
+Normal background jobs, top-level background groups and nested foreground
+pipelines remain supported. Exact scoped child cleanup and ordinary job
+control retain their prior semantics.
+
+Matched initial VM words (including the EXEC stack): GCC PDP-6/KA10
+minimal 11666/11753 (-45 each versus the pre-worker baseline),
+standard-111 18173/18299 (-114 each); KCC KA10 standard 24635 (-131).
+After worker removal alone, the additional counted-record reductions
+are 18 words minimal, 15 standard and 22 KCC standard. All five DXRs
+link and validate; the toolchain, stack reserve and resource limits
+are unchanged. The counted-record pass does not grow BSS.
+
+PATH uses a compact immutable counted name. WHENCE and TRAP borrow
+admitted argument records instead of copying fixed-size strings; on
+GCC PDP-6 their frames fall from 18 to 7 and 13 to 2 words respectively.
+ALIAS lookup and ordinary non-wildcard arguments also avoid copying.
+Active glob patterns retain their private copy while the original is
+freed. The ALIAS and GLOB fast-path changes are together TEXT-neutral
+on GCC PDP-6. No timing or peak memory measurement is claimed.
+
+Seven host test groups pass, including the snapshot differential fixture,
+executor, scope cleanup, job progress, RUN/EXEC, FD ownership and grammar.
+Native PDP-6 SIMH 96KW, reused GCC kernel with private media, passes
+64/64 minimal and 98/98 standard probes (18/18 common background-worker
+probes per profile), including PATH, EXIT trap, alias, glob and argument
+boundaries. Both orderly HALT/D6FS checks are CLEAN. PS logical VM is
+12288/18432 words. Standard's history-specific probes and KA10/KCC
+runtime remain unqualified in this pass. Evidence:
+`$TMPDIR/dsh-record-views.v4B148`; worker-only baseline:
+`$TMPDIR/dsh-no-nested-bg.eQjWdQ`.
+
 ## Contextual compound depth
 
 Compound nesting is tracked by grammatical command entry and accepted
@@ -205,8 +243,9 @@ Missing or invalid metadata is nonfatal. The whole code, data and
 index installation are gated by DSH_ENABLE_COMPLETION.
 
 DSH_PROFILE=minimal disables editor, history, completion, dynamic
-prompts, here documents and nested background jobs within workers
-(V195). Basic raw line input and fixed default prompts remain; TAB is
+prompts and here documents (V195). Nested background jobs within group
+or pipeline workers are now rejected in both profiles. Basic raw line
+input and fixed default prompts remain; TAB is
 a separator. Normal job control and builtin/function pipelines remain. The chained experimental
 overlay build uses one DSHOVL02 file: one-shot DSHINIT, pinned DSHPARSE
 and a 426-word optional pinned interactive window. Script workers do
