@@ -470,3 +470,8 @@ On 2027-01-02 HEAD passed 18/18 GCC/KCC command probes on KA10
 64KW with a GCC kernel, plus 16 shell/system probes. D6FS preflight
 and postflight were CLEAN. The previously built HEAD executables were
 reused. Evidence: `$HOME/tmp/head-ka10.gCbC2K` on DevSpace2.
+
+On 2027-01-02 SED passed 80/80 GCC/KCC command probes on KA10
+64KW with a GCC kernel, plus 16 shell/system probes. D6FS preflight
+and postflight were CLEAN. Previously built SED executables were reused.
+Evidence: `$HOME/tmp/sed-ka10.IMBcBn` on DevSpace2.
