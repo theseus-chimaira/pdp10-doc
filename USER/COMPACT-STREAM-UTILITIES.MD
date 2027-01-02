@@ -457,3 +457,11 @@ a fresh GCC PDP-6 96KW kernel and minimal DSH; HEAD and REALPATH reused
 that validated fixture with private repacked media. No KA10, full release
 or calibrated timing qualification is claimed. Evidence:
 `$HOME/tmp/dsh-consolidation.1zKEgofH` on DevSpace2.
+
+On 2027-01-02 REALPATH also passed 24/24 GCC/KCC command probes
+on KA10 64KW, plus 14 shell/system probes and CLEAN D6FS checks.
+Evidence: `$HOME/tmp/realpath-ka10.Utbfj5` on DevSpace2. Six further
+checks per platform passed in the target file-walk fixture using
+production walker, formatter and credential policy with mock VFS
+callbacks. These cover distinct mount identities, parent traversal,
+and search permissions, not full guest mount or login integration.
