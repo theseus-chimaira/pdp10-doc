@@ -465,3 +465,8 @@ checks per platform passed in the target file-walk fixture using
 production walker, formatter and credential policy with mock VFS
 callbacks. These cover distinct mount identities, parent traversal,
 and search permissions, not full guest mount or login integration.
+
+On 2027-01-02 HEAD passed 18/18 GCC/KCC command probes on KA10
+64KW with a GCC kernel, plus 16 shell/system probes. D6FS preflight
+and postflight were CLEAN. The previously built HEAD executables were
+reused. Evidence: `$HOME/tmp/head-ka10.gCbC2K` on DevSpace2.
